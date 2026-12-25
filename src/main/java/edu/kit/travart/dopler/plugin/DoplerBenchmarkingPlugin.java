@@ -94,7 +94,7 @@ public class DoplerBenchmarkingPlugin implements IBenchmarkingPlugin<Dopler> {
 
     @Override
     public String getVersion() {
-        return "2.0.1";
+        return "0.1.0-SNAPSHOT";
     }
 
     @Override

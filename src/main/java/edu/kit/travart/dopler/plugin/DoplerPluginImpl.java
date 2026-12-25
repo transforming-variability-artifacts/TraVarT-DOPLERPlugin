@@ -84,7 +84,7 @@ public class DoplerPluginImpl implements IPlugin<Dopler> {
 
     @Override
     public String getVersion() {
-        return "2.0.1";
+        return "0.1.0-SNAPSHOT";
     }
 
     @Override

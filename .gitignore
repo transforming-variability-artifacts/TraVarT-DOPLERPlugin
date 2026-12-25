@@ -7,3 +7,10 @@ target/**
 .vscode/
 **/z3/**
 .idea/**
+
+### macOS ###
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+__MACOSX/

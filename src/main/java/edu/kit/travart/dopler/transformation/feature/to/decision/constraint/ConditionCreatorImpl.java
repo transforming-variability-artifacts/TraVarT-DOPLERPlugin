@@ -15,7 +15,10 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 
+import at.jku.cps.travart.core.helpers.TraVarTUtils;
+import de.vill.model.Attribute;
 import de.vill.model.FeatureModel;
+import de.vill.model.building.VariableReference;
 import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.EqualEquationConstraint;
@@ -86,13 +89,15 @@ public class ConditionCreatorImpl implements ConditionCreator {
     }
 
     private IExpression handleAnd(Dopler decisionModel, FeatureModel featureModel, AndConstraint left) {
-        return new AND(createCondition(decisionModel, featureModel, left.getLeft()),
-                createCondition(decisionModel, featureModel, left.getRight()));
+        return left.getConstraintSubParts().stream()
+                .map(part -> createCondition(decisionModel, featureModel, part))
+                .reduce(AND::new).orElseThrow(() -> new UnexpectedTypeException(left));
     }
 
     private IExpression handleOr(Dopler decisionModel, FeatureModel featureModel, OrConstraint left) {
-        return new OR(createCondition(decisionModel, featureModel, left.getLeft()),
-                createCondition(decisionModel, featureModel, left.getRight()));
+        return left.getConstraintSubParts().stream()
+                .map(part -> createCondition(decisionModel, featureModel, part))
+                .reduce(OR::new).orElseThrow(() -> new UnexpectedTypeException(left));
     }
 
     private IExpression handleLiteral(Dopler decisionModel, FeatureModel featureModel,
@@ -108,7 +113,7 @@ public class ConditionCreatorImpl implements ConditionCreator {
         }
 
         IExpression condition;
-        String literal = firstNonMandatoryParent.getLiteral();
+        String literal = TraVarTUtils.getLiteralName(firstNonMandatoryParent);
         Optional<IDecision<?>> decisionById = decisionFinder.findDecisionById(decisionModel, literal);
         Optional<IDecision<?>> decisionByValue = decisionFinder.findDecisionByValue(decisionModel, literal);
 
@@ -149,8 +154,17 @@ public class ConditionCreatorImpl implements ConditionCreator {
         return switch (expression) {
             case NumberExpression numberExpression -> new DoubleLiteralExpression(numberExpression.getNumber());
             case StringExpression stringExpression -> new StringLiteralExpression(stringExpression.getString());
-            case LiteralExpression literalExpression -> new StringLiteralExpression(literalExpression.getFeatureName());
+            case LiteralExpression literalExpression -> new StringLiteralExpression(getFeatureName(literalExpression));
             case null, default -> throw new CanNotBeTranslatedException(expression);
+        };
+    }
+
+    /** Returns the name of the feature the expression refers to, directly or through one of its attributes. */
+    private String getFeatureName(LiteralExpression expression) {
+        return switch (expression.getContent()) {
+            case Attribute<?> attribute -> attribute.getFeature().getFeatureName();
+            case null -> throw new CanNotBeTranslatedException(expression);
+            case VariableReference reference -> reference.getIdentifier();
         };
     }
 }

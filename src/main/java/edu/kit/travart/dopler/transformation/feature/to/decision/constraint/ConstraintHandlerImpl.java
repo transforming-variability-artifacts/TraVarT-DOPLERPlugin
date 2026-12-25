@@ -110,8 +110,7 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         while (!stack.empty()) {
             Constraint current = stack.pop();
             if (current instanceof AndConstraint andConstraint) {
-                stack.push(andConstraint.getLeft());
-                stack.push(andConstraint.getRight());
+                andConstraint.getConstraintSubParts().forEach(stack::push);
             } else {
                 sanitisedConstrains.add(current);
             }

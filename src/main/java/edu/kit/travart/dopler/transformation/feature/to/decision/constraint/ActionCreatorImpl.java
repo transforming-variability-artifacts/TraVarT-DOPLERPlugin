@@ -15,6 +15,7 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 
+import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.NotConstraint;
@@ -59,7 +60,7 @@ public class ActionCreatorImpl implements ActionCreator {
     }
 
     private IAction handleLiteral(Dopler decisionModel, LiteralConstraint literalConstraint) {
-        String literal = literalConstraint.getLiteral();
+        String literal = TraVarTUtils.getLiteralName(literalConstraint);
         Optional<IDecision<?>> decisionById = decisionFinder.findDecisionById(decisionModel, literal);
         Optional<IDecision<?>> decisionByValue = decisionFinder.findDecisionByValue(decisionModel, literal);
 
@@ -87,7 +88,7 @@ public class ActionCreatorImpl implements ActionCreator {
             throw new UnexpectedTypeException(notConstraint.getContent());
         }
 
-        String literal = literalConstraint.getLiteral();
+        String literal = TraVarTUtils.getLiteralName(literalConstraint);
         Optional<IDecision<?>> decisionById = decisionFinder.findDecisionById(decisionModel, literal);
         Optional<IDecision<?>> decisionByValue = decisionFinder.findDecisionByValue(decisionModel, literal);
 

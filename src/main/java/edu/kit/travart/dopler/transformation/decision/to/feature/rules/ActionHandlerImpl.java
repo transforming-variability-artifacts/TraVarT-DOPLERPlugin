@@ -15,6 +15,7 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.decision.to.feature.rules;
 
+import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.Feature;
 import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
@@ -31,7 +32,6 @@ import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -50,21 +50,18 @@ public class ActionHandlerImpl implements ActionHandler {
         this.featureFinder = featureFinder;
     }
 
-    /** Create recursively a constraint from the actions. */
+    /** Create a constraint from the actions. */
     @Override
     public Constraint createRight(Feature root, Set<IAction> actions) {
         List<IAction> sortedActions = new ArrayList<>(actions);
         sortedActions.sort(Comparator.comparing(Object::toString));
 
-        IAction firstAction = sortedActions.stream().findFirst().orElseThrow();
-
         if (1 == sortedActions.size()) {
-            return createRightLiteral(root, firstAction);
+            return createRightLiteral(root, sortedActions.getFirst());
         }
 
-        sortedActions.remove(firstAction);
-        return new AndConstraint(createRightLiteral(root, firstAction),
-                createRight(root, new LinkedHashSet<>(sortedActions)));
+        return new AndConstraint(
+                sortedActions.stream().map(action -> createRightLiteral(root, action)).toArray(Constraint[]::new));
     }
 
     /** Create a single constraint from the given {@link IAction}. */
@@ -86,7 +83,7 @@ public class ActionHandlerImpl implements ActionHandler {
             throw new FeatureNotPresentException(displayId);
         }
 
-        return new NotConstraint(new LiteralConstraint(feature.get().getFeatureName()));
+        return new NotConstraint(TraVarTUtils.createLiteral(feature.get().getFeatureName()));
     }
 
     private LiteralConstraint handleEnumEnforce(Feature root, EnumEnforce enumEnforce) {
@@ -97,7 +94,7 @@ public class ActionHandlerImpl implements ActionHandler {
             throw new FeatureNotPresentException(value);
         }
 
-        return new LiteralConstraint(feature.get().getFeatureName());
+        return TraVarTUtils.createLiteral(feature.get().getFeatureName());
     }
 
     private Constraint handleBooleanEnforce(Feature root, BooleanEnforce booleanEnforce) {
@@ -110,10 +107,10 @@ public class ActionHandlerImpl implements ActionHandler {
 
         if (booleanEnforce.getValue() instanceof BooleanValue booleanValue && booleanValue.getValue()) {
             //decision = true
-            return new LiteralConstraint(feature.get().getFeatureName());
+            return TraVarTUtils.createLiteral(feature.get().getFeatureName());
         } else {
             //decision = false
-            return new NotConstraint(new LiteralConstraint(feature.get().getFeatureName()));
+            return new NotConstraint(TraVarTUtils.createLiteral(feature.get().getFeatureName()));
         }
     }
 }

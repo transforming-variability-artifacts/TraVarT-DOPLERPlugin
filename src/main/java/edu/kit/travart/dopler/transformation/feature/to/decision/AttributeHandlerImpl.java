@@ -15,12 +15,12 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.feature.to.decision;
 
+import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.model.Attribute;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import de.vill.model.Group;
-import de.vill.model.constraint.LiteralConstraint;
 import edu.kit.dopler.model.BooleanDecision;
 import edu.kit.dopler.model.BooleanEnforce;
 import edu.kit.dopler.model.BooleanLiteralExpression;
@@ -106,7 +106,7 @@ public class AttributeHandlerImpl implements AttributeHandler {
         Map<IDecision<?>, List<IAction>> rulesMap = new HashMap<>();
 
         //Create new decisions and fill map
-        Map<String, Attribute> attributes = feature.getAttributes();
+        Map<String, Attribute<?>> attributes = feature.getAttributes();
         for (Attribute<?> attribute : attributes.values()) {
             IDecision<?> attributeDecision = createAttributeDecision(feature, attribute);
             decisionModel.addDecision(attributeDecision);
@@ -119,7 +119,7 @@ public class AttributeHandlerImpl implements AttributeHandler {
         //Give decisions that contains the attributes new rules
         for (Map.Entry<IDecision<?>, List<IAction>> entry : rulesMap.entrySet()) {
             IExpression condition = conditionCreator.createCondition(decisionModel, featureModel,
-                    new LiteralConstraint(feature.getFeatureName()));
+                    TraVarTUtils.createLiteral(feature.getFeatureName()));
             LinkedHashSet<IAction> actions = new LinkedHashSet<>(entry.getValue());
             entry.getKey().addRule(new Rule(condition, actions));
         }

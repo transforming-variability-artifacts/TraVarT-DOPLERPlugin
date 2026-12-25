@@ -15,10 +15,10 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.decision.to.feature.rules;
 
+import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.GreaterEquationConstraint;
-import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.NotConstraint;
 import de.vill.model.constraint.OrConstraint;
 import de.vill.model.constraint.ParenthesisConstraint;
@@ -61,15 +61,15 @@ public class ConditionHandlerImpl implements ConditionHandler {
             if (equals.getRightExpression() instanceof BooleanLiteralExpression booleanLiteralExpression) {
                 String decisionId = decisionValueCallExpression.getDecision().getDisplayId();
                 if (booleanLiteralExpression.getLiteral()) {
-                    return Optional.of(new LiteralConstraint(decisionId));
+                    return Optional.of(TraVarTUtils.createLiteral(decisionId));
                 } else {
-                    return Optional.of(new NotConstraint(new LiteralConstraint(decisionId)));
+                    return Optional.of(new NotConstraint(TraVarTUtils.createLiteral(decisionId)));
                 }
             }
 
             // Covers: 'getValue(someDecision) = someEnum'
             if (equals.getRightExpression() instanceof EnumeratorLiteralExpression enumeratorLiteralExpression) {
-                return Optional.of(new LiteralConstraint(enumeratorLiteralExpression.toString()));
+                return Optional.of(TraVarTUtils.createLiteral(enumeratorLiteralExpression.toString()));
             }
         }
 

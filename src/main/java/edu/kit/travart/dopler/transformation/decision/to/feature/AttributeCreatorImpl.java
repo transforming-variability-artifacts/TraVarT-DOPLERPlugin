@@ -54,7 +54,8 @@ public class AttributeCreatorImpl implements AttributeCreator {
             IValue<?> attributeValue = findAttributeValue(allActions, featureName, attributeName).orElseThrow();
 
             Feature feature = featureFinder.findFeatureByName(rootFeature, featureName).orElseThrow();
-            feature.getAttributes().put(attributeName, new Attribute<>(attributeName, attributeValue.getValue()));
+            feature.getAttributes().put(attributeName,
+                    new Attribute<>(attributeName, attributeValue.getValue(), feature));
         }
     }
 

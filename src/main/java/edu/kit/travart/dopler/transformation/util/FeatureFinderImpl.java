@@ -15,6 +15,7 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.util;
 
+import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import de.vill.model.Group;
@@ -46,7 +47,7 @@ public final class FeatureFinderImpl implements FeatureFinder {
     @Override
     public Optional<LiteralConstraint> findFirstNonMandatoryParent(FeatureModel featureModel,
                                                                    LiteralConstraint literalConstraint) {
-        String literal = literalConstraint.getLiteral();
+        String literal = TraVarTUtils.getLiteralName(literalConstraint);
         Optional<Feature> feature = findFeatureWithName(featureModel, literal);
 
         if (feature.isEmpty()) {
@@ -54,7 +55,7 @@ public final class FeatureFinderImpl implements FeatureFinder {
         }
 
         return findFirstNonMandatoryParent(featureModel, feature.get()).map(
-                value -> new LiteralConstraint(value.getFeatureName()));
+                value -> TraVarTUtils.createLiteral(value.getFeatureName()));
     }
 
     @Override

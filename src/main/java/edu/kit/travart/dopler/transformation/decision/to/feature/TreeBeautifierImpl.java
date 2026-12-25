@@ -18,6 +18,7 @@ package edu.kit.travart.dopler.transformation.decision.to.feature;
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.model.Feature;
 import de.vill.model.Group;
+import de.vill.util.Util;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 
 import java.util.ArrayList;
@@ -50,7 +51,7 @@ public class TreeBeautifierImpl implements TreeBeautifier {
 
             if (ALTERNATIVE == group.GROUPTYPE && 1 == group.getFeatures().size()) {
 
-                feature.getChildren().remove(group);
+                removeGroup(feature.getChildren(), group);
 
                 Group mandatoryGroup = new Group(MANDATORY);
 
@@ -65,13 +66,21 @@ public class TreeBeautifierImpl implements TreeBeautifier {
         }
     }
 
+    /**
+     * Removes exactly the given group. {@link List#remove(Object)} is not safe here, because groups of the same type
+     * below the same feature are equal, even if they contain different features.
+     */
+    private static void removeGroup(List<Group> groups, Group group) {
+        groups.removeIf(candidate -> candidate == group);
+    }
+
     private static void groupFeaturesTogether(Feature feature) {
         //Only mandatory and optional features can be grouped together
         List<Group> groups = feature.getChildren().stream()
                 .filter(child -> MANDATORY == child.GROUPTYPE || OPTIONAL == child.GROUPTYPE).toList();
 
         //Remove existing mandatory and optional groups
-        feature.getChildren().removeAll(groups);
+        groups.forEach(group -> removeGroup(feature.getChildren(), group));
         groups.forEach(group -> group.setParentFeature(null));
 
         //Reconstruct groups
@@ -132,7 +141,20 @@ public class TreeBeautifierImpl implements TreeBeautifier {
         feature.getChildren().forEach(group -> group.getFeatures().sort(Comparator.comparing(Feature::getFeatureName)));
 
         //Sort groups
-        feature.getChildren().sort(Comparator.comparing(child -> child.toString(true, feature.getFeatureName())));
+        feature.getChildren().sort(Comparator.comparing(TreeBeautifierImpl::getSortKey)
+                .thenComparing(group -> group.toString(true, "")));
+    }
+
+    /**
+     * Groups are sorted by their type and first feature. The '_' at the end of the name puts "DirectedOnly" before
+     * "Directed". This keeps the order of the groups independent of the UVL library, which wrote the names with
+     * "_" and a hash code in version 1.0.
+     */
+    private static String getSortKey(Group group) {
+        String type = group.toString(true, "").lines().findFirst().orElse("");
+        String firstFeature = group.getFeatures().stream().findFirst()
+                .map(first -> Util.addNecessaryQuotes(first.getFeatureName() + "_")).orElse("");
+        return type + " " + firstFeature;
     }
 
     /** Remove not needed '*' at the end of the feature name. */
@@ -169,7 +191,7 @@ public class TreeBeautifierImpl implements TreeBeautifier {
             parentGroup.getFeatures().remove(feature);
             parentGroup.getFeatures().add(first);
             first.setParentGroup(parentGroup);
-            groups.remove(group);
+            removeGroup(groups, group);
             first.getChildren().addAll(groups);
 
             //Beautify here because the feature is put up in the tree

@@ -21,6 +21,7 @@
         <plugin.version>${project.version}</plugin.version>
         <plugin.provider>CPS</plugin.provider>
         <checkstyle-maven-plugin.version>3.6.0</checkstyle-maven-plugin.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
         <plugin.dependencies/>
     </properties>
 
@@ -108,6 +109,14 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-checkstyle-plugin</artifactId>
 				<version>${checkstyle-maven-plugin.version}</version>
+				<dependencies>
+					<!-- The default version 9.3 cannot parse Java 21 -->
+					<dependency>
+						<groupId>com.puppycrawl.tools</groupId>
+						<artifactId>checkstyle</artifactId>
+						<version>${checkstyle.version}</version>
+					</dependency>
+				</dependencies>
 				<configuration>
 					<configLocation>${project.basedir}/checkstyle.xml</configLocation>
 				</configuration>

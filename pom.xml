@@ -110,7 +110,6 @@
 				<artifactId>maven-checkstyle-plugin</artifactId>
 				<version>${checkstyle-maven-plugin.version}</version>
 				<dependencies>
-					<!-- The default version 9.3 cannot parse Java 21 -->
 					<dependency>
 						<groupId>com.puppycrawl.tools</groupId>
 						<artifactId>checkstyle</artifactId>

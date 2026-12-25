@@ -1,41 +1,43 @@
-# This workflow will build a Java project with Maven, and cache/restore any dependencies to improve the workflow execution time
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-java-with-maven
-
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third-party and are governed by
-# separate terms of service, privacy policy, and support
-# documentation.
+# Builds TraVarT core first, because it is not published to a Maven repository yet,
+# and then builds and tests this plugin against it.
 
 name: Build and Test with Maven
 
 on:
+  workflow_dispatch:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 jobs:
-  Compile:
+  build:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        path: plugin
+    - name: Check out TraVarT core
+      uses: actions/checkout@v7
+      with:
+        repository: transforming-variability-artifacts/TraVarT
+        path: core
     - name: Set up JDK 21
       uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
-    - name: Compile with Maven
-      run: mvn --batch-mode --update-snapshots compile
-  Verify:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7
-    - name: Set up JDK 21
-      uses: actions/setup-java@v6
-      with:
-        java-version: '21'
-        distribution: 'temurin'
-        cache: maven
-    - name: Verify with Maven
-      run: mvn --batch-mode --update-snapshots verify
+    - name: Install TraVarT core
+      run: mvn -B install -DskipTests
+      working-directory: core
+    - name: Build and verify plugin
+      run: mvn -B verify
+      working-directory: plugin

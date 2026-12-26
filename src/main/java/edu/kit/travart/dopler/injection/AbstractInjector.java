@@ -50,7 +50,7 @@ public abstract class AbstractInjector {
      * @return Instance of the class
      */
     public <K> K getInstance(Class<K> clazz) {
-        K instance = (K) instanceMap.get(clazz);
+        K instance = clazz.cast(instanceMap.get(clazz));
         if (null == instance) {
             throw new InjectorException(clazz);
         }

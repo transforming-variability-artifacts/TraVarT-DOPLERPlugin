@@ -22,6 +22,8 @@ import de.vill.model.Group;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConstraintHandler;
 
+import java.util.LinkedHashSet;
+
 import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY.ONE_WAY;
 import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY.ROUNDTRIP;
 
@@ -49,6 +51,8 @@ public class FmToDmTransformerImpl implements FmToDmTransformer {
     @Override
     public Dopler transform(FeatureModel featureModel, IModelTransformer.STRATEGY level) {
         Dopler decisionModel = new Dopler();
+        // The default set has no order, so every run would write the decisions in another order
+        decisionModel.setDecisions(new LinkedHashSet<>());
 
         Feature rootFeature = featureModel.getRootFeature();
         if (ONE_WAY == level) {

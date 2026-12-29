@@ -490,7 +490,7 @@ The rules for the transformations are the following:
 >            String Name
 > ````
 
-> ### Rule 2.3.3 Remove Standard Root
+> ### Rule 2.3.4 Remove Standard Root
 > The standard root $r$ of the model is removed, when $r$ has one child group $g$, $g$ is mandatory and $g$ has only one child feature.\
 > E.g., the model:
 > ````
@@ -515,6 +515,15 @@ The rules for the transformations are the following:
 >         optional
 >             D
 >             E
+> ````
+>
+> In all other cases $r$ stays, because the root of a feature model is always selected.\
+> E.g., a decision model that only has the boolean decision $Radio$ becomes:
+> ````
+> features  
+>     STANDARD_MODEL_NAME  
+>         optional  
+>             Radio
 > ````
 
 > ### Rule 2.4.1 Handle Action

@@ -102,17 +102,24 @@ public class TreeBeautifierImpl implements TreeBeautifier {
         }
     }
 
-    /** Remove root if it is the standard root */
+    /**
+     * Removes the standard root if there is only one mandatory feature below it. In all other cases it stays, because
+     * the root of a feature model is always selected.
+     */
     private static Feature removeStandardRoot(Feature rootFeature) {
-        Feature feature = rootFeature;
-        boolean hasNoParent = null == feature.getParentGroup();
-        boolean hasStandardName = feature.getFeatureName().equals(STANDARD_MODEL_NAME);
-        boolean hasOneChild = 1 == feature.getChildren().size();
-        boolean hasOneGrandChild = 1 == feature.getChildren().getFirst().getFeatures().size();
-        if (hasNoParent && hasStandardName && hasOneChild && hasOneGrandChild) {
-            feature = feature.getChildren().getFirst().getFeatures().getFirst();
-            feature.setParentGroup(null);
+        boolean isStandardRoot = null == rootFeature.getParentGroup() &&
+                rootFeature.getFeatureName().equals(STANDARD_MODEL_NAME);
+        if (!isStandardRoot || 1 != rootFeature.getChildren().size()) {
+            return rootFeature;
         }
+
+        Group group = rootFeature.getChildren().getFirst();
+        if (MANDATORY != group.GROUPTYPE || 1 != group.getFeatures().size()) {
+            return rootFeature;
+        }
+
+        Feature feature = group.getFeatures().getFirst();
+        feature.setParentGroup(null);
         return feature;
     }
 

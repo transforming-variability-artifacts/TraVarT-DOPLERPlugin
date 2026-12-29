@@ -18,8 +18,8 @@ package edu.kit.travart.dopler.transformation.decision.to.feature;
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.model.Feature;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.IAction;
-import edu.kit.dopler.model.IDecision;
+import edu.kit.dopler.model.actions.IAction;
+import edu.kit.dopler.model.decisions.IDecision;
 
 import java.util.List;
 

@@ -18,11 +18,11 @@ package edu.kit.travart.dopler.transformation.feature.to.decision;
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
-import edu.kit.dopler.model.BooleanLiteralExpression;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.IDecision;
-import edu.kit.dopler.model.IExpression;
-import edu.kit.dopler.model.ValueDecision;
+import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.dopler.model.decisions.ValueDecision;
+import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
+import edu.kit.dopler.model.expressions.IExpression;
 
 /** This interface is responsible for creating the visibility expressions for the decisions. */
 public interface VisibilityHandler {

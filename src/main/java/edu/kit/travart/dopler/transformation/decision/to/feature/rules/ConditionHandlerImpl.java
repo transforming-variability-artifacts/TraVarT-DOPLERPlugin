@@ -23,15 +23,15 @@ import de.vill.model.constraint.NotConstraint;
 import de.vill.model.constraint.OrConstraint;
 import de.vill.model.constraint.ParenthesisConstraint;
 import de.vill.model.expression.Expression;
-import edu.kit.dopler.model.AND;
-import edu.kit.dopler.model.BooleanLiteralExpression;
-import edu.kit.dopler.model.DecisionValueCallExpression;
-import edu.kit.dopler.model.EnumeratorLiteralExpression;
-import edu.kit.dopler.model.Equals;
-import edu.kit.dopler.model.GreatherThan;
-import edu.kit.dopler.model.IExpression;
-import edu.kit.dopler.model.NOT;
-import edu.kit.dopler.model.OR;
+import edu.kit.dopler.model.expressions.AND;
+import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
+import edu.kit.dopler.model.expressions.DecisionValueCallExpression;
+import edu.kit.dopler.model.expressions.EnumeratorLiteralExpression;
+import edu.kit.dopler.model.expressions.Equals;
+import edu.kit.dopler.model.expressions.GreaterThan;
+import edu.kit.dopler.model.expressions.IExpression;
+import edu.kit.dopler.model.expressions.NOT;
+import edu.kit.dopler.model.expressions.OR;
 import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 
@@ -95,14 +95,17 @@ public class ConditionHandlerImpl implements ConditionHandler {
             case BooleanLiteralExpression booleanLiteralExpression ->
                     handleBooleanLiteralExpression(booleanLiteralExpression);
             case Equals equals -> handleEquals(equals);
+            // Covers: 'someDecision', the short form of 'getValue(someDecision) = true'
+            case DecisionValueCallExpression call ->
+                    Optional.of(TraVarTUtils.createLiteral(call.getDecision().getDisplayId()));
             case AND and -> handleAnd(and);
             case OR or -> handleOr(or);
-            case GreatherThan greatherThan -> handleGreaterThen(greatherThan);
+            case GreaterThan greatherThan -> handleGreaterThen(greatherThan);
             case null, default -> throw new UnexpectedTypeException(condition);
         };
     }
 
-    private Optional<Constraint> handleGreaterThen(GreatherThan greatherThan) {
+    private Optional<Constraint> handleGreaterThen(GreaterThan greatherThan) {
         Optional<Expression> left = expressionHandler.handleExpression(greatherThan.getLeftExpression());
         Optional<Expression> right = expressionHandler.handleExpression(greatherThan.getRightExpression());
 

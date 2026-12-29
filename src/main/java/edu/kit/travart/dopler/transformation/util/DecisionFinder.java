@@ -16,8 +16,8 @@
 package edu.kit.travart.dopler.transformation.util;
 
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.EnumerationDecision;
-import edu.kit.dopler.model.IDecision;
+import edu.kit.dopler.model.decisions.EnumerationDecision;
+import edu.kit.dopler.model.decisions.IDecision;
 
 import java.util.Optional;
 

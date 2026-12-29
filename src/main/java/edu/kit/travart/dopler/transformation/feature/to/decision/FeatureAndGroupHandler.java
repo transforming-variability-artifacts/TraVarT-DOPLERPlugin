@@ -18,10 +18,10 @@ package edu.kit.travart.dopler.transformation.feature.to.decision;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import de.vill.model.Group;
-import edu.kit.dopler.model.Decision;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.IDecision;
-import edu.kit.dopler.model.Rule;
+import edu.kit.dopler.model.basic.Rule;
+import edu.kit.dopler.model.decisions.Decision;
+import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConstraintHandler;
 
 import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY;

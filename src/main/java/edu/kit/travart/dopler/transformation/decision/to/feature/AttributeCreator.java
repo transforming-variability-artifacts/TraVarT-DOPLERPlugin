@@ -19,8 +19,8 @@ import de.vill.model.Attribute;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.IAction;
-import edu.kit.dopler.model.IDecision;
+import edu.kit.dopler.model.actions.IAction;
+import edu.kit.dopler.model.decisions.IDecision;
 
 import java.util.List;
 

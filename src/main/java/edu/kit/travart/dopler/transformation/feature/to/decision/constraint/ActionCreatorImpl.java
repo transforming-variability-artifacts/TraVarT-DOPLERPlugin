@@ -19,15 +19,16 @@ import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.NotConstraint;
-import edu.kit.dopler.model.BooleanDecision;
-import edu.kit.dopler.model.BooleanEnforce;
-import edu.kit.dopler.model.BooleanValue;
-import edu.kit.dopler.model.DisAllows;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.EnumEnforce;
-import edu.kit.dopler.model.IAction;
-import edu.kit.dopler.model.IDecision;
-import edu.kit.dopler.model.StringValue;
+import edu.kit.dopler.model.actions.BooleanEnforce;
+import edu.kit.dopler.model.actions.DisAllows;
+import edu.kit.dopler.model.actions.EnumEnforce;
+import edu.kit.dopler.model.actions.IAction;
+import edu.kit.dopler.model.decisions.BooleanDecision;
+import edu.kit.dopler.model.decisions.EnumerationDecision;
+import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.dopler.model.values.BooleanValue;
+import edu.kit.dopler.model.values.StringValue;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 import edu.kit.travart.dopler.transformation.util.DecisionFinder;
@@ -66,12 +67,12 @@ public class ActionCreatorImpl implements ActionCreator {
 
         IAction action;
         if (decisionByValue.isPresent()) {
-            action = new EnumEnforce(decisionByValue.get(), new StringValue(literal));
+            action = new EnumEnforce((EnumerationDecision) decisionByValue.get(), new StringValue(literal));
         } else if (decisionById.isPresent()) {
             action = switch (decisionById.get().getDecisionType()) {
                 case BOOLEAN ->
                         new BooleanEnforce((BooleanDecision) decisionById.get(), new BooleanValue(Boolean.TRUE));
-                case ENUM -> new EnumEnforce(decisionById.get(), new StringValue(literal));
+                case ENUM -> new EnumEnforce((EnumerationDecision) decisionById.get(), new StringValue(literal));
                 case null, default -> throw new UnexpectedTypeException(decisionById.get().getDecisionType());
             };
         } else {
@@ -94,7 +95,7 @@ public class ActionCreatorImpl implements ActionCreator {
 
         IAction action;
         if (decisionByValue.isPresent()) {
-            action = new DisAllows(decisionByValue.get(), new StringValue(literal));
+            action = new DisAllows((EnumerationDecision) decisionByValue.get(), new StringValue(literal));
         } else if (decisionById.isPresent()) {
             action = switch (decisionById.get().getDecisionType()) {
                 case BOOLEAN -> new BooleanEnforce((BooleanDecision) decisionById.get(), BooleanValue.getFalse());

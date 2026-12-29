@@ -18,7 +18,7 @@ package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.IAction;
+import edu.kit.dopler.model.actions.IAction;
 
 /**
  * This interface is responsible for creating {@link IAction}s in the {@link Dopler} model from given

@@ -18,7 +18,7 @@ package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.IExpression;
+import edu.kit.dopler.model.expressions.IExpression;
 
 /**
  * This interface is responsible for creating conditions as {@link IExpression}s in the {@link Dopler} model from given

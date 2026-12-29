@@ -35,18 +35,18 @@ import de.vill.model.expression.Expression;
 import de.vill.model.expression.LiteralExpression;
 import de.vill.model.expression.NumberExpression;
 import de.vill.model.expression.StringExpression;
-import edu.kit.dopler.model.AND;
-import edu.kit.dopler.model.BooleanLiteralExpression;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.DoubleLiteralExpression;
-import edu.kit.dopler.model.Equals;
-import edu.kit.dopler.model.GreatherThan;
-import edu.kit.dopler.model.IDecision;
-import edu.kit.dopler.model.IExpression;
-import edu.kit.dopler.model.LessThan;
-import edu.kit.dopler.model.NOT;
-import edu.kit.dopler.model.OR;
-import edu.kit.dopler.model.StringLiteralExpression;
+import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.dopler.model.expressions.AND;
+import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
+import edu.kit.dopler.model.expressions.DoubleLiteralExpression;
+import edu.kit.dopler.model.expressions.Equals;
+import edu.kit.dopler.model.expressions.GreaterThan;
+import edu.kit.dopler.model.expressions.IExpression;
+import edu.kit.dopler.model.expressions.LessThan;
+import edu.kit.dopler.model.expressions.NOT;
+import edu.kit.dopler.model.expressions.OR;
+import edu.kit.dopler.model.expressions.StringLiteralExpression;
 import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
@@ -134,10 +134,10 @@ public class ConditionCreatorImpl implements ConditionCreator {
             case NotEqualsEquationConstraint ignored -> new NOT(new Equals(handleExpression(constraint.getLeft()),
                     handleExpression(constraint.getRight())));
             case GreaterEquationConstraint ignored ->
-                    new GreatherThan(handleExpression(constraint.getLeft()), handleExpression(constraint.getRight()));
+                    new GreaterThan(handleExpression(constraint.getLeft()), handleExpression(constraint.getRight()));
             case GreaterEqualsEquationConstraint ignored ->
                     new OR(new Equals(handleExpression(constraint.getLeft()), handleExpression(constraint.getRight())),
-                            new GreatherThan(handleExpression(constraint.getLeft()),
+                            new GreaterThan(handleExpression(constraint.getLeft()),
                                     handleExpression(constraint.getRight())));
             case LowerEquationConstraint ignored ->
                     new LessThan(handleExpression(constraint.getLeft()), handleExpression(constraint.getRight()));

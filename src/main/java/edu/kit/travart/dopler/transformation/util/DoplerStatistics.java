@@ -5,10 +5,10 @@ import java.util.stream.Collectors;
 import org.apache.logging.log4j.Logger;
 
 import at.jku.cps.travart.core.common.IStatistics;
-import edu.kit.dopler.model.Decision;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.EnumerationDecision;
-import edu.kit.dopler.model.Rule;
+import edu.kit.dopler.model.basic.Rule;
+import edu.kit.dopler.model.decisions.Decision;
+import edu.kit.dopler.model.decisions.EnumerationDecision;
 
 public class DoplerStatistics implements IStatistics<Dopler> {
 	

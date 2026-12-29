@@ -18,12 +18,9 @@ package edu.kit.travart.dopler.plugin;
 import at.jku.cps.travart.core.common.IPrettyPrinter;
 import at.jku.cps.travart.core.common.ISerializer;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
-import edu.kit.dopler.io.CSVUtils;
 import edu.kit.dopler.model.Dopler;
-import org.apache.commons.csv.CSVRecord;
 
-import java.io.IOException;
-import java.io.StringReader;
+import java.util.Arrays;
 import java.util.List;
 
 /** Implementation of IPrettyPrinter */
@@ -52,28 +49,17 @@ public class DoplerPrettyPrinter implements IPrettyPrinter<Dopler> {
 
     @Override
     public String[][] toTable(Dopler model) throws NotSupportedVariabilityTypeException {
-        String[][] modelAsTable = new String[model.getDecisions().size()][7];
-        String modelAsString = toText(model);
+        // The first line is the header
+        return toText(model).lines().skip(1).map(DoplerPrettyPrinter::toRow).toArray(String[][]::new);
+    }
 
-        List<CSVRecord> records;
-        try {
-            records = CSVUtils.createCSVFormat(true).parse(new StringReader(modelAsString)).getRecords();
-        } catch (IOException e) {
-            throw new NotSupportedVariabilityTypeException(e);
-        }
-
-        for (int i = 0; i < records.size(); i++) {
-            CSVRecord csvRecord = records.get(i);
-            modelAsTable[i][0] = csvRecord.get(0);
-            modelAsTable[i][1] = csvRecord.get(1);
-            modelAsTable[i][2] = csvRecord.get(2);
-            modelAsTable[i][3] = csvRecord.get(3);
-            modelAsTable[i][4] = csvRecord.get(4);
-            modelAsTable[i][5] = csvRecord.get(5);
-            modelAsTable[i][6] = csvRecord.get(6);
-        }
-
-        return modelAsTable;
+    /** Only the rules can contain a semicolon. They are written in double quotes. */
+    private static String[] toRow(String line) {
+        String[] row = Arrays.copyOf(line.split(";", 6), 7);
+        int end = row[5].lastIndexOf(';');
+        row[6] = row[5].substring(end + 1);
+        row[5] = row[5].substring(0, end).replaceAll("^\"|\"$", "");
+        return row;
     }
 
     @Override

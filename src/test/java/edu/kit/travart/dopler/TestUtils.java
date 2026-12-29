@@ -15,6 +15,7 @@
  *******************************************************************************/
 package edu.kit.travart.dopler;
 
+import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 
@@ -26,12 +27,15 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import static edu.kit.dopler.io.CSVUtils.createCSVFormat;
-
 /** This class contains some utility methods for the tests */
 public final class TestUtils {
 
     private static final Pattern NEW_LINE_PATTERN = Pattern.compile("(\\\\r)?\\\\n");
+    private static final CSVFormat CSV_FORMAT = CSVFormat.DEFAULT.builder()
+            .setDelimiter(';')
+            .setHeader()
+            .setSkipHeaderRecord(true)
+            .get();
     private static final String ENUM_SEPARATOR = " | ";
 
     private TestUtils() {
@@ -49,7 +53,7 @@ public final class TestUtils {
     public static String sortDecisionModel(String model) throws IOException {
         //Sometimes \r is used as line separator
         String sanitisedModel = NEW_LINE_PATTERN.matcher(model).replaceAll(System.lineSeparator());
-        CSVParser parser = createCSVFormat(true).parse(new StringReader(sanitisedModel));
+        CSVParser parser = CSV_FORMAT.parse(new StringReader(sanitisedModel));
 
         List<CSVRecord> records = parser.getRecords();
         records.sort(Comparator.comparing(o -> o.get(0)));

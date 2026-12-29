@@ -18,9 +18,8 @@ package edu.kit.travart.dopler.transformation;
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.main.UVLModelFactory;
 import de.vill.model.FeatureModel;
-import edu.kit.dopler.io.DecisionModelReader;
-import edu.kit.dopler.io.DecisionModelWriter;
 import edu.kit.dopler.model.Dopler;
+import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
 
 import org.junit.jupiter.api.Disabled;
@@ -59,10 +58,14 @@ class TransformationStressTest {
         FeatureModel featureModel = new UVLModelFactory().parse(Files.readString(path));
         Dopler dopler1 = transformer.transform(featureModel, "", ONE_WAY, false);
         Dopler dopler2 = transformer.transform(featureModel, "", ROUNDTRIP, false);
-        Dopler cleanDopler1 = new DecisionModelReader().read(new DecisionModelWriter().write(dopler1), "");
-        Dopler cleanDopler2 = new DecisionModelReader().read(new DecisionModelWriter().write(dopler2), "");
+        Dopler cleanDopler1 = copy(dopler1);
+        Dopler cleanDopler2 = copy(dopler2);
         transformer.transform(cleanDopler1, "", ONE_WAY, false);
         transformer.transform(cleanDopler2, "", ROUNDTRIP, false);
+    }
+
+    private Dopler copy(Dopler model) throws Exception {
+        return plugin.getDeserializer().deserialize(plugin.getSerializer().serialize(model), new CsvFormat());
     }
 
     private static Stream<Arguments> dataSourceMethod() throws IOException {

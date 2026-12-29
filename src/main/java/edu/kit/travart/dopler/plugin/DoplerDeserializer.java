@@ -18,10 +18,15 @@ package edu.kit.travart.dopler.plugin;
 import at.jku.cps.travart.core.common.Format;
 import at.jku.cps.travart.core.common.IDeserializer;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
-import edu.kit.dopler.io.DecisionModelReader;
+import edu.kit.dopler.common.DoplerUtils;
+import edu.kit.dopler.exceptions.DoplerParseException;
 import edu.kit.dopler.model.Dopler;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
@@ -29,15 +34,34 @@ import java.util.List;
  */
 public class DoplerDeserializer implements IDeserializer<Dopler> {
 
+    private static final String HEADER = "ID;Question;Type;Range;Cardinality;Constraint/Rule;Visible/relevant if";
+    private static final String MODEL_NAME = "MODEL_NAME";
+
     @Override
     public Dopler deserialize(String s, Format format) throws NotSupportedVariabilityTypeException {
         if (!format.equals(new CsvFormat())) {
             throw new NotSupportedVariabilityTypeException("Unsupported format!");
         }
 
+        // The parser expects the header in the first line and a line break after every decision
+        List<String> lines = s.lines().filter(line -> !line.isBlank()).toList();
+        if (lines.size() == 1 && lines.getFirst().equals(HEADER)) {
+            // The parser cannot read a model without decisions
+            return new Dopler(new LinkedHashSet<>(), new HashSet<>(), new HashSet<>(), MODEL_NAME);
+        }
+
         try {
-            return new DecisionModelReader().read(s, "MODEL_NAME");
-        } catch (IOException | edu.kit.dopler.exceptions.NotSupportedVariabilityTypeException e) {
+            // The library only reads files
+            Path file = Files.createTempFile("travart", ".csv");
+            try {
+                Files.writeString(file, String.join("\n", lines) + "\n");
+                Dopler model = DoplerUtils.readDOPLERModelFromFile(file);
+                model.setName(MODEL_NAME);
+                return model;
+            } finally {
+                Files.delete(file);
+            }
+        } catch (IOException | DoplerParseException e) {
             throw new NotSupportedVariabilityTypeException(e);
         }
     }

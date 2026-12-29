@@ -35,7 +35,7 @@ class DecisionOrderTest {
     void orderOfTheFeatureTree(STRATEGY strategy, String expected) throws Exception {
         DoplerPluginImpl plugin = new DoplerPluginImpl();
         Dopler model = plugin.getTransformer().transform(new UVLModelFactory().parse(MODEL), "Test", strategy, false);
-        String ids = String.join(" ", plugin.getSerializer().serialize(model).strip().lines()
+        String ids = String.join(" ", plugin.getSerializer().serialize(model).lines().skip(1)
                 .map(line -> line.substring(0, line.indexOf(';'))).toList());
         Assertions.assertEquals(expected, ids);
     }

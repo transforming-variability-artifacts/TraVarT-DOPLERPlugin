@@ -17,8 +17,8 @@ package edu.kit.travart.dopler.transformation.decision.to.feature.rules;
 
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.ImplicationConstraint;
-import edu.kit.dopler.model.IExpression;
-import edu.kit.dopler.model.Rule;
+import edu.kit.dopler.model.basic.Rule;
+import edu.kit.dopler.model.expressions.IExpression;
 
 import java.util.Optional;
 

@@ -21,7 +21,6 @@ import at.jku.cps.travart.core.common.IPrettyPrinter;
 import at.jku.cps.travart.core.common.ISerializer;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import edu.kit.travart.dopler.TestUtils;
-import edu.kit.dopler.io.DecisionModelReader;
 import edu.kit.dopler.model.Dopler;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -46,7 +45,6 @@ class DoplerPluginTest {
     private final ISerializer<Dopler> serializer = doplerPlugin.getSerializer();
     private final IDeserializer<Dopler> deserializer = doplerPlugin.getDeserializer();
     private final IPrettyPrinter<Dopler> printer = doplerPlugin.getPrinter();
-    private final DecisionModelReader decisionModelReader = new DecisionModelReader();
 
     private static Stream<Arguments> dataSourceMethod() throws IOException {
         List<Path> paths;
@@ -61,7 +59,7 @@ class DoplerPluginTest {
     @MethodSource("dataSourceMethod")
     void testSerialising(Path pathOfModel) throws Exception {
         String doplerModelAsString = Files.readString(pathOfModel);
-        Dopler dopler = decisionModelReader.read(doplerModelAsString, "Some model name");
+        Dopler dopler = deserializer.deserialize(doplerModelAsString, new CsvFormat());
         String serialisedModel = serializer.serialize(dopler);
         Dopler deserializesModel = deserializer.deserialize(serialisedModel, new CsvFormat());
         String deserilisedModelAsString = printer.toText(deserializesModel);
@@ -85,7 +83,7 @@ class DoplerPluginTest {
 
         Assertions.assertArrayEquals(new String[]{"A", "?", "String", "", "", "", "true"}, table[0]);
         Assertions.assertArrayEquals(new String[]{"B", "?", "Double", "", "", "", "true"}, table[1]);
-        Assertions.assertArrayEquals(new String[]{"C", "?", "Boolean", "true | false", "", "", "true"}, table[2]);
+        Assertions.assertArrayEquals(new String[]{"C", "?", "Boolean", "false | true", "", "", "true"}, table[2]);
         Assertions.assertArrayEquals(new String[]{"D", "?", "Enumeration", "X | Y | Z", "1:4", "", "true"}, table[3]);
     }
 }

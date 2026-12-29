@@ -7,13 +7,6 @@
     <name>TraVarT - DOPLER - decision</name>
     <description>TraVarT - Transforming Variability Artifacts - DOPLER - decision</description>
 
-	<repositories>
-		<repository>
-			<id>travart-lib-static</id>
-			<url>file://${project.basedir}/lib</url>
-		</repository>
-	</repositories>
-
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
@@ -37,11 +30,12 @@
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.apache.commons/commons-csv -->
-        <!-- used for csv handling -->
+        <!-- used for csv handling in the tests -->
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-csv</artifactId>
             <version>1.14.1</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/io.github.universal-variability-language/fm-metamodel -->
@@ -69,11 +63,39 @@
             <version>0.1.0-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
-        
+
+        <!-- https://github.com/transforming-variability-artifacts/TraVarT-DOPLER-Analysis -->
+        <!-- dopler model, parser and writer, without its solvers and its logging -->
         <dependency>
-        	<groupId>placeholder3</groupId>
-        	<artifactId>placeholder4</artifactId>
-        	<version>1.0</version>
+            <groupId>edu.kit.dopler</groupId>
+            <artifactId>smt_dopler</artifactId>
+            <version>2.0.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- https://mvnrepository.com/artifact/org.antlr/antlr4-runtime -->
+        <!-- needed by the parser of the dopler library -->
+        <dependency>
+            <groupId>org.antlr</groupId>
+            <artifactId>antlr4-runtime</artifactId>
+            <version>4.13.2</version>
+        </dependency>
+        <!-- https://mvnrepository.com/artifact/com.google.ortools/ortools-java -->
+        <!-- the classes of the dopler model refer to it, the solver itself is not used -->
+        <dependency>
+            <groupId>com.google.ortools</groupId>
+            <artifactId>ortools-java</artifactId>
+            <version>9.14.6206</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.slf4j/slf4j-jdk14 -->
@@ -133,9 +155,9 @@
                 <artifactId>maven-assembly-plugin</artifactId>
                 <version>3.8.0</version>
                 <configuration>
-                    <descriptorRefs>
-                        <descriptorRef>jar-with-dependencies</descriptorRef>
-                    </descriptorRefs>
+                    <descriptors>
+                        <descriptor>src/assembly/plugin.xml</descriptor>
+                    </descriptors>
                     <finalName>${project.artifactId}-${project.version}-all</finalName>
                     <appendAssemblyId>false</appendAssemblyId>
                     <attach>false</attach>

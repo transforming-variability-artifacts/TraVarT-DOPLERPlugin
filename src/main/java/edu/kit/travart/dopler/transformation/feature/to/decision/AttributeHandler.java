@@ -18,8 +18,8 @@ package edu.kit.travart.dopler.transformation.feature.to.decision;
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.IDecision;
-import edu.kit.dopler.model.Rule;
+import edu.kit.dopler.model.basic.Rule;
+import edu.kit.dopler.model.decisions.IDecision;
 
 /** This interface is responsible for handling all attributes inside a {@link FeatureModel}. */
 public interface AttributeHandler {

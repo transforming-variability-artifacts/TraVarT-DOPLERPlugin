@@ -6,7 +6,12 @@ It enables the conversion of UVL feature models to Dopler decision models.
 ## Getting Started
 The project is built with Maven and uses JDK 21.\
 If you want to use or work on the project, simply clone it with git and import it as a Maven project in the IDE of your choice.
-To check the installation, run `maven verify` in the project root. The installation is working when all tests (\~300) run and pass.
+
+The plugin needs two other projects. They are not on Maven Central yet, so build them first:
+1. [TraVarT](https://github.com/transforming-variability-artifacts/TraVarT): run `mvn install -DskipTests`
+2. [TraVarT-DOPLER-Analysis](https://github.com/transforming-variability-artifacts/TraVarT-DOPLER-Analysis), the library with the DOPLER model, the parser and the writer: run `./mvnw install -DskipTests -Dspotless.check.skip=true -DskipHostNatives=true`. The last two options leave out the check of the code format and the download of the solvers, which the plugin does not need.
+
+To check the installation, run `mvn verify` in the project root.
 
 The entry point into the code is the class `DoplerPlugin`. From there, you get access to the `IModelTransformer`, `ISerializer`, `IDeserializer` and `IPrettyPrinter`.
 - The `IModelTransformer` is responsible for transforming an UVL feature model to a Dopler decision model

@@ -17,9 +17,9 @@ package edu.kit.travart.dopler.transformation.decision.to.feature.rules;
 
 import de.vill.model.expression.Expression;
 import de.vill.model.expression.StringExpression;
-import edu.kit.dopler.model.DecisionValueCallExpression;
-import edu.kit.dopler.model.IExpression;
-import edu.kit.dopler.model.LiteralExpression;
+import edu.kit.dopler.model.expressions.DecisionValueCallExpression;
+import edu.kit.dopler.model.expressions.IExpression;
+import edu.kit.dopler.model.expressions.LiteralExpression;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 
 import java.util.Optional;

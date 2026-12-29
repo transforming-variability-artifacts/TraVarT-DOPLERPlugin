@@ -17,10 +17,10 @@ package edu.kit.travart.dopler.transformation.decision.to.feature;
 
 import de.vill.model.Attribute;
 import de.vill.model.Feature;
-import edu.kit.dopler.model.Enforce;
-import edu.kit.dopler.model.IAction;
-import edu.kit.dopler.model.IDecision;
-import edu.kit.dopler.model.IValue;
+import edu.kit.dopler.model.actions.Enforce;
+import edu.kit.dopler.model.actions.IAction;
+import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.dopler.model.values.IValue;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 
 import java.util.ArrayList;

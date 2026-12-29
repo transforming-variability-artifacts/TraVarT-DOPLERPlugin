@@ -18,7 +18,7 @@ package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.Rule;
+import edu.kit.dopler.model.basic.Rule;
 
 /**
  * This interface is responsible for translating {@link Constraint}s from a {@link FeatureModel} to {@link Rule}s from a

@@ -59,7 +59,7 @@ class CardinalityTest {
                     D => B
                 """;
         String csv = toCsv(model, STRATEGY.ONE_WAY);
-        Assertions.assertTrue(csv.contains("D;D?;Boolean;true | false;;"), csv);
+        Assertions.assertTrue(csv.contains("D;D?;Boolean;false | true;;"), csv);
         Assertions.assertTrue(csv.contains(";Car.A"), csv);
         Assertions.assertTrue(csv.contains(";Enumeration;E | F;0:1;;Car.B"), csv);
         Assertions.assertTrue(csv.contains(";String;;;;Car.C"), csv);

@@ -17,7 +17,7 @@ package edu.kit.travart.dopler.transformation.feature.to.decision;
 
 import de.vill.model.Feature;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.IDecision;
+import edu.kit.dopler.model.decisions.IDecision;
 
 /** This interface is responsible for creating the identifier of {@link IDecision}s. */
 public interface IdHandler {

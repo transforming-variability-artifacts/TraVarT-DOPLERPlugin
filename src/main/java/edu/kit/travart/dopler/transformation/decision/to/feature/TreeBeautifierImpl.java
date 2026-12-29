@@ -145,11 +145,22 @@ public class TreeBeautifierImpl implements TreeBeautifier {
         }
 
         //Sort features in groups
-        feature.getChildren().forEach(group -> group.getFeatures().sort(Comparator.comparing(Feature::getFeatureName)));
+        feature.getChildren()
+                .forEach(group -> sort(group.getFeatures(), Comparator.comparing(Feature::getFeatureName)));
 
         //Sort groups
-        feature.getChildren().sort(Comparator.comparing(TreeBeautifierImpl::getSortKey)
+        sort(feature.getChildren(), Comparator.comparing(TreeBeautifierImpl::getSortKey)
                 .thenComparing(group -> group.toString(true, "")));
+    }
+
+    /**
+     * Sorts the elements outside of the list. {@link List#sort(Comparator)} is not safe here, because the lists of the
+     * UVL library remove the parent of elements that are already at their new position.
+     */
+    private static <T> void sort(List<T> elements, Comparator<T> comparator) {
+        List<T> sorted = elements.stream().sorted(comparator).toList();
+        elements.clear();
+        elements.addAll(sorted);
     }
 
     /**

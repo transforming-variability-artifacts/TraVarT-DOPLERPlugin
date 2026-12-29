@@ -16,6 +16,7 @@
 package edu.kit.travart.dopler.transformation.decision.to.feature;
 
 import at.jku.cps.travart.core.common.IModelTransformer;
+import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
@@ -63,6 +64,7 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
 
         FeatureModel featureModel = new FeatureModel();
         featureModel.setRootFeature(newRoot);
+        featureModel.getFeatureMap().putAll(TraVarTUtils.getFeatureMapFromRoot(newRoot));
 
         //Filter out rules, where actions were deleted. These are rules for attributes
         List<Rule> filteredRules =

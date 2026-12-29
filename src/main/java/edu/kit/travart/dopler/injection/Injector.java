@@ -18,17 +18,6 @@ package edu.kit.travart.dopler.injection;
 import edu.kit.travart.dopler.plugin.DoplerDeserializer;
 import edu.kit.travart.dopler.plugin.DoplerPrettyPrinter;
 import edu.kit.travart.dopler.plugin.DoplerSerializer;
-import edu.kit.travart.dopler.sampling.ConfigVerifier;
-import edu.kit.travart.dopler.sampling.ConfigVerifierImpl;
-import edu.kit.travart.dopler.sampling.DoplerSampler;
-import edu.kit.travart.dopler.sampling.InvalidConfigFinder;
-import edu.kit.travart.dopler.sampling.InvalidConfigFinderImpl;
-import edu.kit.travart.dopler.sampling.ValidConfigFinder;
-import edu.kit.travart.dopler.sampling.ValidConfigFinderImpl;
-import edu.kit.travart.dopler.sampling.Z3OutputParser;
-import edu.kit.travart.dopler.sampling.Z3OutputParserImpl;
-import edu.kit.travart.dopler.sampling.Z3Runner;
-import edu.kit.travart.dopler.sampling.Z3RunnerImpl;
 import edu.kit.travart.dopler.transformation.DoplerBenchmarkingTransformer;
 import edu.kit.travart.dopler.transformation.Transformer;
 import edu.kit.travart.dopler.transformation.decision.to.feature.AttributeCreator;
@@ -93,27 +82,12 @@ public final class Injector extends AbstractInjector {
     protected void installInstances() {
         installPlugin();
         installTransformation();
-        installSampling();
     }
 
     private void installPlugin() {
         install(DoplerSerializer.class, new DoplerSerializer());
         install(DoplerDeserializer.class, new DoplerDeserializer());
         install(DoplerPrettyPrinter.class, new DoplerPrettyPrinter(getInstance(DoplerSerializer.class)));
-    }
-
-    private void installSampling() {
-        install(Z3Runner.class, new Z3RunnerImpl());
-        install(Z3OutputParser.class, new Z3OutputParserImpl());
-        install(ConfigVerifier.class, new ConfigVerifierImpl(getInstance(Z3Runner.class)));
-        install(ValidConfigFinder.class,
-                new ValidConfigFinderImpl(getInstance(Z3Runner.class), getInstance(Z3OutputParser.class)));
-        install(InvalidConfigFinder.class,
-                new InvalidConfigFinderImpl(getInstance(ValidConfigFinder.class), getInstance(ConfigVerifier.class)));
-        install(ConfigVerifier.class, new ConfigVerifierImpl(getInstance(Z3Runner.class)));
-        install(DoplerSampler.class,
-                new DoplerSampler(getInstance(ValidConfigFinder.class), getInstance(InvalidConfigFinder.class),
-                        getInstance(ConfigVerifier.class)));
     }
 
     private void installTransformation() {

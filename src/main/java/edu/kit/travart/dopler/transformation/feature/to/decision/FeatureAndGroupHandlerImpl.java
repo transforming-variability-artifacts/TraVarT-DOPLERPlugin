@@ -87,6 +87,7 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
             case ALTERNATIVE -> handleAlternativeGroup(group, decisionModel, featureModel, level);
             case MANDATORY -> handleMandatoryGroup(featureModel, group, decisionModel, level);
             case OPTIONAL -> handleOptionalGroup(group, decisionModel, featureModel, level);
+            case GROUP_CARDINALITY -> handleCardinalityGroup(group, decisionModel, featureModel, level);
             default -> throw new UnexpectedTypeException(group.GROUPTYPE);
         }
 
@@ -99,13 +100,23 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
     /** Create a single decision for the or-group */
     private void handleOrGroup(FeatureModel featureModel, Dopler decisionModel, Group group,
                                IModelTransformer.STRATEGY level) {
-        createEnumDecision(decisionModel, group, featureModel, group.getFeatures().size(), level);
+        createEnumDecision(decisionModel, group, featureModel, 1, group.getFeatures().size(), level);
     }
 
     /** Create a single decision for the alternative-group */
     private void handleAlternativeGroup(Group group, Dopler decisionModel, FeatureModel featureModel,
                                         IModelTransformer.STRATEGY level) {
-        createEnumDecision(decisionModel, group, featureModel, 1, level);
+        createEnumDecision(decisionModel, group, featureModel, 1, 1, level);
+    }
+
+    /** Create a single decision for a group with a cardinality such as {@code [0..2]} */
+    private void handleCardinalityGroup(Group group, Dopler decisionModel, FeatureModel featureModel,
+                                        IModelTransformer.STRATEGY level) {
+        int minCardinality = group.getCardinality().lower;
+        //The upper bound can be higher than the number of features, e.g., [1..5] with 3 features
+        int maxCardinality = Math.max(minCardinality,
+                Math.min(group.getCardinality().upper, group.getFeatures().size()));
+        createEnumDecision(decisionModel, group, featureModel, minCardinality, maxCardinality, level);
     }
 
     /** Create a decision for each child in the optional-group */
@@ -167,13 +178,13 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
                 new LinkedHashSet<>(), new HashSet<>()));
     }
 
-    private void createEnumDecision(Dopler decisionModel, Group group, FeatureModel featureModel, int maxCardinality,
-                                    IModelTransformer.STRATEGY level) {
+    private void createEnumDecision(Dopler decisionModel, Group group, FeatureModel featureModel, int minCardinality,
+                                    int maxCardinality, IModelTransformer.STRATEGY level) {
         decisionModel.addDecision(new EnumerationDecision(idHandler.resolveId(decisionModel, group.getParentFeature()),
                 String.format(ENUM_QUESTION, idHandler.resolveId(decisionModel, group.getParentFeature())), "",
                 visibilityHandler.resolveVisibility(featureModel, decisionModel, group.getParentFeature(), level),
                 new LinkedHashSet<>(), new Enumeration(
                 group.getFeatures().stream().map(Feature::getFeatureName).map(EnumerationLiteral::new)
-                        .collect(Collectors.toCollection(LinkedHashSet::new))), 1, maxCardinality));
+                        .collect(Collectors.toCollection(LinkedHashSet::new))), minCardinality, maxCardinality));
     }
 }

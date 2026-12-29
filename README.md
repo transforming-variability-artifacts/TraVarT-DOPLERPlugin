@@ -126,6 +126,11 @@ The rules for the transformations are the following:
 >|...|...|...|||...|...
 >|$b_m$|What $b_m$?|$type(b_m)$|||$rules(b_m)$|$visibility(b_m)$ 
 
+> ### Rule 1.1.6: Group with Cardinality
+> Let $G$ be a group with the cardinality $[min..max]$, e.g., $[0..2]$.\
+> Then the same decisions are created as for an or group (rule 1.1.3), but the enumeration decision has the cardinality $min : max$.\
+> When $max$ is higher than the number of features in $G$ (e.g., $[1..5]$ with three features), then the number of features is used.
+
 > ### Rule 1.2.1 Visibility (one way)
 > Let $a$ be a feature.\
 > Then $visibility(a)$ resolves to the first non-mandatory parent of $a$.\
@@ -315,14 +320,17 @@ The rules for the transformations are the following:
 > ### Rule 2.1.3 Enumeration Decision
 > Let $d$ be an enumeration decision.\
 > Let $a_1$, $a_2$, ..., $a_n$ be the range of $d$.\
-> Let $max$ be the maximal cardinalityof $d$.\
-> When $max=1$, then one alternative group $g$ is created with the child features $a_1$, $a_2$, ..., $a_n$.\
-> When $max≠1$, then one or group $g$ is created with the child features $a_1$, $a_2$, ..., $a_n$.\
+> Let $min$ and $max$ be the minimal and maximal cardinality of $d$.\
+> Then one group $g$ is created with the child features $a_1$, $a_2$, ..., $a_n$:
+> - When $min=1$ and $max=1$, then $g$ is an alternative group.
+> - When $min=1$ and $max=n$, then $g$ is an or group.
+> - In all other cases, $g$ is a group with the cardinality $[min..max]$, e.g., $[0..2]$.
+>
 > The parent of $g$ is $parent(d)$.\
 > The subtree would look like this:
 > ````
 > parent(d)
->     alternative/or
+>     alternative/or/[min..max]
 >         a_1
 >         a_2
 >         ...

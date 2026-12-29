@@ -67,9 +67,8 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
         // -> Look at parent group of this non-mandatory parent
         return switch (parent.get().getParentGroup().GROUPTYPE) {
             case OPTIONAL -> handleOptionalFeature(decisionModel, parent.get());
-            case ALTERNATIVE, OR -> handleAlternativeAndOrFeature(decisionModel, parent.get());
+            case ALTERNATIVE, OR, GROUP_CARDINALITY -> handleAlternativeAndOrFeature(decisionModel, parent.get());
             case MANDATORY -> handleMandatoryFeature(decisionModel, parent.get());
-            case GROUP_CARDINALITY -> throw new UnexpectedTypeException(parent.get().getParentGroup());
         };
     }
 
@@ -90,7 +89,7 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
                 dopler.addDecision(checkDecision);
                 visibility = new StringLiteralExpression(checkDecision.getDisplayId());
             }
-            case OR, ALTERNATIVE -> {
+            case OR, ALTERNATIVE, GROUP_CARDINALITY -> {
                 //visibility is 'decision.value', where the 'decision' is the decision of the parent group and
                 // 'value' is one of the enum values of this decision
                 String value = feature.getFeatureName();

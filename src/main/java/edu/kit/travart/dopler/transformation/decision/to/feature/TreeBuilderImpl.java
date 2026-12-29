@@ -16,6 +16,7 @@
 package edu.kit.travart.dopler.transformation.decision.to.feature;
 
 import at.jku.cps.travart.core.common.IModelTransformer;
+import de.vill.model.Cardinality;
 import de.vill.model.Feature;
 import de.vill.model.FeatureType;
 import de.vill.model.Group;
@@ -39,6 +40,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static de.vill.model.Group.GroupType.ALTERNATIVE;
+import static de.vill.model.Group.GroupType.GROUP_CARDINALITY;
 import static de.vill.model.Group.GroupType.MANDATORY;
 import static de.vill.model.Group.GroupType.OPTIONAL;
 import static de.vill.model.Group.GroupType.OR;
@@ -178,15 +180,15 @@ public class TreeBuilderImpl implements TreeBuilder {
     }
 
     /**
-     * For each {@link EnumerationDecision} a `ALTERNATIVE` or `OR` group is created, depending on the max cardinality.
-     * The parent of the group has the name of the given decision. The children of the group are the enum values of the
-     * decision.
+     * For each {@link EnumerationDecision} a `ALTERNATIVE` or `OR` group is created, or a group with the cardinality of the
+     * decision. The parent of the group has the name of the given decision. The children of the group are the enum
+     * values of the decision.
      */
     private Map<Feature, IExpression> createEnumFeatures(List<EnumerationDecision> enumerationDecisions) {
         Map<Feature, IExpression> features = new LinkedHashMap<>();
         for (EnumerationDecision decision : enumerationDecisions) {
             Feature feature = new Feature(decision.getDisplayId());
-            Group group = 1 == decision.getMaxCardinality() ? new Group(ALTERNATIVE) : new Group(OR);
+            Group group = createGroup(decision);
 
             for (EnumerationLiteral literal : decision.getEnumeration().getEnumerationLiterals()) {
                 group.getFeatures().add(new Feature(literal.getValue()));
@@ -197,6 +199,24 @@ public class TreeBuilderImpl implements TreeBuilder {
         }
 
         return features;
+    }
+
+    /** {@code 1:1} is an alternative group and {@code 1:n} an or group. All others are a group with a cardinality. */
+    private static Group createGroup(EnumerationDecision decision) {
+        int min = decision.getMinCardinality();
+        int max = decision.getMaxCardinality();
+        if (1 == min && 1 == max) {
+            return new Group(ALTERNATIVE);
+        }
+
+        int literalCount = decision.getEnumeration().getEnumerationLiterals().size();
+        if (1 == min && max >= literalCount) {
+            return new Group(OR);
+        }
+
+        Group group = new Group(GROUP_CARDINALITY);
+        group.setCardinality(new Cardinality(min, Math.max(min, Math.min(max, literalCount))));
+        return group;
     }
 
     /** For each {@link BooleanDecision} a single {@link Feature} is created. */

@@ -611,3 +611,7 @@ The rules for the transformations are the following:
 > features
 >     A {key1 'Hello World!'}
 > ````
+
+## Contributors
+
+Information about the contributors can be found [here](CONTRIBUTORS.md).

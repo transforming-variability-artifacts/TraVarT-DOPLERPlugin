@@ -68,6 +68,16 @@ class DoplerPluginTest {
     }
 
     @Test
+    void pluginHasStatistics() throws NotSupportedVariabilityTypeException {
+        Dopler model = deserializer.deserialize("""
+                ID;Question;Type;Range;Cardinality;Constraint/Rule;Visible/relevant if
+                A;?;String;;;;true
+                B;?;Double;;;;true
+                """, new CsvFormat());
+        Assertions.assertEquals(2, doplerPlugin.getStatistics().getVariabilityElementsCount(model));
+    }
+
+    @Test
     void testTablePrinting() throws NotSupportedVariabilityTypeException {
         String modelAsString = """
                 ID;Question;Type;Range;Cardinality;Constraint/Rule;Visible/relevant if

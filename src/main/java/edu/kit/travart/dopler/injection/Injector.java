@@ -18,7 +18,6 @@ package edu.kit.travart.dopler.injection;
 import edu.kit.travart.dopler.plugin.DoplerDeserializer;
 import edu.kit.travart.dopler.plugin.DoplerPrettyPrinter;
 import edu.kit.travart.dopler.plugin.DoplerSerializer;
-import edu.kit.travart.dopler.transformation.DoplerBenchmarkingTransformer;
 import edu.kit.travart.dopler.transformation.Transformer;
 import edu.kit.travart.dopler.transformation.decision.to.feature.AttributeCreator;
 import edu.kit.travart.dopler.transformation.decision.to.feature.AttributeCreatorImpl;
@@ -99,9 +98,6 @@ public final class Injector extends AbstractInjector {
 
         install(Transformer.class,
                 new Transformer(getInstance(DmToFmTransformer.class), getInstance(FmToDmTransformer.class)));
-        install(DoplerBenchmarkingTransformer.class,
-                new DoplerBenchmarkingTransformer(getInstance(DmToFmTransformer.class), getInstance(FmToDmTransformer.class)));
-        
     }
 
     private void installDmToFm() {

@@ -25,6 +25,7 @@ import at.jku.cps.travart.core.common.ISerializer;
 import at.jku.cps.travart.core.common.IStatistics;
 import edu.kit.travart.dopler.injection.Injector;
 import edu.kit.travart.dopler.transformation.Transformer;
+import edu.kit.travart.dopler.transformation.util.DoplerStatistics;
 import edu.kit.dopler.model.Dopler;
 import org.pf4j.Extension;
 
@@ -59,7 +60,7 @@ public class DoplerPluginImpl implements IPlugin<Dopler> {
 
     @Override
     public IStatistics<Dopler> getStatistics() {
-        throw new UnsupportedOperationException("Not implemented");
+        return DoplerStatistics.getInstance();
     }
 
     @Override

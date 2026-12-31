@@ -99,12 +99,14 @@ public final class Injector extends AbstractInjector {
 
     private void installDmToFm() {
         install(ParentFinder.class, new ParentFinderImpl());
+        install(ExpressionHandler.class, new ExpressionHandlerImpl());
+        install(ConditionHandler.class, new ConditionHandlerImpl(getInstance(ExpressionHandler.class),
+                getInstance(ParentFinder.class)));
         install(TreeBeautifier.class, new TreeBeautifierImpl(getInstance(FeatureFinder.class)));
         install(AttributeCreator.class, new AttributeCreatorImpl(getInstance(FeatureFinder.class)));
         install(TreeBuilder.class,
-                new TreeBuilderImpl(getInstance(ParentFinder.class), getInstance(AttributeCreator.class)));
-        install(ExpressionHandler.class, new ExpressionHandlerImpl());
-        install(ConditionHandler.class, new ConditionHandlerImpl(getInstance(ExpressionHandler.class)));
+                new TreeBuilderImpl(getInstance(ParentFinder.class), getInstance(AttributeCreator.class),
+                        getInstance(ConditionHandler.class)));
         install(ActionHandler.class, new ActionHandlerImpl());
         install(RuleHandler.class,
                 new RuleHandlerImpl(getInstance(ConditionHandler.class), getInstance(ActionHandler.class)));

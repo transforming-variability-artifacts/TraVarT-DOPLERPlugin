@@ -15,21 +15,77 @@
 package edu.kit.travart.dopler.transformation.decision.to.feature;
 
 import de.vill.model.Feature;
+import edu.kit.dopler.model.actions.Enforce;
 import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /**
  * Knows which {@link Feature} was created from which decision or value. A value is always searched together with its
- * decision, because several decisions can have a value with the same name.
+ * decision, because several decisions can have a value with the same name. Also knows which rules set a decision, and
+ * for which decisions the tree is not enough.
  */
 public final class DecisionFeatures {
 
     private final Map<String, Feature> featuresOfDecisions = new HashMap<>();
     private final Map<String, Map<String, Feature>> featuresOfValues = new HashMap<>();
+    private final Map<String, List<OwnedRule>> enforcingRules = new HashMap<>();
+    private final List<IDecision<?>> conditionalDecisions = new ArrayList<>();
+
+    /**
+     * Constructor of {@link DecisionFeatures}.
+     *
+     * @param decisions all {@link IDecision}s of the model
+     */
+    public DecisionFeatures(Collection<IDecision<?>> decisions) {
+        for (IDecision<?> owner : decisions) {
+            owner.getRules().stream().sorted(Comparator.comparing(Object::toString))
+                    .forEach(rule -> addEnforcingRule(new OwnedRule(owner, rule)));
+        }
+    }
+
+    private void addEnforcingRule(OwnedRule ownedRule) {
+        ownedRule.rule().getActions().stream().filter(Enforce.class::isInstance).map(Enforce.class::cast)
+                .map(enforce -> enforce.getDecision().getDisplayId()).distinct()
+                .forEach(id -> enforcingRules.computeIfAbsent(id, key -> new ArrayList<>()).add(ownedRule));
+    }
+
+    /**
+     * Finds the rules that set the given decision.
+     *
+     * @param decision {@link IDecision} to search for
+     *
+     * @return all rules with an action that sets the decision
+     */
+    public List<OwnedRule> findEnforcingRules(IDecision<?> decision) {
+        return enforcingRules.getOrDefault(decision.getDisplayId(), List.of());
+    }
+
+    /**
+     * Adds a decision with a visibility that is not the parent of its {@link Feature}. It needs a constraint.
+     *
+     * @param decision {@link IDecision}
+     */
+    public void addConditionalDecision(IDecision<?> decision) {
+        conditionalDecisions.add(decision);
+    }
+
+    /**
+     * Returns the decisions that need a constraint for their visibility.
+     *
+     * @return {@link IDecision}s in the order of the model
+     */
+    public List<IDecision<?>> getConditionalDecisions() {
+        return Collections.unmodifiableList(conditionalDecisions);
+    }
 
     /**
      * Adds the {@link Feature} of a decision.

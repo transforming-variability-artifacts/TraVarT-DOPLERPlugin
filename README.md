@@ -43,9 +43,10 @@ From UVL to Dopler
 - Type String-Constraints (e.g., len or comparisons of string features)
 
 From Dopler to UVL
-- Complex visibility constraints
+- Visibilities and rules where `isTaken` depends on itself, e.g., `A` is visible if `isTaken(B)`, and `B` if `isTaken(A)`. The transformation stops with an error
+- Visibilities with numbers or texts, e.g., `Replicas > 100`
 - Some action types (e.g.,: StringEnforce or NumberEnforce)
-- Some condition types (e.g.,: DoubleLiteralExpression or IsTaken)
+- Some condition types (e.g.,: DoubleLiteralExpression)
 
 ---
 
@@ -462,6 +463,43 @@ The rules for the transformations are the following:
 >                       C
 > ````
 
+> ### Rule 2.2.4 All other Visibilities
+> Let $d$ be a decision.\
+> Let $v$ be the visibility of $d$.\
+> When none of the rules 2.2.1 to 2.2.3 fits, e.g., $v$ is $!A$, $A = false$, $A \\&\\& B$, $isTaken(A)$ or $false$, then $parent(d)$ resolves to the root, and there is a constraint.\
+> In a decision model, a decision is taken if it is visible, or if a rule sets it.\
+> Let $r_1$, ..., $r_n$ be the conditions of the rules that set $d$. Let $T$ be $transformed(v) | transformed(r_1) | ... | transformed(r_n)$ (see rule 2.4.2).
+> - When $d$ is a boolean decision, then the constraint is $d => T$. The feature can stay unselected, because the answer can also be $false$.
+> - In all other cases, the feature of $d$ is optional, and the constraint is $d <=> T$. An enumeration decision has this feature with both strategies.
+> - When $T$ is always $true$, then there is no constraint. When it is always $false$, then the constraint is $!d$.
+>
+> E.g., the decision model:
+> |ID|Question|Type|Range|Cardinality|Constraint/Rule|Visible/relevant if  
+> |  --------  |  -------  |  -------  |  -------  |  -------  |  -------  |  -------  | 
+> |Radio|Radio?|Boolean|true \| false||"if (Radio) {Display = Big;}"|true
+> |Phone|Phone?|Boolean|true \| false|||!Radio
+> |Display|Which display?|Enumeration|Small \| Big|1:1||Phone && !Radio
+> 
+> is converted into:
+> ````
+> features  
+>     STANDARD_MODEL_NAME  
+>         optional  
+>             Display  
+>                 alternative  
+>                     Big  
+>                     Small  
+>             Phone  
+>             Radio  
+>
+> constraints  
+>     Display <=> ((Phone & !Radio) | Radio)  
+>     Phone => !Radio  
+>     Radio => Big
+> ````
+>
+> The rules of such a decision only have an effect if it is taken. If the condition of a rule does not already require this, it gets $T$ in front, e.g., `if (true) {Radio = true;}` at $Phone$ becomes `!Radio => Radio`.
+
 > ### Rule 2.3.1 Combine Optional and Mandatory Groups
 > Let $g_1$, $g_2$, ..., $g_n$ be all optional or all mandatory groups.\
 > When $g_1$, $g_2$, ..., $g_n$ share the same parent feature, then the groups are all combined into one group $g$.\
@@ -587,14 +625,16 @@ The rules for the transformations are the following:
 > Then one constraint will be generated from $C$ in the feature model.
 > Let $transformed(C)$ be this constraint.\
 > The pattern matching rules for the transformation are the following:
-> 1. $C$ is $getValue(d) = true$, where $d$ is a boolean decision, then return $d$ 
+> 1. $C$ is $getValue(d) = true$ or only $d$, where $d$ is a boolean decision, then return $d$ 
 > 2. $C$ is $getValue(d) = false$, where $d$ is a boolean decision, then return $!d$ 
 > 3. $C$ is $getValue(d) = a_i$, where $d$ is an enumeration decision and $a_i$  one of its values, then return $a_i$ 
 > 4. $C$ is $true$, then return nothing
-> 5. $C$ is $false$, then produce an error
+> 5. $C$ is $false$, then there is no constraint for the rule
 > 4. $C$ is $!C'$, where $C'$ is another constraint, then return $!transformed(C')$ 
 > 5. $C$ is $C_1\\&\\&C_2$, where $C_1$ and $C_2$ are constraints, then return $transformed(C_1) \\& transformed(C_2)$ 
 > 6. $C$ is $C_1||C_2$, where $C_1$ and $C_2$ are constraints, then return $transformed(C_1) | transformed(C_2)$ 
+> 7. $C$ is $C_1 = C_2$ or $C_1$^$C_2$ with two conditions, then return $transformed(C_1) <=> transformed(C_2)$ or its negation
+> 8. $C$ is $isTaken(d)$, then return the reasons $T$ of rule 2.2.4, or the feature of $d$ if $d$ is not a boolean decision and has one
 >
 > E.g., the condition:
 > ````

@@ -29,9 +29,12 @@ import edu.kit.dopler.model.decisions.NumberDecision;
 import edu.kit.dopler.model.decisions.StringDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 import edu.kit.dopler.model.expressions.IExpression;
+import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ConditionHandler;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,16 +54,20 @@ public class TreeBuilderImpl implements TreeBuilder {
     static final Pattern ATTRIBUTE_PATTERN = Pattern.compile("(.+)#(.+)#Attribute");
     private final ParentFinder parentFinder;
     private final AttributeCreator attributeHandler;
+    private final ConditionHandler conditionHandler;
 
     /**
      * Constructor of {@link TreeBuilderImpl}
      *
      * @param parentFinder     {@link ParentFinderImpl}
      * @param attributeHandler {@link AttributeCreator}
+     * @param conditionHandler {@link ConditionHandler}
      */
-    public TreeBuilderImpl(ParentFinder parentFinder, AttributeCreator attributeHandler) {
+    public TreeBuilderImpl(ParentFinder parentFinder, AttributeCreator attributeHandler,
+                           ConditionHandler conditionHandler) {
         this.parentFinder = parentFinder;
         this.attributeHandler = attributeHandler;
+        this.conditionHandler = conditionHandler;
     }
 
     @Override
@@ -70,8 +77,9 @@ public class TreeBuilderImpl implements TreeBuilder {
 
         List<IDecision<?>> attributeDecisions = filterAttributeDecisions(allDecisions);
 
-        ValueNames valueNames = new ValueNames(allDecisions, strategy);
-        DecisionFeatures features = new DecisionFeatures();
+        List<IDecision<?>> decisions = List.copyOf(allDecisions);
+        ValueNames valueNames = new ValueNames(allDecisions, strategy, parentFinder);
+        DecisionFeatures features = new DecisionFeatures(allDecisions);
 
         //Group the decisions by their type
         List<BooleanDecision> booleanDecisions = filterDecisions(allDecisions, BooleanDecision.class);
@@ -92,11 +100,14 @@ public class TreeBuilderImpl implements TreeBuilder {
         allFeatures.putAll(numberFeatures);
         allFeatures.putAll(stringFeatures);
 
+        //Decisions with a visibility such as '!A' are below the root and need a constraint
+        Set<Feature> conditional = findConditionalFeatures(decisions, features);
+
         //Link the features together (only top to bottom)
         linkBooleanFeatures(features, allFeatures, booleanFeatures.keySet(), rootFeature);
-        linkEnumFeatures(features, allFeatures, enumFeatures.keySet(), rootFeature, strategy);
-        linkTypeFeatures(features, allFeatures, numberFeatures.keySet(), rootFeature);
-        linkTypeFeatures(features, allFeatures, stringFeatures.keySet(), rootFeature);
+        linkEnumFeatures(features, allFeatures, enumFeatures.keySet(), rootFeature, strategy, conditional);
+        linkTypeFeatures(features, allFeatures, numberFeatures.keySet(), rootFeature, conditional);
+        linkTypeFeatures(features, allFeatures, stringFeatures.keySet(), rootFeature, conditional);
 
         //set links from bottom to top
         setBottomToTopLinks(rootFeature);
@@ -104,6 +115,19 @@ public class TreeBuilderImpl implements TreeBuilder {
         attributeHandler.handleAttributeDecisions(attributeDecisions, rootFeature, allActions);
 
         return new FeatureTree(rootFeature, features);
+    }
+
+    /** Finds the features of all decisions that need a constraint for their visibility, and remembers the decisions. */
+    private Set<Feature> findConditionalFeatures(List<IDecision<?>> decisions, DecisionFeatures features) {
+        Set<Feature> conditional = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (IDecision<?> decision : decisions) {
+            if (!parentFinder.isParent(decision.getVisibilityCondition()) &&
+                    !conditionHandler.handleReasons(features, decision).isTrue()) {
+                features.addConditionalDecision(decision);
+                conditional.add(features.findFeature(decision).orElseThrow());
+            }
+        }
+        return conditional;
     }
 
     /** Filter all attribute decisions out. */
@@ -139,9 +163,9 @@ public class TreeBuilderImpl implements TreeBuilder {
     }
 
     private void linkTypeFeatures(DecisionFeatures features, Map<Feature, IExpression> allFeatures,
-                                  Set<Feature> typeFeatures, Feature rootFeature) {
+                                  Set<Feature> typeFeatures, Feature rootFeature, Set<Feature> conditional) {
         for (Feature feature : typeFeatures) {
-            Group child = new Group(MANDATORY);
+            Group child = new Group(conditional.contains(feature) ? OPTIONAL : MANDATORY);
             child.getFeatures().add(feature);
             Feature parent = parentFinder.getParentFromVisibility(features, allFeatures.get(feature))
                     .orElse(rootFeature);
@@ -151,10 +175,18 @@ public class TreeBuilderImpl implements TreeBuilder {
 
     private void linkEnumFeatures(DecisionFeatures features, Map<Feature, IExpression> allFeatures,
                                   Set<Feature> enumFeatures, Feature rootFeature,
-                                  IModelTransformer.STRATEGY strategy) {
+                                  IModelTransformer.STRATEGY strategy, Set<Feature> conditional) {
         for (Feature feature : enumFeatures) {
             Feature parent = parentFinder.getParentFromVisibility(features, allFeatures.get(feature))
                     .orElse(rootFeature);
+
+            if (conditional.contains(feature)) {
+                //The feature says if the decision is taken, so it stays with both strategies
+                Group optional = new Group(OPTIONAL);
+                optional.getFeatures().add(feature);
+                parent.addChildren(optional);
+                continue;
+            }
 
             switch (strategy) {
                 case ONE_WAY -> {

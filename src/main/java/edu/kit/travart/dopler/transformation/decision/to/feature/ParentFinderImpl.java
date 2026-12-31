@@ -16,13 +16,11 @@
 package edu.kit.travart.dopler.transformation.decision.to.feature;
 
 import de.vill.model.Feature;
-import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 import edu.kit.dopler.model.expressions.DecisionValueCallExpression;
 import edu.kit.dopler.model.expressions.EnumeratorLiteralExpression;
 import edu.kit.dopler.model.expressions.Equals;
 import edu.kit.dopler.model.expressions.IExpression;
-import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 
 import java.util.Optional;
 
@@ -32,34 +30,35 @@ public class ParentFinderImpl implements ParentFinder {
     @Override
     public Optional<Feature> getParentFromVisibility(DecisionFeatures features, IExpression visibility) {
 
-        //covers 'true'
-        if (visibility instanceof BooleanLiteralExpression booleanLiteralExpression &&
-                booleanLiteralExpression.getLiteral()) {
-            return Optional.empty(); //Visibility is `true`. The root is the parent.
-        }
-
         //covers 'someDecision', the short form of 'getValue(someDecision) = true'
-        if (visibility instanceof DecisionValueCallExpression decisionValueCallExpression) {
-            return Optional.of(features.findFeature(decisionValueCallExpression.getDecision()).orElseThrow());
+        if (visibility instanceof DecisionValueCallExpression call) {
+            return Optional.of(features.findFeature(call.getDecision()).orElseThrow());
         }
 
         //covers 'getValue(someDecision) = someValue'
-        if (visibility instanceof Equals equals) {
-            IExpression left = equals.getLeftExpression();
-            IExpression right = equals.getRightExpression();
-
-            if (left instanceof DecisionValueCallExpression decisionValueCallExpression) {
-                IDecision<?> decision = decisionValueCallExpression.getDecision();
-
-                if (right instanceof BooleanLiteralExpression) {
-                    return Optional.of(features.findFeature(decision).orElseThrow());
-                } else if (right instanceof EnumeratorLiteralExpression enumeratorLiteralExpression) {
-                    String value = enumeratorLiteralExpression.getEnumerationLiteral().getValue();
-                    return Optional.of(features.findFeature(decision, value).orElseThrow());
-                }
+        if (isParent(visibility) && visibility instanceof Equals equals &&
+                equals.getLeftExpression() instanceof DecisionValueCallExpression call) {
+            if (equals.getRightExpression() instanceof EnumeratorLiteralExpression literal) {
+                String value = literal.getEnumerationLiteral().getValue();
+                return Optional.of(features.findFeature(call.getDecision(), value).orElseThrow());
             }
+            return Optional.of(features.findFeature(call.getDecision()).orElseThrow());
         }
 
-        throw new CanNotBeTranslatedException(visibility);
+        //The visibility is 'true', or it needs a constraint. The root is the parent.
+        return Optional.empty();
+    }
+
+    @Override
+    public boolean isParent(IExpression visibility) {
+        return switch (visibility) {
+            case BooleanLiteralExpression literal -> literal.getLiteral();
+            case DecisionValueCallExpression call -> true;
+            case Equals equals when equals.getLeftExpression() instanceof DecisionValueCallExpression ->
+                    equals.getRightExpression() instanceof EnumeratorLiteralExpression ||
+                            equals.getRightExpression() instanceof BooleanLiteralExpression literal &&
+                                    literal.getLiteral();
+            default -> false;
+        };
     }
 }

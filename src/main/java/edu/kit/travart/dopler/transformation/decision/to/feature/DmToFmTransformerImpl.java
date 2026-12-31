@@ -21,7 +21,6 @@ import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.actions.IAction;
-import edu.kit.dopler.model.basic.Rule;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.RuleHandler;
 
@@ -55,9 +54,10 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
         // Create some list, so the original Dopler model is not edited, but the lists.
         // This is needed for attribute handling
         List<IDecision<?>> allDecisions = new ArrayList<>(decisionModel.getDecisions());
-        List<Rule> allRules = allDecisions.stream().flatMap(decision -> decision.getRules().stream()).toList();
+        List<OwnedRule> allRules = decisionModel.getDecisions().stream()
+                .flatMap(decision -> decision.getRules().stream().map(rule -> new OwnedRule(decision, rule))).toList();
         List<IAction> allActions =
-                allRules.stream().flatMap(rule -> rule.getActions().stream()).collect(Collectors.toList());
+                allRules.stream().flatMap(rule -> rule.rule().getActions().stream()).collect(Collectors.toList());
 
         FeatureTree tree = treeBuilder.buildTree(allDecisions, allActions, level);
         Feature newRoot = treeBeautifier.beautify(tree.root(), level);
@@ -67,8 +67,8 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
         featureModel.getFeatureMap().putAll(TraVarTUtils.getFeatureMapFromRoot(newRoot));
 
         //Filter out rules, where actions were deleted. These are rules for attributes
-        List<Rule> filteredRules =
-                allRules.stream().filter(rule -> new HashSet<>(allActions).containsAll(rule.getActions())).toList();
+        List<OwnedRule> filteredRules = allRules.stream()
+                .filter(rule -> new HashSet<>(allActions).containsAll(rule.rule().getActions())).toList();
 
         ruleHandler.handleRules(featureModel, tree.features(), filteredRules);
 

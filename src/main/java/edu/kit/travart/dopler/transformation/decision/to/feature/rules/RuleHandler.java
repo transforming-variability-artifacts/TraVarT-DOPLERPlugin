@@ -18,8 +18,8 @@ package edu.kit.travart.dopler.transformation.decision.to.feature.rules;
 import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import edu.kit.dopler.model.Dopler;
-import edu.kit.dopler.model.basic.Rule;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
+import edu.kit.travart.dopler.transformation.decision.to.feature.OwnedRule;
 
 import java.util.List;
 
@@ -30,11 +30,12 @@ import java.util.List;
 public interface RuleHandler {
 
     /**
-     * Converts the given {@link Rule}s to {@link Constraint}s and adds them to the given {@link FeatureModel}.
+     * Converts the given rules, and the visibilities that are not in the tree, to {@link Constraint}s and adds them to
+     * the given {@link FeatureModel}.
      *
      * @param featureModel {@link FeatureModel} to which the {@link Constraint}s are added
      * @param features     {@link DecisionFeatures} of the {@link Dopler} model
-     * @param allRules     {@link Rule}s to convert
+     * @param allRules     {@link OwnedRule}s to convert
      */
-    void handleRules(FeatureModel featureModel, DecisionFeatures features, List<Rule> allRules);
+    void handleRules(FeatureModel featureModel, DecisionFeatures features, List<OwnedRule> allRules);
 }

@@ -34,7 +34,18 @@ public interface ParentFinder {
      * @param features   {@link DecisionFeatures} to choose from
      * @param visibility Visibility from which the {@link Feature} is chosen
      *
-     * @return Optional that contains the parent, if one was found
+     * @return Optional that contains the parent. It is empty if the parent is the root, also for a visibility that needs a
+     * constraint
      */
     Optional<Feature> getParentFromVisibility(DecisionFeatures features, IExpression visibility);
+
+    /**
+     * Checks if a visibility can be expressed only with the position in the tree. This is the case for {@code true}, a
+     * boolean decision that is selected, and a value of an enumeration decision.
+     *
+     * @param visibility Visibility of a decision
+     *
+     * @return false if the visibility needs a constraint, e.g., {@code !A} or {@code A && B}
+     */
+    boolean isParent(IExpression visibility);
 }

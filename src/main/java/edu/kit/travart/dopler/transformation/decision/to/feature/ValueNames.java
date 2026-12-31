@@ -42,15 +42,17 @@ final class ValueNames {
      * Constructor of {@link ValueNames}.
      *
      * @param decisions all {@link IDecision}s that become features
-     * @param strategy  With one way, enumeration decisions have no own feature
+     * @param strategy  With one way, most enumeration decisions have no own feature
+     * @param parentFinder {@link ParentFinder} that knows which decisions need an own feature with one way
      */
-    ValueNames(List<IDecision<?>> decisions, IModelTransformer.STRATEGY strategy) {
+    ValueNames(List<IDecision<?>> decisions, IModelTransformer.STRATEGY strategy, ParentFinder parentFinder) {
         for (IDecision<?> decision : decisions) {
             if (decision instanceof EnumerationDecision enumerationDecision) {
                 enumerationDecision.getEnumeration().getEnumerationLiterals().stream().map(EnumerationLiteral::getValue)
                         .distinct().forEach(this::addUse);
             }
-            if (!(decision instanceof EnumerationDecision) || IModelTransformer.STRATEGY.ONE_WAY != strategy) {
+            if (!(decision instanceof EnumerationDecision) || IModelTransformer.STRATEGY.ONE_WAY != strategy ||
+                    !parentFinder.isParent(decision.getVisibilityCondition())) {
                 addUse(decision.getDisplayId());
             }
         }

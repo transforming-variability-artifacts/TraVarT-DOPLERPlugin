@@ -1,15 +1,15 @@
 ID;Question;Type;Range;Cardinality;Constraint/Rule;Visible/relevant if
 A;What A?;String;;;;ACheck
 AA;What AA?;String;;;;AACheck
-AACheck;AA?;Boolean;false | true;;;A
+AACheck;AA?;Boolean;false | true;;;isTaken(A)
 AB;What AB?;String;;;;ABCheck
-ABCheck;AB?;Boolean;false | true;;;A
+ABCheck;AB?;Boolean;false | true;;;isTaken(A)
 ACheck;A?;Boolean;false | true;;;RootFeature#.RootFeature
 B;How much B?;Double;;;;BCheck
 BA;How much BA?;Double;;;;BACheck
-BACheck;BA?;Boolean;false | true;;;B
+BACheck;BA?;Boolean;false | true;;;isTaken(B)
 BB;How much BB?;Double;;;;BBCheck
-BBCheck;BB?;Boolean;false | true;;;B
+BBCheck;BB?;Boolean;false | true;;;isTaken(B)
 BCheck;B?;Boolean;false | true;;;RootFeature#.RootFeature
 C;C?;Boolean;false | true;;;RootFeature#.RootFeature
 CA;CA?;Boolean;false | true;;;C

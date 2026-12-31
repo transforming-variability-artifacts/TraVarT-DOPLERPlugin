@@ -31,6 +31,7 @@ import de.vill.model.constraint.NotConstraint;
 import de.vill.model.constraint.NotEqualsEquationConstraint;
 import de.vill.model.constraint.OrConstraint;
 import de.vill.model.expression.Expression;
+import de.vill.model.expression.LengthAggregateFunctionExpression;
 import de.vill.model.expression.LiteralExpression;
 import de.vill.model.expression.NumberExpression;
 import de.vill.model.expression.StringExpression;
@@ -52,6 +53,7 @@ import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Implementation of ConditionCreator */
@@ -76,7 +78,8 @@ public class ConditionCreatorImpl implements ConditionCreator {
             case LiteralConstraint literalConstraint -> handleLiteral(decisionModel, featureModel, literalConstraint);
             case OrConstraint orConstraint -> handleOr(decisionModel, featureModel, orConstraint);
             case AndConstraint andConstraint -> handleAnd(decisionModel, featureModel, andConstraint);
-            case ExpressionConstraint expressionConstraint -> handleExpressionConstraint(expressionConstraint);
+            case ExpressionConstraint expressionConstraint ->
+                    handleExpressionConstraint(decisionModel, featureModel, expressionConstraint);
             case null, default -> throw new UnexpectedTypeException(constraint);
         };
     }
@@ -114,57 +117,143 @@ public class ConditionCreatorImpl implements ConditionCreator {
 
         IExpression condition;
         String literal = TraVarTUtils.getLiteralName(firstNonMandatoryParent);
-        Optional<IDecision<?>> decisionById = decisionModel.findDecisionById(literal);
+        Optional<IDecision<?>> decisionById = decisionModel.findCheckDecision(literal);
         Optional<IDecision<?>> decisionByValue = decisionModel.findDecisionByValue(literal);
 
         if (decisionByValue.isPresent()) {
             return new StringLiteralExpression(decisionByValue.get().getDisplayId() + "." + literal);
         } else if (decisionById.isPresent()) {
-            condition = new StringLiteralExpression(literal);
+            condition = new StringLiteralExpression(decisionById.get().getDisplayId());
         } else {
             throw new DecisionNotPresentException(literal);
         }
         return condition;
     }
 
-    private IExpression handleExpressionConstraint(ExpressionConstraint constraint) {
-        return switch (constraint) {
-            case EqualEquationConstraint ignored ->
-                    new Equals(handleExpression(constraint.getLeft()), handleExpression(constraint.getRight()));
-            case NotEqualsEquationConstraint ignored -> new NOT(new Equals(handleExpression(constraint.getLeft()),
-                    handleExpression(constraint.getRight())));
-            case GreaterEquationConstraint ignored ->
-                    new GreaterThan(handleExpression(constraint.getLeft()), handleExpression(constraint.getRight()));
-            case GreaterEqualsEquationConstraint ignored ->
-                    new OR(new Equals(handleExpression(constraint.getLeft()), handleExpression(constraint.getRight())),
-                            new GreaterThan(handleExpression(constraint.getLeft()),
-                                    handleExpression(constraint.getRight())));
-            case LowerEquationConstraint ignored ->
-                    new LessThan(handleExpression(constraint.getLeft()), handleExpression(constraint.getRight()));
-            case LowerEqualsEquationConstraint ignored ->
-                    new OR(new Equals(handleExpression(constraint.getLeft()), handleExpression(constraint.getRight())),
-                            new LessThan(handleExpression(constraint.getLeft()),
-                                    handleExpression(constraint.getRight())));
-            case null, default -> throw new UnexpectedTypeException(constraint);
-        };
+    /**
+     * The value of an attribute is known, but it is only used if its feature is selected. Otherwise, it is 0, or empty.
+     * So there is one comparison for each case.
+     */
+    private IExpression handleExpressionConstraint(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                                   ExpressionConstraint constraint) {
+        //There is no other way to write an empty string in UVL
+        if (constraint instanceof EqualEquationConstraint &&
+                constraint.getLeft() instanceof LengthAggregateFunctionExpression length &&
+                constraint.getRight() instanceof NumberExpression number && 0 == number.getNumber()) {
+            return new Equals(createValue(decisionModel, length.getReference()), createString(""));
+        }
+
+        IExpression result = new BooleanLiteralExpression(false);
+        for (Operand left : createOperands(decisionModel, featureModel, constraint.getLeft())) {
+            for (Operand right : createOperands(decisionModel, featureModel, constraint.getRight())) {
+                IExpression comparison = and(and(left.condition(), right.condition()),
+                        compare(constraint, left.value(), right.value()));
+                result = or(result, comparison);
+            }
+        }
+        return result;
     }
 
-    private IExpression handleExpression(Expression expression) {
-        //Ignore constraints that contains complex expressions;
+    /** One side of a comparison. The condition says when it has this value. */
+    private record Operand(IExpression condition, IExpression value) {
+    }
+
+    private List<Operand> createOperands(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                         Expression expression) {
+        IExpression always = new BooleanLiteralExpression(true);
         return switch (expression) {
-            case NumberExpression numberExpression -> new DoubleLiteralExpression(numberExpression.getNumber());
-            case StringExpression stringExpression -> new StringLiteralExpression(stringExpression.getString());
-            case LiteralExpression literalExpression -> new StringLiteralExpression(getFeatureName(literalExpression));
+            case NumberExpression number ->
+                    List.of(new Operand(always, new DoubleLiteralExpression(number.getNumber())));
+            case StringExpression stringExpression ->
+                    List.of(new Operand(always, createString(stringExpression.getString())));
+            case LiteralExpression literal when literal.getContent() instanceof Attribute<?> attribute ->
+                    createOperands(decisionModel, featureModel, attribute);
+            case LiteralExpression literal when null != literal.getContent() ->
+                    List.of(new Operand(always, createValue(decisionModel, literal.getContent())));
+            //Ignore constraints that contain complex expressions
             case null, default -> throw new CanNotBeTranslatedException(expression);
         };
     }
 
-    /** Returns the name of the feature the expression refers to, directly or through one of its attributes. */
-    private String getFeatureName(LiteralExpression expression) {
-        return switch (expression.getContent()) {
-            case Attribute<?> attribute -> attribute.getFeature().getFeatureName();
-            case null -> throw new CanNotBeTranslatedException(expression);
-            case VariableReference reference -> reference.getIdentifier();
+    private List<Operand> createOperands(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                         Attribute<?> attribute) {
+        IExpression selected = handleLiteral(decisionModel, featureModel,
+                TraVarTUtils.createLiteral(attribute.getFeature().getFeatureName()));
+        IExpression value;
+        IExpression standard;
+        switch (attribute.getValue()) {
+            case Number number -> {
+                value = new DoubleLiteralExpression(number.doubleValue());
+                standard = new DoubleLiteralExpression(0.0);
+            }
+            case String attributeValue -> {
+                value = createString(attributeValue);
+                standard = createString("");
+            }
+            case null, default -> throw new CanNotBeTranslatedException(attribute);
+        }
+        return selected instanceof BooleanLiteralExpression ? List.of(new Operand(selected, value)) :
+                List.of(new Operand(selected, value), new Operand(new NOT(selected), standard));
+    }
+
+    private IExpression createValue(IndexedDecisionModel decisionModel, VariableReference reference) {
+        return decisionModel.findValueDecision(reference.getIdentifier())
+                .map(decision -> new StringLiteralExpression(decision.getDisplayId()))
+                .orElseThrow(() -> new CanNotBeTranslatedException(reference));
+    }
+
+    private StringLiteralExpression createString(String value) {
+        return new StringLiteralExpression("'" + value + "'");
+    }
+
+    private IExpression and(IExpression left, IExpression right) {
+        if (left instanceof BooleanLiteralExpression literal) {
+            return literal.getLiteral() ? right : left;
+        }
+        if (right instanceof BooleanLiteralExpression literal) {
+            return literal.getLiteral() ? left : right;
+        }
+        return new AND(left, right);
+    }
+
+    private IExpression or(IExpression left, IExpression right) {
+        if (left instanceof BooleanLiteralExpression literal) {
+            return literal.getLiteral() ? left : right;
+        }
+        if (right instanceof BooleanLiteralExpression literal) {
+            return literal.getLiteral() ? right : left;
+        }
+        return new OR(left, right);
+    }
+
+    private boolean isString(IExpression expression) {
+        return expression instanceof StringLiteralExpression literal && literal.getLiteral().startsWith("'");
+    }
+
+    private IExpression compare(ExpressionConstraint constraint, IExpression left, IExpression right) {
+        if (left instanceof DoubleLiteralExpression first && right instanceof DoubleLiteralExpression second) {
+            int result = Double.compare(first.getLiteral() + 0.0, second.getLiteral() + 0.0);
+            return new BooleanLiteralExpression(switch (constraint) {
+                case EqualEquationConstraint ignored -> 0 == result;
+                case NotEqualsEquationConstraint ignored -> 0 != result;
+                case GreaterEquationConstraint ignored -> 0 < result;
+                case GreaterEqualsEquationConstraint ignored -> 0 <= result;
+                case LowerEquationConstraint ignored -> 0 > result;
+                case LowerEqualsEquationConstraint ignored -> 0 >= result;
+                default -> throw new UnexpectedTypeException(constraint);
+            });
+        }
+
+        IExpression equals = isString(left) && isString(right) ?
+                new BooleanLiteralExpression(left.toString().equals(right.toString())) : new Equals(left, right);
+        return switch (constraint) {
+            case EqualEquationConstraint ignored -> equals;
+            case NotEqualsEquationConstraint ignored -> new NOT(equals);
+            case GreaterEquationConstraint ignored -> new GreaterThan(left, right);
+            case GreaterEqualsEquationConstraint ignored -> new OR(equals, new GreaterThan(left, right));
+            case LowerEquationConstraint ignored -> new LessThan(left, right);
+            case LowerEqualsEquationConstraint ignored -> new OR(equals, new LessThan(left, right));
+            case null, default -> throw new UnexpectedTypeException(constraint);
         };
     }
 }

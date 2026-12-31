@@ -1,10 +1,10 @@
 ID;Question;Type;Range;Cardinality;Constraint/Rule;Visible/relevant if
 A;What A?;String;;;;RootFeature#.RootFeature
-AA;What AA?;String;;;;A
-AB;What AB?;String;;;;A
+AA;What AA?;String;;;;isTaken(A)
+AB;What AB?;String;;;;isTaken(A)
 B;How much B?;Double;;;;RootFeature#.RootFeature
-BA;How much BA?;Double;;;;B
-BB;How much BB?;Double;;;;B
+BA;How much BA?;Double;;;;isTaken(B)
+BB;How much BB?;Double;;;;isTaken(B)
 C#;Which C?;Enumeration;C;1:1;;RootFeature#.RootFeature
 CA#;Which CA?;Enumeration;CA;1:1;;C#.C
 CB#;Which CB?;Enumeration;CB;1:1;;C#.C

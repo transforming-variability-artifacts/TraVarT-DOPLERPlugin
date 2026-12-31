@@ -16,11 +16,13 @@
 package edu.kit.travart.dopler.transformation.decision.to.feature;
 
 import de.vill.model.Feature;
+import edu.kit.dopler.model.decisions.ValueDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 import edu.kit.dopler.model.expressions.DecisionValueCallExpression;
 import edu.kit.dopler.model.expressions.EnumeratorLiteralExpression;
 import edu.kit.dopler.model.expressions.Equals;
 import edu.kit.dopler.model.expressions.IExpression;
+import edu.kit.dopler.model.expressions.IsTaken;
 
 import java.util.Optional;
 
@@ -33,6 +35,11 @@ public class ParentFinderImpl implements ParentFinder {
         //covers 'someDecision', the short form of 'getValue(someDecision) = true'
         if (visibility instanceof DecisionValueCallExpression call) {
             return Optional.of(features.findFeature(call.getDecision()).orElseThrow());
+        }
+
+        //covers 'isTaken(someNumber)', the feature of a number or string is selected when it is taken
+        if (isParent(visibility) && visibility instanceof IsTaken isTaken) {
+            return Optional.of(features.findFeature(isTaken.getDecision()).orElseThrow());
         }
 
         //covers 'getValue(someDecision) = someValue'
@@ -54,6 +61,7 @@ public class ParentFinderImpl implements ParentFinder {
         return switch (visibility) {
             case BooleanLiteralExpression literal -> literal.getLiteral();
             case DecisionValueCallExpression call -> true;
+            case IsTaken isTaken -> isTaken.getDecision() instanceof ValueDecision<?>;
             case Equals equals when equals.getLeftExpression() instanceof DecisionValueCallExpression ->
                     equals.getRightExpression() instanceof EnumeratorLiteralExpression ||
                             equals.getRightExpression() instanceof BooleanLiteralExpression literal &&

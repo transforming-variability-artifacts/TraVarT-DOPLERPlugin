@@ -51,7 +51,7 @@ public class ActionCreatorImpl implements ActionCreator {
 
     private IAction handleLiteral(IndexedDecisionModel decisionModel, LiteralConstraint literalConstraint) {
         String literal = TraVarTUtils.getLiteralName(literalConstraint);
-        Optional<IDecision<?>> decisionById = decisionModel.findDecisionById(literal);
+        Optional<IDecision<?>> decisionById = decisionModel.findCheckDecision(literal);
         Optional<IDecision<?>> decisionByValue = decisionModel.findDecisionByValue(literal);
 
         IAction action;
@@ -79,7 +79,7 @@ public class ActionCreatorImpl implements ActionCreator {
         }
 
         String literal = TraVarTUtils.getLiteralName(literalConstraint);
-        Optional<IDecision<?>> decisionById = decisionModel.findDecisionById(literal);
+        Optional<IDecision<?>> decisionById = decisionModel.findCheckDecision(literal);
         Optional<IDecision<?>> decisionByValue = decisionModel.findDecisionByValue(literal);
 
         IAction action;

@@ -30,4 +30,13 @@ public class ModelInvalidException extends RuntimeException {
     public ModelInvalidException(String message, DnfAlwaysFalseException e) {
         super(message, e);
     }
+
+    /**
+     * Constructor of {@link ModelInvalidException}.
+     *
+     * @param message Message of the exception
+     */
+    public ModelInvalidException(String message) {
+        super(message);
+    }
 }

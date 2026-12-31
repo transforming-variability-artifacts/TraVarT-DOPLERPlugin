@@ -22,13 +22,15 @@ import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.ExpressionConstraint;
 import de.vill.model.constraint.NotConstraint;
 import edu.kit.dopler.model.actions.BooleanEnforce;
+import edu.kit.dopler.model.actions.DisAllows;
+import edu.kit.dopler.model.actions.EnumEnforce;
 import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.actions.NumberEnforce;
 import edu.kit.dopler.model.actions.StringEnforce;
 import edu.kit.dopler.model.actions.ValueRestrictionAction;
 import edu.kit.dopler.model.basic.Rule;
 import edu.kit.dopler.model.decisions.BooleanDecision;
-import edu.kit.dopler.model.decisions.Decision;
+import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.decisions.NumberDecision;
 import edu.kit.dopler.model.decisions.StringDecision;
@@ -55,6 +57,8 @@ import edu.kit.travart.dopler.transformation.exceptions.ModelInvalidException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -70,6 +74,8 @@ import java.util.stream.Collectors;
  * Implementation of {@link ConstraintHandler}.
  */
 public class ConstraintHandlerImpl implements ConstraintHandler {
+
+    private static final Logger LOGGER = LogManager.getLogger(ConstraintHandlerImpl.class);
 
     private final TreeToDnfConverter treeToDnfConverter;
     private final DnfToTreeConverter dnfToTreeConverter;
@@ -150,7 +156,7 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
 
         //Dnf contains an ExpressionConstraint
         if (dnf.stream().flatMap(Collection::stream)
-                .anyMatch(constraint -> constraint instanceof ExpressionConstraint)) {
+                .anyMatch(this::isExpression)) {
             return handleDnfWithAttributeConstraints(featureModel, decisionModel, dnf);
         }
 
@@ -172,6 +178,11 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         }
 
         return Optional.empty();
+    }
+
+    private boolean isExpression(Constraint constraint) {
+        return constraint instanceof ExpressionConstraint ||
+                constraint instanceof NotConstraint not && isExpression(not.getContent());
     }
 
     private Set<IAction> createActions(IndexedDecisionModel decisionModel, List<Constraint> conjunction,
@@ -196,12 +207,19 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         try {
             IExpression condition = conditionCreator.createCondition(decisionModel, featureModel,
                     new NotConstraint(dnfToTreeConverter.createDnfFromList(dnf)));
+            //Only constants, e.g., the attribute of a feature that is always selected
+            if (condition instanceof NOT not && not.getOperand() instanceof BooleanLiteralExpression literal) {
+                if (!literal.getLiteral()) {
+                    throw new ModelInvalidException("Model is invalid. One of the constraints is always false.");
+                }
+                return Optional.empty();
+            }
             List<IAction> contradiction = createContradiction(decisionModel);
             return Optional.of(new Rule(condition, new LinkedHashSet<>(contradiction)));
         } catch (CanNotBeTranslatedException e) {
-            //The dnf to translate contains an expression.
-            //Expressions can not be translated.
-            //Skip the constraint.
+            //DOPLER has no calculations, e.g., A + B > 5
+            LOGGER.warn("The constraint {} can not be written in DOPLER, it is lost",
+                    dnfToTreeConverter.createDnfFromList(dnf));
             return Optional.empty();
         }
     }
@@ -277,10 +295,15 @@ private Set<String> getDecisionIds(IExpression condition) {
 
     /** Creates a set of {@link IAction}s that contradict each other. */
     private List<IAction> createContradiction(IndexedDecisionModel decisionModel) {
-        //Use always the same decision to create contradiction. The decision cannot be an enum decision.
+        //Use always the same decision to create contradiction, if possible without a string, because the library can
+        //not read models that set and compare strings
         Optional<IDecision<?>> decisionOptional = decisionModel.getModel().getDecisions().stream()
-                .filter(decision -> Decision.DecisionType.ENUM != decision.getDecisionType())
-                .min(Comparator.comparing(IDecision::getDisplayId));
+                .min(Comparator.<IDecision<?>>comparingInt(decision -> switch (decision) {
+                    case BooleanDecision ignored -> 0;
+                    case NumberDecision ignored -> 0;
+                    case EnumerationDecision ignored -> 1;
+                    default -> 2;
+                }).thenComparing(IDecision::getDisplayId));
         if (decisionOptional.isEmpty()) {
             throw new DecisionNotPresentException("First");
         }
@@ -293,6 +316,11 @@ private Set<String> getDecisionIds(IExpression condition) {
                     new StringEnforce(stringDecision, new StringValue("B")));
             case NumberDecision numberDecision -> List.of(new NumberEnforce(numberDecision, new DoubleValue(1.0)),
                     new NumberEnforce(numberDecision, new DoubleValue(-1.0)));
+            case EnumerationDecision enumeration -> {
+                StringValue value = new StringValue(
+                        enumeration.getEnumeration().getEnumerationLiterals().iterator().next().getValue());
+                yield List.of(new EnumEnforce(enumeration, value), new DisAllows(enumeration, value));
+            }
             default -> throw new UnexpectedTypeException(decisionOptional.get());
         };
     }

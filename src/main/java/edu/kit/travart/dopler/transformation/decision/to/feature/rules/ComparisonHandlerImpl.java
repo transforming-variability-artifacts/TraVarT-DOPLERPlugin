@@ -49,7 +49,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Implementation of {@link ComparisonHandler}. In the DOPLER library, a number that is not taken is 0, and a text is
+ * Implementation of {@link ComparisonHandler}. In the DOPLER library, a number that is not taken is 0, and a string is
  * empty. UVL does not say what the value of an unselected feature is, so the constraints do not use it.
  */
 public class ComparisonHandlerImpl implements ComparisonHandler {
@@ -156,10 +156,10 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
         };
     }
 
-    /** The library keeps the quotes of texts in conditions, but not of texts in actions. */
-    private String removeQuotes(String text) {
-        return 1 < text.length() && text.startsWith("'") && text.endsWith("'") ? text.substring(1, text.length() - 1) :
-                text;
+    /** The library keeps the quotes of strings in conditions, but not of strings in actions. */
+    private String removeQuotes(String literal) {
+        boolean hasQuotes = 1 < literal.length() && literal.startsWith("'") && literal.endsWith("'");
+        return hasQuotes ? literal.substring(1, literal.length() - 1) : literal;
     }
 
     private List<Case> findCases(DecisionFeatures features, Operand operand) {
@@ -220,11 +220,11 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
 
     private Condition compareSelected(Operator operator, Feature feature, Object value) {
         Expression expression = new LiteralExpression(feature);
-        if (value instanceof String text) {
-            //UVL has no empty text
-            return new Condition(text.isEmpty() ?
+        if (value instanceof String stringValue) {
+            //UVL has no empty string
+            return new Condition(stringValue.isEmpty() ?
                     createConstraint(operator, new LengthAggregateFunctionExpression(feature), new NumberExpression(0)) :
-                    createConstraint(operator, expression, new StringExpression(text)));
+                    createConstraint(operator, expression, new StringExpression(stringValue)));
         }
         return new Condition(createConstraint(operator, expression, new NumberExpression((Double) value)));
     }

@@ -75,7 +75,7 @@ public class DnfAlwaysTrueAndFalseRemoverImpl implements DnfAlwaysTrueAndFalseRe
         for (Constraint constraint : conjunction) {
             Optional<? extends Constraint> parent = getNonMandatoryParent(featureModel, constraint);
 
-            if (constraint instanceof NotConstraint) {
+            if (constraint instanceof NotConstraint not && not.getContent() instanceof LiteralConstraint) {
                 //If parent was not found, then conjunction is always false and is not added to the new DNF
                 if (parent.isEmpty()) {
                     throw new ConjunctionAlwaysFalseException(conjunction);

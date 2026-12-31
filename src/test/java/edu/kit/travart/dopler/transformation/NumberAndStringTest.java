@@ -28,8 +28,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Numbers and texts in rules, visibilities and ranges of a decision model become UVL constraints. */
-class NumberAndTextTest {
+/** Numbers and strings in rules, visibilities and ranges of a decision model become UVL constraints. */
+class NumberAndStringTest {
 
     private static final String HEADER = "ID;Question;Type;Range;Cardinality;Constraint/Rule;Visible/relevant if\n";
 

@@ -44,10 +44,11 @@ There are quite a few constructs that cannot be transformed from UVL to Dopler a
 This is a non-complete list of these constructs.
 
 From UVL to Dopler
-- Constraints over feature attributes with standard arithmetic operations (e.g.,: +, -, *, /, =, !=, >, <)
+- Constraints with calculations (+, -, *, /), because DOPLER has none. The constraint is lost, and a warning is logged
 - Type Numeric-Constraints (e.g., sum or avg)
 - Numeric operations  (e.g., floor and ceil)
-- Type String-Constraints (e.g., len or comparisons of string features)
+- The length of a string. Only `len(a) == 0` is possible
+- The DOPLER library cannot read a model that sets and compares strings. This happens when strings are compared, and a feature has a string attribute (roundtrip), or all decisions are strings
 
 From Dopler to UVL
 - Visibilities and rules where `isTaken` depends on itself, e.g., `A` is visible if `isTaken(B)`, and `B` if `isTaken(A)`. The transformation stops with an error
@@ -186,6 +187,11 @@ The rules for the transformations are the following:
 >|c#|Which c?|Enumeration|c|1 : 1||b  
 >|d|d?|Boolean|false \| true|||c#.c
 
+> ### Rule 1.2.2 Visibility below a Number or String
+> Let $a$ be a non-boolean feature that is optional or mandatory.\
+> Let $b$ be a feature with $visibility(b)$ that resolves to $a$.\
+> A number or string is not a condition. Therefore, $visibility(b)$ is `isTaken(a)`, which is true when $a$ is selected.
+
 > ### Rule 1.3.1 And Constraint
 > Let $C$ be a contraint.\
 > When $C$ has an $\\&$ as the top element, then split $C$ and create the two constraints $C_1$ and $C_2$.\
@@ -291,6 +297,26 @@ The rules for the transformations are the following:
 >|Bluetooth|Bluetooth?|Boolean|false \| true|||Radio  
 >|Radio|Radio?|Boolean|false \| true|||true  
 >|Sport|Sport?|Boolean|false \| true||"if (Sport) {Bluetooth = true;Radio = true;}"|true
+
+> ### Rule 1.3.7 Selected Numbers and Strings
+> Let $C$ be a constraint that contains the non-boolean feature $a$ as a literal.\
+> Then the decision is used that asks if $a$ is selected:
+> - When $a$ is optional, then it is the decision $aCheck$, e.g., `if (aCheck) {b = true;}`.
+> - When $a$ is in an alternative or or group, or in a group with a cardinality, with the parent $p$, then it is the value `p.a`.
+> - When $a$ is mandatory, then rule 1.3.4 is used.
+
+> ### Rule 1.3.8 Comparisons
+> Let $C$ be a constraint that contains a comparison, e.g., $A => N > 5$.\
+> DOPLER cannot use a comparison as an action. Therefore, the complete constraint becomes the condition, and the actions contradict each other. So the condition can never be true:
+> ````
+> if (!(!A || (N > 5.0))) {A = true;A = false;}
+> ````
+> A string is written in quotes, e.g., `(T = 'a b')`, and `len(T) == 0` becomes `(T = '')`. If $N$ is in a group, then the name of its decision is used, e.g., `N*`.\
+> The contradiction uses a boolean or double decision. If there is none, it uses an enumeration decision, e.g., `{D = x;disAllow(D.x);}`.\
+> A number that is not selected is 0, and a string is empty. The same is true for the attributes of a feature. The value of an attribute is known, so there is one part for each case. E.g., when $A$ has the attribute `price` with the value 5, then $A.price > N$ is converted into:
+> ````
+> if (!((A && (5.0 > N)) || (!A && (0.0 > N)))) {A = true;A = false;}
+> ````
 
 > ### Rule 1.4.1 Attribute Decision (roundtrip)
 > Let $f$ be a feature.\
@@ -472,7 +498,7 @@ The rules for the transformations are the following:
 > Let $d$ be a decision.\
 > Let $e$ be a non-enumeration decision.\
 > Let $v$ be the visibility of $d$.\
-> When $v$ has the form $e$, then $parent(d)$ resolves to $e$.\
+> When $v$ has the form $e$, then $parent(d)$ resolves to $e$. The same is true for $isTaken(e)$ when $e$ is a double or string decision.\
 > E.g., the decision model:
 > |ID|Question|Type|Range|Cardinality|Constraint/Rule|Visible/relevant if  
 > |  --------  |  -------  |  -------  |  -------  |  -------  |  -------  |  -------  | 
@@ -494,7 +520,7 @@ The rules for the transformations are the following:
 > ### Rule 2.2.4 All other Visibilities
 > Let $d$ be a decision.\
 > Let $v$ be the visibility of $d$.\
-> When none of the rules 2.2.1 to 2.2.3 fits, e.g., $v$ is $!A$, $A = false$, $A \\&\\& B$, $isTaken(A)$ or $false$, then $parent(d)$ resolves to the root, and there is a constraint.\
+> When none of the rules 2.2.1 to 2.2.3 fits, e.g., $v$ is $!A$, $A = false$, $A \\&\\& B$, $isTaken(A)$ with a boolean or enumeration decision $A$, or $false$, then $parent(d)$ resolves to the root, and there is a constraint.\
 > In a decision model, a decision is taken if it is visible, or if a rule sets it.\
 > Let $r_1$, ..., $r_n$ be the conditions of the rules that set $d$. Let $T$ be $transformed(v) | transformed(r_1) | ... | transformed(r_n)$ (see rule 2.4.2).
 > - When $d$ is a boolean decision, then the constraint is $d => T$. The feature can stay unselected, because the answer can also be $false$.
@@ -721,16 +747,16 @@ The rules for the transformations are the following:
 > E.g., `if (true) {Radio = true;}` at a decision with the visibility `!Phone` is transformed to `!Phone => Radio`.\
 > An action that sets a feature above another selected feature is left out, because the tree already guarantees it.
 
-> ### Rule 2.4.8 Numbers and Texts
-> Comparisons of numbers and texts in rules and visibilities become UVL comparisons: `>`, `<`, `>=`, `<=` and `==`.\
-> In a decision model, a number that is not taken is $0$, and a text is empty. UVL does not say what the value of an unselected feature is. Therefore, when the feature $n$ is not always selected, then $n > c$ becomes
+> ### Rule 2.4.8 Numbers and Strings
+> Comparisons of numbers and strings in rules and visibilities become UVL comparisons: `>`, `<`, `>=`, `<=` and `==`.\
+> In a decision model, a number that is not taken is $0$, and a string is empty. UVL does not say what the value of an unselected feature is. Therefore, when the feature $n$ is not always selected, then $n > c$ becomes
 > - $n \\& n > c$ when $0 > c$ is false
 > - $(n \\& n > c) | !n$ when $0 > c$ is true
 >
-> The same is done for the other operators and for texts. An empty text is written as `len(t) == 0`.
+> The same is done for the other operators and for strings. An empty string is written as `len(t) == 0`.
 > - An action $n = c$ becomes $n == c$, and $n \\& n == c$ when $n$ is not always selected.
 > - A range $a - b$ of $n$ becomes the constraint $n >= a \\& n <= b$, and $n => (n >= a \\& n <= b)$ when $n$ is not always selected.
-> - A rule that sets two different values for the same boolean, number or text decision says that its condition must be false.
+> - A rule that sets two different values for the same boolean, number or string decision says that its condition must be false.
 > - An action `allow` has no effect.
 >
 > E.g., the decision model:

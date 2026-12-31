@@ -165,7 +165,8 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
     private void createNumberDecision(IndexedDecisionModel dopler, FeatureModel featureModel, Feature feature,
                                       IModelTransformer.STRATEGY level) {
         String id = idHandler.resolveId(dopler, feature);
-        dopler.addDecision(new NumberDecision(id, String.format(NUMBER_QUESTION, feature.getFeatureName()), "",
+        dopler.addValueDecision(feature.getFeatureName(), new NumberDecision(id,
+                String.format(NUMBER_QUESTION, feature.getFeatureName()), "",
                 visibilityHandler.resolveVisibilityForTypeDecisions(dopler, featureModel, feature, id, level),
                 new LinkedHashSet<>(), new HashSet<>()));
     }
@@ -173,7 +174,8 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
     private void createStringDecision(IndexedDecisionModel dopler, FeatureModel featureModel, Feature feature,
                                       IModelTransformer.STRATEGY level) {
         String id = idHandler.resolveId(dopler, feature);
-        dopler.addDecision(new StringDecision(id, String.format(STRING_QUESTION, feature.getFeatureName()), "",
+        dopler.addValueDecision(feature.getFeatureName(), new StringDecision(id,
+                String.format(STRING_QUESTION, feature.getFeatureName()), "",
                 visibilityHandler.resolveVisibilityForTypeDecisions(dopler, featureModel, feature, id, level),
                 new LinkedHashSet<>(), new HashSet<>()));
     }

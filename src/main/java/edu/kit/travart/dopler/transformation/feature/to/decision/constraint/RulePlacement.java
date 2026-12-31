@@ -16,7 +16,6 @@ package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 
 import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.Feature;
-import de.vill.model.FeatureType;
 import de.vill.model.Group;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.LiteralConstraint;
@@ -66,7 +65,7 @@ final class RulePlacement {
      *
      * @param conclusion {@link Constraint}s that become the actions of the rule
      *
-     * @return names of the features or decisions, without those that are in the condition
+     * @return names of the features, without those that are in the condition
      */
     List<String> findMissingParents(Collection<Constraint> conclusion) {
         List<String> parents = new ArrayList<>();
@@ -80,7 +79,7 @@ final class RulePlacement {
                     if (!known.add(parent.getFeatureName())) {
                         break;
                     }
-                    parents.add(getName(parent));
+                    parents.add(parent.getFeatureName());
                 }
                 parent = parent.getParentFeature();
             }
@@ -98,13 +97,6 @@ final class RulePlacement {
             case ALTERNATIVE, OR -> 1 < group.getFeatures().size();
             default -> true;
         };
-    }
-
-    /** An optional feature with a type has a separate decision. */
-    private String getName(Feature feature) {
-        boolean hasType = null != feature.getFeatureType() && FeatureType.BOOL != feature.getFeatureType();
-        return hasType && Group.GroupType.OPTIONAL == feature.getParentGroup().GROUPTYPE ?
-                feature.getFeatureName() + "Check" : feature.getFeatureName();
     }
 
     /**

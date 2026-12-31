@@ -41,7 +41,7 @@ public interface ParentFinder {
 
     /**
      * Checks if a visibility can be expressed only with the position in the tree. This is the case for {@code true}, a
-     * boolean decision that is selected, and a value of an enumeration decision.
+     * boolean decision that is selected, a value of an enumeration decision, and a number or string that is taken.
      *
      * @param visibility Visibility of a decision
      *

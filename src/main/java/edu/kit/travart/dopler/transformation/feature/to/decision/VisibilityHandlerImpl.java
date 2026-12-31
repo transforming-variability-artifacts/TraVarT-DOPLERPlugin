@@ -21,8 +21,10 @@ import de.vill.model.FeatureModel;
 import de.vill.model.Group;
 import edu.kit.dopler.model.decisions.BooleanDecision;
 import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.dopler.model.decisions.ValueDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 import edu.kit.dopler.model.expressions.IExpression;
+import edu.kit.dopler.model.expressions.IsTaken;
 import edu.kit.dopler.model.expressions.StringLiteralExpression;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
@@ -75,6 +77,10 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
         IExpression visibility;
         Group parentGroup = feature.getParentGroup();
         Feature parentFeature = feature.getParentFeature();
+        //The root of the model has no group
+        if (null == parentGroup) {
+            return new BooleanLiteralExpression(true);
+        }
         switch (parentGroup.GROUPTYPE) {
             case MANDATORY -> //visibility depends on first non-mandatory parent
                     visibility = resolveVisibility(featureModel, dopler, parentFeature, level);
@@ -83,7 +89,7 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
                 BooleanDecision checkDecision = new BooleanDecision(id + "Check",
                         String.format(FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION, id), "",
                         resolveVisibility(featureModel, dopler, parentFeature, level), new LinkedHashSet<>());
-                dopler.addDecision(checkDecision);
+                dopler.addCheckDecision(feature.getFeatureName(), checkDecision);
                 visibility = new StringLiteralExpression(checkDecision.getDisplayId());
             }
             case OR, ALTERNATIVE, GROUP_CARDINALITY -> {
@@ -122,16 +128,19 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
             return new StringLiteralExpression(decisionByValue.get().getDisplayId() + "." + feature.getFeatureName());
         }
 
-        Optional<IDecision<?>> decisionById = decisionModel.findDecisionById(feature.getFeatureName());
-        if (decisionById.isPresent()) {
-            return new StringLiteralExpression(decisionById.get().getDisplayId());
-        }
-
-        throw new DecisionNotPresentException(feature.getFeatureName());
+        return handleOptionalFeature(decisionModel, feature);
     }
 
-    /** Returns a {@link StringLiteralExpression} only containing the name of the given feature. */
+    /**
+     * Returns a {@link StringLiteralExpression} only containing the name of the given feature, or {@link IsTaken} for a
+     * feature with a number or string. Such a decision is no condition, but it is taken if the feature is selected.
+     */
     private IExpression handleOptionalFeature(IndexedDecisionModel dopler, Feature parent) {
+        Optional<ValueDecision<?>> valueDecision = dopler.findValueDecision(parent.getFeatureName());
+        if (valueDecision.isPresent()) {
+            return new IsTaken(valueDecision.get());
+        }
+
         Optional<IDecision<?>> decisionById = dopler.findDecisionById(parent.getFeatureName());
         if (decisionById.isEmpty()) {
             throw new DecisionNotPresentException(parent.getFeatureName());

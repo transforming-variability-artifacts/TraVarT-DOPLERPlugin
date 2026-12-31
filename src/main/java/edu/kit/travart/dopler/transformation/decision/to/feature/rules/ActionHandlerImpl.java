@@ -81,7 +81,7 @@ public class ActionHandlerImpl implements ActionHandler {
 
     /**
      * Only an enumeration decision can have several values. Rules that set two for another decision say that their
-     * condition must be false.
+     * condition must be false. The same is true for a value that is set and not allowed.
      * UVL constraints with attributes, e.g., {@code N > 5}, become such rules.
      */
     private boolean isContradiction(List<IAction> actions) {
@@ -91,7 +91,10 @@ public class ActionHandlerImpl implements ActionHandler {
                     Object value = enforce.getValue().getValue();
                     Object other = values.putIfAbsent(enforce.getDecision(), value);
                     return null != other && !other.equals(value);
-                });
+                }) || actions.stream().filter(DisAllows.class::isInstance).map(DisAllows.class::cast)
+                .anyMatch(disAllows -> actions.stream().anyMatch(action -> action instanceof EnumEnforce enforce &&
+                        enforce.getDecision() == disAllows.getDecision() &&
+                        enforce.getValue().getValue().equals(disAllows.getDisAllowValue().getValue())));
     }
 
     /** A feature above another selected feature is not necessary, because the tree already guarantees it. */

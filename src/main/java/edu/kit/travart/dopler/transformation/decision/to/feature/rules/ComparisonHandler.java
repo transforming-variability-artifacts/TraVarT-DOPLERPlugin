@@ -20,11 +20,11 @@ import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeature
 
 import java.util.Optional;
 
-/** This interface is responsible for translating comparisons of numbers and texts. */
+/** This interface is responsible for translating comparisons of numbers and strings. */
 public interface ComparisonHandler {
 
     /**
-     * Translates an expression, if it compares numbers or texts, e.g., {@code Limit > 50}.
+     * Translates an expression, if it compares numbers or strings, e.g., {@code Limit > 50}.
      *
      * @param features   {@link DecisionFeatures} of the decisions
      * @param expression {@link IExpression} to translate
@@ -38,7 +38,7 @@ public interface ComparisonHandler {
      *
      * @param features {@link DecisionFeatures} of the decisions
      * @param decision {@link ValueDecision}
-     * @param value    number or text
+     * @param value    number or string
      *
      * @return {@link Condition}
      */

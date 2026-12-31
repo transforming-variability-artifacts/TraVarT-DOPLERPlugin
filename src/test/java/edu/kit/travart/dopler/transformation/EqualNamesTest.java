@@ -105,9 +105,9 @@ class EqualNamesTest {
                             "Payment#None" {info 'no payment', cost 3}
                 """);
         Dopler decisionModel = plugin.getTransformer().transform(model, "Car", STRATEGY.ROUNDTRIP, false);
-        String text = plugin.getSerializer().serialize(decisionModel);
+        String csv = plugin.getSerializer().serialize(decisionModel);
         FeatureModel back = plugin.getTransformer().transform(
-                plugin.getDeserializer().deserialize(text, new CsvFormat()), "Car", STRATEGY.ROUNDTRIP, false);
+                plugin.getDeserializer().deserialize(csv, new CsvFormat()), "Car", STRATEGY.ROUNDTRIP, false);
         assertEquals(2, back.getFeatureMap().get("Payment#None").getAttributes().size());
     }
 

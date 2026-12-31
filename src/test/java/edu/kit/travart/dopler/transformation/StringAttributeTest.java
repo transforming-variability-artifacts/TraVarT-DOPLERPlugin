@@ -15,29 +15,29 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** A text attribute has the same value after the way from UVL to DOPLER and back. */
-class TextAttributeTest {
+/** A string attribute has the same value after the way from UVL to DOPLER and back. */
+class StringAttributeTest {
 
     private final IPlugin<Dopler> plugin = new DoplerPluginImpl();
 
     @ParameterizedTest
     @ValueSource(strings = {"two words", "a/b, c: d!", "a.b", "a = b", "a ( b", "a ) b", "a; b", "a { b", "a } b", "a ? b", "a | b",
             "a \"b\" c"})
-    void valueIsKept(String text) throws Exception {
+    void valueIsKept(String value) throws Exception {
         String uvl = """
                 features
                     Car
                         optional
                             Radio {description '%s'}
-                """.formatted(text);
+                """.formatted(value);
         Dopler decisionModel = plugin.getTransformer().transform(new UVLModelFactory().parse(uvl), "Car",
                 STRATEGY.ROUNDTRIP, false);
-        Assertions.assertEquals("if (Radio) {Radio#description#Attribute = '%s';}".formatted(text),
+        Assertions.assertEquals("if (Radio) {Radio#description#Attribute = '%s';}".formatted(value),
                 table(decisionModel).get("Radio")[5]);
         String csv = plugin.getSerializer().serialize(decisionModel);
         FeatureModel back = plugin.getTransformer().transform(
                 plugin.getDeserializer().deserialize(csv, new CsvFormat()), "Car", STRATEGY.ROUNDTRIP, false);
-        Assertions.assertEquals(text, back.getFeatureMap().get("Radio").getAttributes().get("description").getValue());
+        Assertions.assertEquals(value, back.getFeatureMap().get("Radio").getAttributes().get("description").getValue());
     }
 
     private Map<String, String[]> table(Dopler model) throws Exception {

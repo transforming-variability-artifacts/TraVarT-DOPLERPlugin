@@ -15,8 +15,10 @@
 package edu.kit.travart.dopler.transformation.util;
 
 import edu.kit.dopler.model.Dopler;
+import edu.kit.dopler.model.decisions.BooleanDecision;
 import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.dopler.model.decisions.ValueDecision;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -31,6 +33,8 @@ public final class IndexedDecisionModel {
     private final Dopler model;
     private final Map<String, IDecision<?>> decisionsById = new HashMap<>();
     private final Map<String, IDecision<?>> decisionsByValue = new HashMap<>();
+    private final Map<String, ValueDecision<?>> valueDecisions = new HashMap<>();
+    private final Map<String, BooleanDecision> checkDecisions = new HashMap<>();
 
     /**
      * Constructor of {@link IndexedDecisionModel}.
@@ -88,5 +92,50 @@ public final class IndexedDecisionModel {
      */
     public Optional<IDecision<?>> findDecisionByValue(String value) {
         return Optional.ofNullable(decisionsByValue.get(value));
+    }
+
+    /**
+     * Adds the decision for the number or string of a feature. Its id can be different from the name of the feature.
+     *
+     * @param featureName name of the feature with a type
+     * @param decision    {@link ValueDecision} to add
+     */
+    public void addValueDecision(String featureName, ValueDecision<?> decision) {
+        addDecision(decision);
+        valueDecisions.put(featureName, decision);
+    }
+
+    /**
+     * Finds the decision for the number or string of a feature.
+     *
+     * @param featureName name of the feature
+     *
+     * @return Optional that contains a {@link ValueDecision} if the feature has such a type
+     */
+    public Optional<ValueDecision<?>> findValueDecision(String featureName) {
+        return Optional.ofNullable(valueDecisions.get(featureName));
+    }
+
+    /**
+     * Adds the decision that asks if an optional feature with a type is selected.
+     *
+     * @param featureName name of the feature with a type
+     * @param decision    {@link BooleanDecision} to add
+     */
+    public void addCheckDecision(String featureName, BooleanDecision decision) {
+        addDecision(decision);
+        checkDecisions.put(featureName, decision);
+    }
+
+    /**
+     * Finds the decision that asks if a feature is selected. For most features, it has the name of the feature.
+     *
+     * @param featureName name of the feature
+     *
+     * @return Optional that contains an {@link IDecision} if one was found
+     */
+    public Optional<IDecision<?>> findCheckDecision(String featureName) {
+        BooleanDecision checkDecision = checkDecisions.get(featureName);
+        return null == checkDecision ? findDecisionById(featureName) : Optional.of(checkDecision);
     }
 }

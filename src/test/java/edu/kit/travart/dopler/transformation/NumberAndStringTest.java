@@ -124,7 +124,7 @@ class NumberAndStringTest {
     /** Before, N was lost, because M also took the place of A. */
     @Test
     void allNumbersBelowADecisionStay() throws Exception {
-        assertEquals("features STANDARD_MODEL_NAME optional Real M mandatory Real N", toUvl("""
+        assertEquals("features STANDARD_MODEL_NAME optional Real N mandatory Real M", toUvl("""
                 A;A?;Boolean;true | false;;;true
                 N;N?;Double;;;;A
                 M;M?;Double;;;;A

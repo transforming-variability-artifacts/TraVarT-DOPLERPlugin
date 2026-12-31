@@ -811,6 +811,7 @@ The rules for the transformations are the following:
 > |Attribute|Content|When
 > |  --------  |  -------  |  -------  |
 > |doplerVisibility|Visibility, e.g., `true` or `getValue(Radio)`|always. It also says that $f$ was created from a decision
+> |doplerPosition|Place of $d$ in the decision model, beginning with 1|always. UVL sorts the features by their name
 > |doplerQuestion|Question|if there is one
 > |doplerRange|Range|double decision with a range, enumeration decision
 > |doplerCardinality|Cardinality, e.g., `1:2`|enumeration decision
@@ -818,7 +819,7 @@ The rules for the transformations are the following:
 >
 > The type is known from $f$: with `doplerCardinality` it is an enumeration, `Real` is a double, `String` is a string, and everything else is a boolean decision.\
 > The features of values have no metadata, and decisions for attributes are converted with rule 2.5.1.\
-> UVL has no single quotes in strings, so `'` is stored as `&apos;`, and `&` as `&amp;`. The library has no order for the decisions, so the order is not stored.\
+> UVL has no single quotes in strings, so `'` is stored as `&apos;`, and `&` as `&amp;`.\
 > E.g., the decision model:
 > |ID|Question|Type|Range|Cardinality|Constraint/Rule|Visible/relevant if  
 > |  --------  |  -------  |  -------  |  -------  |  -------  |  -------  |  -------  |
@@ -830,9 +831,9 @@ The rules for the transformations are the following:
 > features
 >     STANDARD_MODEL_NAME
 >         optional
->             Radio {doplerVisibility 'true', doplerQuestion 'Do you want a radio?'}
+>             Radio {doplerVisibility 'true', doplerPosition 1, doplerQuestion 'Do you want a radio?'}
 >                 mandatory
->                     Color {doplerVisibility 'getValue(Radio)', doplerQuestion 'Which color?', doplerRange 'Red | Blue', doplerCardinality '1:1'}
+>                     Color {doplerVisibility 'getValue(Radio)', doplerPosition 2, doplerQuestion 'Which color?', doplerRange 'Red | Blue', doplerCardinality '1:1'}
 >                         alternative
 >                             Blue
 >                             Red

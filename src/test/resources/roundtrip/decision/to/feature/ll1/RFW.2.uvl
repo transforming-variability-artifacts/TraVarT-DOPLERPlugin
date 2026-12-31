@@ -1,18 +1,18 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "VIRTUAL_ROOT#" {doplerVisibility 'true', doplerRange 'VIRTUAL_ROOT', doplerCardinality '1:1', doplerQuestion 'Which VIRTUAL_ROOT?'}
+                        "VIRTUAL_ROOT#" {doplerVisibility 'true', doplerRange 'VIRTUAL_ROOT', doplerPosition 14, doplerCardinality '1:1', doplerQuestion 'Which VIRTUAL_ROOT?'}
                                 alternative
                                         VIRTUAL_ROOT
                                                 mandatory
-                                                        "VIRTUAL_ROOT*" {doplerVisibility '(getValue(VIRTUAL_ROOT#) = VIRTUAL_ROOT)', doplerRange 'VP1_Type_of_vehicle | VP2_Activation | VP3_Comfort_functions | VP4_Behaviour_at_warning_signs | VP5_Behaviour_at_no_stopping_signs | VP6_Behaviour_in_hazardous_situations | VP7_Other_signs | VP8_Prohibition_signs | VP9_Warning_signs | VP10_Signs_giving_orders', doplerCardinality '1:10', doplerQuestion 'Which VIRTUAL_ROOT*?'}
+                                                        "VIRTUAL_ROOT*" {doplerVisibility '(getValue(VIRTUAL_ROOT#) = VIRTUAL_ROOT)', doplerRange 'VP1_Type_of_vehicle | VP2_Activation | VP3_Comfort_functions | VP4_Behaviour_at_warning_signs | VP5_Behaviour_at_no_stopping_signs | VP6_Behaviour_in_hazardous_situations | VP7_Other_signs | VP8_Prohibition_signs | VP9_Warning_signs | VP10_Signs_giving_orders', doplerPosition 15, doplerCardinality '1:10', doplerQuestion 'Which VIRTUAL_ROOT*?'}
                                                                 or
                                                                         VP10_Signs_giving_orders
                                                                                 optional
-                                                                                        V40_Stop_and_give_way {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP10_Signs_giving_orders)', doplerQuestion 'V40_Stop_and_give_way?'}
+                                                                                        V40_Stop_and_give_way {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP10_Signs_giving_orders)', doplerPosition 9, doplerQuestion 'V40_Stop_and_give_way?'}
                                                                         VP1_Type_of_vehicle
                                                                                 mandatory
-                                                                                        "VP1_Type_of_vehicle*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP1_Type_of_vehicle)', doplerRange 'V1_Medium_class_car | V2_Upper_class_car | V3_Small_truck_3dot5t | V4_Big_truck_7dot5t', doplerCardinality '1:1', doplerQuestion 'Which VP1_Type_of_vehicle*?'}
+                                                                                        "VP1_Type_of_vehicle*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP1_Type_of_vehicle)', doplerRange 'V1_Medium_class_car | V2_Upper_class_car | V3_Small_truck_3dot5t | V4_Big_truck_7dot5t', doplerPosition 18, doplerCardinality '1:1', doplerQuestion 'Which VP1_Type_of_vehicle*?'}
                                                                                                 alternative
                                                                                                         V1_Medium_class_car
                                                                                                         V2_Upper_class_car
@@ -21,43 +21,43 @@ features
                                                                         VP2_Activation
                                                                         VP3_Comfort_functions
                                                                                 optional
-                                                                                        V10_Hazardous_situation_alarm {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP3_Comfort_functions)', doplerQuestion 'V10_Hazardous_situation_alarm?'}
-                                                                                        V7_No_stopping_warning {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP3_Comfort_functions)', doplerQuestion 'V7_No_stopping_warning?'}
-                                                                                        V8_Overspeed_warning {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP3_Comfort_functions)', doplerQuestion 'V8_Overspeed_warning?'}
-                                                                                        V9_Sound_at_warning_signs {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP3_Comfort_functions)', doplerQuestion 'V9_Sound_at_warning_signs?'}
+                                                                                        V10_Hazardous_situation_alarm {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP3_Comfort_functions)', doplerPosition 1, doplerQuestion 'V10_Hazardous_situation_alarm?'}
+                                                                                        V7_No_stopping_warning {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP3_Comfort_functions)', doplerPosition 11, doplerQuestion 'V7_No_stopping_warning?'}
+                                                                                        V8_Overspeed_warning {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP3_Comfort_functions)', doplerPosition 12, doplerQuestion 'V8_Overspeed_warning?'}
+                                                                                        V9_Sound_at_warning_signs {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP3_Comfort_functions)', doplerPosition 13, doplerQuestion 'V9_Sound_at_warning_signs?'}
                                                                         VP4_Behaviour_at_warning_signs
                                                                         VP5_Behaviour_at_no_stopping_signs
                                                                                 mandatory
-                                                                                        "VP5_Behaviour_at_no_stopping_signs*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP5_Behaviour_at_no_stopping_signs)', doplerRange 'V13_Warn_for_no_stopping_sign | V14_No_warning', doplerRules 'if (getValue(V7_No_stopping_warning)) {disAllow(VP5_Behaviour_at_no_stopping_signs*.V14_No_warning);}', doplerCardinality '1:1', doplerQuestion 'Which VP5_Behaviour_at_no_stopping_signs*?'}
+                                                                                        "VP5_Behaviour_at_no_stopping_signs*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP5_Behaviour_at_no_stopping_signs)', doplerRange 'V13_Warn_for_no_stopping_sign | V14_No_warning', doplerRules 'if (getValue(V7_No_stopping_warning)) {disAllow(VP5_Behaviour_at_no_stopping_signs*.V14_No_warning);}', doplerPosition 21, doplerCardinality '1:1', doplerQuestion 'Which VP5_Behaviour_at_no_stopping_signs*?'}
                                                                                                 alternative
                                                                                                         V13_Warn_for_no_stopping_sign
                                                                                                         V14_No_warning
                                                                         VP6_Behaviour_in_hazardous_situations
                                                                                 optional
-                                                                                        VP11_Indication__of_hazardous_situation {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP6_Behaviour_in_hazardous_situations)', doplerQuestion 'VP11_Indication__of_hazardous_situation?'}
+                                                                                        VP11_Indication__of_hazardous_situation {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP6_Behaviour_in_hazardous_situations)', doplerPosition 16, doplerQuestion 'VP11_Indication__of_hazardous_situation?'}
                                                                         VP7_Other_signs
                                                                                 optional
-                                                                                        V18_Road_w_or_right_of_way_start {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP7_Other_signs)', doplerQuestion 'V18_Road_w_or_right_of_way_start?'}
+                                                                                        V18_Road_w_or_right_of_way_start {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP7_Other_signs)', doplerPosition 3, doplerQuestion 'V18_Road_w_or_right_of_way_start?'}
                                                                         VP8_Prohibition_signs
                                                                         VP9_Warning_signs
                                                                                 optional
-                                                                                        V35_Side_winds {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP9_Warning_signs)', doplerQuestion 'V35_Side_winds?'}
+                                                                                        V35_Side_winds {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP9_Warning_signs)', doplerPosition 8, doplerQuestion 'V35_Side_winds?'}
                 optional
-                        V17_Emergency_break {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP6_Behaviour_in_hazardous_situations)', doplerRules 'if (getValue(V10_Hazardous_situation_alarm)) {V17_Emergency_break = true;}', doplerQuestion 'V17_Emergency_break?'}
-                        V19_City_limit {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP7_Other_signs)', doplerRules 'if (getValue(V8_Overspeed_warning)) {V19_City_limit = true;}', doplerQuestion 'V19_City_limit?'}
-                        V26_No_vehicles {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP8_Prohibition_signs)', doplerRules 'if ((getValue(VP1_Type_of_vehicle*) = V1_Medium_class_car)) {V26_No_vehicles = true;}', doplerQuestion 'V26_No_vehicles?'}
-                        V27_No_cars {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP8_Prohibition_signs)', doplerRules 'if ((getValue(VP1_Type_of_vehicle*) = V1_Medium_class_car)) {V27_No_cars = true;}', doplerQuestion 'V27_No_cars?'}
-                        V34_Danger {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP9_Warning_signs)', doplerRules 'if (getValue(V9_Sound_at_warning_signs)) {V34_Danger = true;}', doplerQuestion 'V34_Danger?'}
-                        V41_No_overtaking {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP10_Signs_giving_orders)', doplerRules 'if ((getValue(VP1_Type_of_vehicle*) = V1_Medium_class_car)) {V41_No_overtaking = true;}', doplerQuestion 'V41_No_overtaking?'}
-                        "VP11_Indication__of_hazardous_situation*" {doplerVisibility 'getValue(VP11_Indication__of_hazardous_situation)', doplerRange 'V15_Show_on_display | V16_Display_and_sound_indication', doplerRules 'if (getValue(V10_Hazardous_situation_alarm)) {VP11_Indication__of_hazardous_situation* = V16_Display_and_sound_indication;}', doplerCardinality '1:1', doplerQuestion 'Which VP11_Indication__of_hazardous_situation*?'}
+                        V17_Emergency_break {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP6_Behaviour_in_hazardous_situations)', doplerRules 'if (getValue(V10_Hazardous_situation_alarm)) {V17_Emergency_break = true;}', doplerPosition 2, doplerQuestion 'V17_Emergency_break?'}
+                        V19_City_limit {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP7_Other_signs)', doplerRules 'if (getValue(V8_Overspeed_warning)) {V19_City_limit = true;}', doplerPosition 4, doplerQuestion 'V19_City_limit?'}
+                        V26_No_vehicles {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP8_Prohibition_signs)', doplerRules 'if ((getValue(VP1_Type_of_vehicle*) = V1_Medium_class_car)) {V26_No_vehicles = true;}', doplerPosition 5, doplerQuestion 'V26_No_vehicles?'}
+                        V27_No_cars {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP8_Prohibition_signs)', doplerRules 'if ((getValue(VP1_Type_of_vehicle*) = V1_Medium_class_car)) {V27_No_cars = true;}', doplerPosition 6, doplerQuestion 'V27_No_cars?'}
+                        V34_Danger {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP9_Warning_signs)', doplerRules 'if (getValue(V9_Sound_at_warning_signs)) {V34_Danger = true;}', doplerPosition 7, doplerQuestion 'V34_Danger?'}
+                        V41_No_overtaking {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP10_Signs_giving_orders)', doplerRules 'if ((getValue(VP1_Type_of_vehicle*) = V1_Medium_class_car)) {V41_No_overtaking = true;}', doplerPosition 10, doplerQuestion 'V41_No_overtaking?'}
+                        "VP11_Indication__of_hazardous_situation*" {doplerVisibility 'getValue(VP11_Indication__of_hazardous_situation)', doplerRange 'V15_Show_on_display | V16_Display_and_sound_indication', doplerRules 'if (getValue(V10_Hazardous_situation_alarm)) {VP11_Indication__of_hazardous_situation* = V16_Display_and_sound_indication;}', doplerPosition 17, doplerCardinality '1:1', doplerQuestion 'Which VP11_Indication__of_hazardous_situation*?'}
                                 alternative
                                         V15_Show_on_display
                                         V16_Display_and_sound_indication
-                        "VP2_Activation*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP2_Activation)', doplerRange 'V5_Switchable | V6_Durable', doplerRules 'if ((getValue(VP1_Type_of_vehicle*) = V4_Big_truck_7dot5t)) {VP2_Activation* = V6_Durable;}', doplerCardinality '1:1', doplerQuestion 'Which VP2_Activation*?'}
+                        "VP2_Activation*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP2_Activation)', doplerRange 'V5_Switchable | V6_Durable', doplerRules 'if ((getValue(VP1_Type_of_vehicle*) = V4_Big_truck_7dot5t)) {VP2_Activation* = V6_Durable;}', doplerPosition 19, doplerCardinality '1:1', doplerQuestion 'Which VP2_Activation*?'}
                                 alternative
                                         V5_Switchable
                                         V6_Durable
-                        "VP4_Behaviour_at_warning_signs*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP4_Behaviour_at_warning_signs)', doplerRange 'V11_Show_warning_sign | V12_Display_and_sound_indication', doplerRules 'if (getValue(V9_Sound_at_warning_signs)) {VP4_Behaviour_at_warning_signs* = V12_Display_and_sound_indication;}if (getValue(V9_Sound_at_warning_signs)) {disAllow(VP4_Behaviour_at_warning_signs*.V11_Show_warning_sign);}', doplerCardinality '1:1', doplerQuestion 'Which VP4_Behaviour_at_warning_signs*?'}
+                        "VP4_Behaviour_at_warning_signs*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = VP4_Behaviour_at_warning_signs)', doplerRange 'V11_Show_warning_sign | V12_Display_and_sound_indication', doplerRules 'if (getValue(V9_Sound_at_warning_signs)) {VP4_Behaviour_at_warning_signs* = V12_Display_and_sound_indication;}if (getValue(V9_Sound_at_warning_signs)) {disAllow(VP4_Behaviour_at_warning_signs*.V11_Show_warning_sign);}', doplerPosition 20, doplerCardinality '1:1', doplerQuestion 'Which VP4_Behaviour_at_warning_signs*?'}
                                 alternative
                                         V11_Show_warning_sign
                                         V12_Display_and_sound_indication

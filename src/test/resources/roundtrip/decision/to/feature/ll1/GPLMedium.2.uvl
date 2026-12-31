@@ -1,19 +1,19 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "GPL#" {doplerVisibility 'true', doplerRange 'GPL', doplerCardinality '1:1', doplerQuestion 'Which GPL?'}
+                        "GPL#" {doplerVisibility 'true', doplerRange 'GPL', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which GPL?'}
                                 alternative
                                         GPL
                                                 mandatory
-                                                        "MainGpl#" {doplerVisibility '(getValue(GPL#) = GPL)', doplerRange 'MainGpl', doplerCardinality '1:1', doplerQuestion 'Which MainGpl?'}
+                                                        "MainGpl#" {doplerVisibility '(getValue(GPL#) = GPL)', doplerRange 'MainGpl', doplerPosition 12, doplerCardinality '1:1', doplerQuestion 'Which MainGpl?'}
                                                                 alternative
                                                                         MainGpl
                                                                                 mandatory
-                                                                                        "Alg#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Alg', doplerCardinality '1:1', doplerQuestion 'Which Alg?'}
+                                                                                        "Alg#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Alg', doplerPosition 1, doplerCardinality '1:1', doplerQuestion 'Which Alg?'}
                                                                                                 alternative
                                                                                                         Alg
                                                                                                                 mandatory
-                                                                                                                        "Alg*" {doplerVisibility '(getValue(Alg#) = Alg)', doplerRange 'Number | Connected | StrongC | Cycle | MSTPrim | MSTKruskal', doplerRules 'if ((getValue(Alg*) = MSTKruskal)) {disAllow(Alg*.MSTPrim);}', doplerCardinality '1:6', doplerQuestion 'Which Alg*?'}
+                                                                                                                        "Alg*" {doplerVisibility '(getValue(Alg#) = Alg)', doplerRange 'Number | Connected | StrongC | Cycle | MSTPrim | MSTKruskal', doplerRules 'if ((getValue(Alg*) = MSTKruskal)) {disAllow(Alg*.MSTPrim);}', doplerPosition 2, doplerCardinality '1:6', doplerQuestion 'Which Alg*?'}
                                                                                                                                 or
                                                                                                                                         Connected
                                                                                                                                         Cycle
@@ -22,28 +22,28 @@ features
                                                                                                                                         Number
                                                                                                                                         StrongC
                                                                                                                                                 mandatory
-                                                                                                                                                        "StronglyConnected#" {doplerVisibility '(getValue(Alg*) = StrongC)', doplerRange 'StronglyConnected', doplerCardinality '1:1', doplerQuestion 'Which StronglyConnected?'}
+                                                                                                                                                        "StronglyConnected#" {doplerVisibility '(getValue(Alg*) = StrongC)', doplerRange 'StronglyConnected', doplerPosition 15, doplerCardinality '1:1', doplerQuestion 'Which StronglyConnected?'}
                                                                                                                                                                 alternative
                                                                                                                                                                         StronglyConnected
-                                                                                                                                                        "Transpose#" {doplerVisibility '(getValue(Alg*) = StrongC)', doplerRange 'Transpose', doplerCardinality '1:1', doplerQuestion 'Which Transpose?'}
+                                                                                                                                                        "Transpose#" {doplerVisibility '(getValue(Alg*) = StrongC)', doplerRange 'Transpose', doplerPosition 17, doplerCardinality '1:1', doplerQuestion 'Which Transpose?'}
                                                                                                                                                                 alternative
                                                                                                                                                                         Transpose
-                                                                                        "Base#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Base', doplerCardinality '1:1', doplerQuestion 'Which Base?'}
+                                                                                        "Base#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Base', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which Base?'}
                                                                                                 alternative
                                                                                                         Base
-                                                                                        "Gtp#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Gtp', doplerCardinality '1:1', doplerQuestion 'Which Gtp?'}
+                                                                                        "Gtp#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Gtp', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which Gtp?'}
                                                                                                 alternative
                                                                                                         Gtp
                                                                                                                 mandatory
-                                                                                                                        "Gtp*" {doplerVisibility '(getValue(Gtp#) = Gtp)', doplerRange 'Directed | Undirected', doplerRules 'if ((getValue(Alg*) = Connected)) {Gtp* = Undirected;Src = true;}if ((getValue(Alg*) = StrongC)) {Gtp* = Directed;Src* = DFS;}if (!(!(getValue(Alg*) = MSTKruskal) &amp;&amp; !(getValue(Alg*) = MSTPrim))) {Gtp* = Undirected;Wgt* = Weighted;}if (!((getValue(HiddenGtp*) = DirectedOnlyVertices) || !(getValue(Implementation*) = OnlyVertices))) {disAllow(Gtp*.Directed);}if (!((getValue(HiddenGtp*) = DirectedWithNeighbors) || !(getValue(Implementation*) = WithNeighbors))) {disAllow(Gtp*.Directed);}if (!((getValue(HiddenGtp*) = DirectedWithEdges) || !(getValue(Implementation*) = WithEdges))) {disAllow(Gtp*.Directed);}if (!((getValue(HiddenGtp*) = UndirectedOnlyVertices) || !(getValue(Implementation*) = OnlyVertices))) {disAllow(Gtp*.Undirected);}if (!((getValue(HiddenGtp*) = UndirectedWithNeighbors) || !(getValue(Implementation*) = WithNeighbors))) {disAllow(Gtp*.Undirected);}if (!((getValue(HiddenGtp*) = UndirectedWithEdges) || !(getValue(Implementation*) = WithEdges))) {disAllow(Gtp*.Undirected);}', doplerCardinality '1:1', doplerQuestion 'Which Gtp*?'}
+                                                                                                                        "Gtp*" {doplerVisibility '(getValue(Gtp#) = Gtp)', doplerRange 'Directed | Undirected', doplerRules 'if ((getValue(Alg*) = Connected)) {Gtp* = Undirected;Src = true;}if ((getValue(Alg*) = StrongC)) {Gtp* = Directed;Src* = DFS;}if (!(!(getValue(Alg*) = MSTKruskal) &amp;&amp; !(getValue(Alg*) = MSTPrim))) {Gtp* = Undirected;Wgt* = Weighted;}if (!((getValue(HiddenGtp*) = DirectedOnlyVertices) || !(getValue(Implementation*) = OnlyVertices))) {disAllow(Gtp*.Directed);}if (!((getValue(HiddenGtp*) = DirectedWithNeighbors) || !(getValue(Implementation*) = WithNeighbors))) {disAllow(Gtp*.Directed);}if (!((getValue(HiddenGtp*) = DirectedWithEdges) || !(getValue(Implementation*) = WithEdges))) {disAllow(Gtp*.Directed);}if (!((getValue(HiddenGtp*) = UndirectedOnlyVertices) || !(getValue(Implementation*) = OnlyVertices))) {disAllow(Gtp*.Undirected);}if (!((getValue(HiddenGtp*) = UndirectedWithNeighbors) || !(getValue(Implementation*) = WithNeighbors))) {disAllow(Gtp*.Undirected);}if (!((getValue(HiddenGtp*) = UndirectedWithEdges) || !(getValue(Implementation*) = WithEdges))) {disAllow(Gtp*.Undirected);}', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which Gtp*?'}
                                                                                                                                 alternative
                                                                                                                                         Directed
                                                                                                                                         Undirected
-                                                                                        "HiddenGtp#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'HiddenGtp', doplerCardinality '1:1', doplerQuestion 'Which HiddenGtp?'}
+                                                                                        "HiddenGtp#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'HiddenGtp', doplerPosition 7, doplerCardinality '1:1', doplerQuestion 'Which HiddenGtp?'}
                                                                                                 alternative
                                                                                                         HiddenGtp
                                                                                                                 mandatory
-                                                                                                                        "HiddenGtp*" {doplerVisibility '(getValue(HiddenGtp#) = HiddenGtp)', doplerRange 'DirectedWithEdges | DirectedWithNeighbors | DirectedOnlyVertices | UndirectedWithEdges | UndirectedWithNeighbors | UndirectedOnlyVertices', doplerCardinality '1:1', doplerQuestion 'Which HiddenGtp*?'}
+                                                                                                                        "HiddenGtp*" {doplerVisibility '(getValue(HiddenGtp#) = HiddenGtp)', doplerRange 'DirectedWithEdges | DirectedWithNeighbors | DirectedOnlyVertices | UndirectedWithEdges | UndirectedWithNeighbors | UndirectedOnlyVertices', doplerPosition 8, doplerCardinality '1:1', doplerQuestion 'Which HiddenGtp*?'}
                                                                                                                                 alternative
                                                                                                                                         DirectedOnlyVertices
                                                                                                                                         DirectedWithEdges
@@ -51,41 +51,41 @@ features
                                                                                                                                         UndirectedOnlyVertices
                                                                                                                                         UndirectedWithEdges
                                                                                                                                         UndirectedWithNeighbors
-                                                                                        "HiddenWgt#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'HiddenWgt', doplerCardinality '1:1', doplerQuestion 'Which HiddenWgt?'}
+                                                                                        "HiddenWgt#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'HiddenWgt', doplerPosition 9, doplerCardinality '1:1', doplerQuestion 'Which HiddenWgt?'}
                                                                                                 alternative
                                                                                                         HiddenWgt
                                                                                                                 mandatory
-                                                                                                                        "WeightOptions#" {doplerVisibility '(getValue(HiddenWgt#) = HiddenWgt)', doplerRange 'WeightOptions', doplerCardinality '1:1', doplerQuestion 'Which WeightOptions?'}
+                                                                                                                        "WeightOptions#" {doplerVisibility '(getValue(HiddenWgt#) = HiddenWgt)', doplerRange 'WeightOptions', doplerPosition 18, doplerCardinality '1:1', doplerQuestion 'Which WeightOptions?'}
                                                                                                                                 alternative
                                                                                                                                         WeightOptions
                                                                                                                                                 optional
-                                                                                                                                                        WeightedOnlyVertices {doplerVisibility '(getValue(WeightOptions#) = WeightOptions)', doplerQuestion 'WeightedOnlyVertices?'}
-                                                                                                                                                        WeightedWithEdges {doplerVisibility '(getValue(WeightOptions#) = WeightOptions)', doplerQuestion 'WeightedWithEdges?'}
-                                                                                                                                                        WeightedWithNeighbors {doplerVisibility '(getValue(WeightOptions#) = WeightOptions)', doplerQuestion 'WeightedWithNeighbors?'}
-                                                                                        "Implementation#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Implementation', doplerCardinality '1:1', doplerQuestion 'Which Implementation?'}
+                                                                                                                                                        WeightedOnlyVertices {doplerVisibility '(getValue(WeightOptions#) = WeightOptions)', doplerPosition 19, doplerQuestion 'WeightedOnlyVertices?'}
+                                                                                                                                                        WeightedWithEdges {doplerVisibility '(getValue(WeightOptions#) = WeightOptions)', doplerPosition 20, doplerQuestion 'WeightedWithEdges?'}
+                                                                                                                                                        WeightedWithNeighbors {doplerVisibility '(getValue(WeightOptions#) = WeightOptions)', doplerPosition 21, doplerQuestion 'WeightedWithNeighbors?'}
+                                                                                        "Implementation#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Implementation', doplerPosition 10, doplerCardinality '1:1', doplerQuestion 'Which Implementation?'}
                                                                                                 alternative
                                                                                                         Implementation
                                                                                                                 mandatory
-                                                                                                                        "Implementation*" {doplerVisibility '(getValue(Implementation#) = Implementation)', doplerRange 'OnlyVertices | WithNeighbors | WithEdges', doplerCardinality '1:1', doplerQuestion 'Which Implementation*?'}
+                                                                                                                        "Implementation*" {doplerVisibility '(getValue(Implementation#) = Implementation)', doplerRange 'OnlyVertices | WithNeighbors | WithEdges', doplerPosition 11, doplerCardinality '1:1', doplerQuestion 'Which Implementation*?'}
                                                                                                                                 alternative
                                                                                                                                         OnlyVertices
                                                                                                                                         WithEdges
                                                                                                                                         WithNeighbors
-                                                                                        "TestProg#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'TestProg', doplerCardinality '1:1', doplerQuestion 'Which TestProg?'}
+                                                                                        "TestProg#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'TestProg', doplerPosition 16, doplerCardinality '1:1', doplerQuestion 'Which TestProg?'}
                                                                                                 alternative
                                                                                                         TestProg
-                                                                                        "Wgt#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Wgt', doplerCardinality '1:1', doplerQuestion 'Which Wgt?'}
+                                                                                        "Wgt#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Wgt', doplerPosition 22, doplerCardinality '1:1', doplerQuestion 'Which Wgt?'}
                                                                                                 alternative
                                                                                                         Wgt
                                                                                                                 mandatory
-                                                                                                                        "Wgt*" {doplerVisibility '(getValue(Wgt#) = Wgt)', doplerRange 'Weighted | Unweighted', doplerRules 'if (!(getValue(WeightedOnlyVertices) || !(getValue(Implementation*) = OnlyVertices))) {disAllow(Wgt*.Weighted);}if (!(getValue(WeightedWithNeighbors) || !(getValue(Implementation*) = WithNeighbors))) {disAllow(Wgt*.Weighted);}if (!(getValue(WeightedWithEdges) || !(getValue(Implementation*) = WithEdges))) {disAllow(Wgt*.Weighted);}', doplerCardinality '1:1', doplerQuestion 'Which Wgt*?'}
+                                                                                                                        "Wgt*" {doplerVisibility '(getValue(Wgt#) = Wgt)', doplerRange 'Weighted | Unweighted', doplerRules 'if (!(getValue(WeightedOnlyVertices) || !(getValue(Implementation*) = OnlyVertices))) {disAllow(Wgt*.Weighted);}if (!(getValue(WeightedWithNeighbors) || !(getValue(Implementation*) = WithNeighbors))) {disAllow(Wgt*.Weighted);}if (!(getValue(WeightedWithEdges) || !(getValue(Implementation*) = WithEdges))) {disAllow(Wgt*.Weighted);}', doplerPosition 23, doplerCardinality '1:1', doplerQuestion 'Which Wgt*?'}
                                                                                                                                 alternative
                                                                                                                                         Unweighted
                                                                                                                                         Weighted
                                                                                 optional
-                                                                                        Src {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRules 'if ((getValue(Alg*) = Number)) {Src = true;}', doplerQuestion 'Src?'}
+                                                                                        Src {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRules 'if ((getValue(Alg*) = Number)) {Src = true;}', doplerPosition 13, doplerQuestion 'Src?'}
                 optional
-                        "Src*" {doplerVisibility 'getValue(Src)', doplerRange 'BFS | DFS', doplerRules 'if ((getValue(Alg*) = Cycle)) {Src* = DFS;}', doplerCardinality '1:1', doplerQuestion 'Which Src*?'}
+                        "Src*" {doplerVisibility 'getValue(Src)', doplerRange 'BFS | DFS', doplerRules 'if ((getValue(Alg*) = Cycle)) {Src* = DFS;}', doplerPosition 14, doplerCardinality '1:1', doplerQuestion 'Which Src*?'}
                                 alternative
                                         BFS
                                         DFS
@@ -101,7 +101,7 @@ constraints
         !(WeightedOnlyVertices | !OnlyVertices) => !Weighted
         !(WeightedWithEdges | !WithEdges) => !Weighted
         !(WeightedWithNeighbors | !WithNeighbors) => !Weighted
-        "Src*" => ((Src | Cycle) | StrongC)
+        "Src*" => ((Src | StrongC) | Cycle)
         ("Src*" & Cycle) => DFS
         (Src | StrongC) => "Src*"
         Connected => Undirected & Src

@@ -1,16 +1,16 @@
 features
-        "Sandwich#" {doplerVisibility 'true', doplerRange 'Sandwich', doplerCardinality '1:1', doplerQuestion 'Which Sandwich?'}
+        "Sandwich#" {doplerVisibility 'true', doplerRange 'Sandwich', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which Sandwich?'}
                 alternative
                         Sandwich
                                 mandatory
-                                        "Bread#" {doplerVisibility '(getValue(Sandwich#) = Sandwich)', doplerRange 'Bread', doplerCardinality '1:1', doplerQuestion 'Which Bread?'}
+                                        "Bread#" {doplerVisibility '(getValue(Sandwich#) = Sandwich)', doplerRange 'Bread', doplerPosition 1, doplerCardinality '1:1', doplerQuestion 'Which Bread?'}
                                                 alternative
                                                         Bread
                                 optional
-                                        Cheese {doplerVisibility '(getValue(Sandwich#) = Sandwich)', doplerQuestion 'Cheese?'}
-                                        Sauce {doplerVisibility '(getValue(Sandwich#) = Sandwich)', doplerQuestion 'Sauce?'}
+                                        Cheese {doplerVisibility '(getValue(Sandwich#) = Sandwich)', doplerPosition 2, doplerQuestion 'Cheese?'}
+                                        Sauce {doplerVisibility '(getValue(Sandwich#) = Sandwich)', doplerPosition 4, doplerQuestion 'Sauce?'}
                                                 mandatory
-                                                        "Sauce*" {doplerVisibility 'getValue(Sauce)', doplerRange 'Ketchup | Mustard', doplerCardinality '1:1', doplerQuestion 'Which Sauce*?'}
+                                                        "Sauce*" {doplerVisibility 'getValue(Sauce)', doplerRange 'Ketchup | Mustard', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which Sauce*?'}
                                                                 alternative
                                                                         Ketchup
                                                                         Mustard

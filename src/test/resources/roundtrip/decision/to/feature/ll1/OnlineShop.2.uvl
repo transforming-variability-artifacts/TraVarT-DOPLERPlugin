@@ -1,34 +1,34 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "Onlineshop#" {doplerVisibility 'true', doplerRange 'Onlineshop', doplerCardinality '1:1', doplerQuestion 'Which Onlineshop?'}
+                        "Onlineshop#" {doplerVisibility 'true', doplerRange 'Onlineshop', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which Onlineshop?'}
                                 alternative
                                         Onlineshop
                                                 mandatory
-                                                        "Payment#" {doplerVisibility '(getValue(Onlineshop#) = Onlineshop)', doplerRange 'Payment', doplerCardinality '1:1', doplerQuestion 'Which Payment?'}
+                                                        "Payment#" {doplerVisibility '(getValue(Onlineshop#) = Onlineshop)', doplerRange 'Payment', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which Payment?'}
                                                                 alternative
                                                                         Payment
                                                                                 mandatory
-                                                                                        "Payment*" {doplerVisibility '(getValue(Payment#) = Payment)', doplerRange 'DebitCard | CreditCard', doplerCardinality '1:1', doplerQuestion 'Which Payment*?'}
+                                                                                        "Payment*" {doplerVisibility '(getValue(Payment#) = Payment)', doplerRange 'DebitCard | CreditCard', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which Payment*?'}
                                                                                                 alternative
                                                                                                         CreditCard
                                                                                                         DebitCard
-                                                        "ProductSelection#" {doplerVisibility '(getValue(Onlineshop#) = Onlineshop)', doplerRange 'ProductSelection', doplerCardinality '1:1', doplerQuestion 'Which ProductSelection?'}
+                                                        "ProductSelection#" {doplerVisibility '(getValue(Onlineshop#) = Onlineshop)', doplerRange 'ProductSelection', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which ProductSelection?'}
                                                                 alternative
                                                                         ProductSelection
                                                                                 mandatory
-                                                                                        "Catalog#" {doplerVisibility '(getValue(ProductSelection#) = ProductSelection)', doplerRange 'Catalog', doplerCardinality '1:1', doplerQuestion 'Which Catalog?'}
+                                                                                        "Catalog#" {doplerVisibility '(getValue(ProductSelection#) = ProductSelection)', doplerRange 'Catalog', doplerPosition 1, doplerCardinality '1:1', doplerQuestion 'Which Catalog?'}
                                                                                                 alternative
                                                                                                         Catalog
                                                                                                                 optional
-                                                                                                                        Categories {doplerVisibility '(getValue(Catalog#) = Catalog)', doplerQuestion 'Categories?'}
-                                                                                                                        Sort {doplerVisibility '(getValue(Catalog#) = Catalog)', doplerQuestion 'Sort?'}
+                                                                                                                        Categories {doplerVisibility '(getValue(Catalog#) = Catalog)', doplerPosition 2, doplerQuestion 'Categories?'}
+                                                                                                                        Sort {doplerVisibility '(getValue(Catalog#) = Catalog)', doplerPosition 8, doplerQuestion 'Sort?'}
                                                                                 optional
-                                                                                        Search {doplerVisibility '(getValue(ProductSelection#) = ProductSelection)', doplerRules 'if (!getValue(Sort)) {Search = true;}', doplerQuestion 'Search?'}
+                                                                                        Search {doplerVisibility '(getValue(ProductSelection#) = ProductSelection)', doplerRules 'if (!getValue(Sort)) {Search = true;}', doplerPosition 7, doplerQuestion 'Search?'}
                                                 optional
-                                                        UserManagement {doplerVisibility '(getValue(Onlineshop#) = Onlineshop)', doplerQuestion 'UserManagement?'}
+                                                        UserManagement {doplerVisibility '(getValue(Onlineshop#) = Onlineshop)', doplerPosition 9, doplerQuestion 'UserManagement?'}
                 optional
-                        "UserManagement*" {doplerVisibility 'getValue(UserManagement)', doplerRange 'Orders | Security | Payments | Wishlist', doplerRules 'if (getValue(Search)) {UserManagement* = Security;}if ((getValue(UserManagement*) = Payments)) {disAllow(UserManagement*.Security);}if ((getValue(UserManagement*) = Security)) {disAllow(UserManagement*.Payments);}', doplerCardinality '1:4', doplerQuestion 'Which UserManagement*?'}
+                        "UserManagement*" {doplerVisibility 'getValue(UserManagement)', doplerRange 'Orders | Security | Payments | Wishlist', doplerRules 'if (getValue(Search)) {UserManagement* = Security;}if ((getValue(UserManagement*) = Payments)) {disAllow(UserManagement*.Security);}if ((getValue(UserManagement*) = Security)) {disAllow(UserManagement*.Payments);}', doplerPosition 10, doplerCardinality '1:4', doplerQuestion 'Which UserManagement*?'}
                                 or
                                         Orders
                                         Payments

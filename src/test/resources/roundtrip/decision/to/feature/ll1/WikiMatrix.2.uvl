@@ -1,41 +1,41 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "WikiMatrix#" {doplerVisibility 'true', doplerRange 'WikiMatrix', doplerCardinality '1:1', doplerQuestion 'Which WikiMatrix#?'}
+                        "WikiMatrix#" {doplerVisibility 'true', doplerRange 'WikiMatrix', doplerPosition 11, doplerCardinality '1:1', doplerQuestion 'Which WikiMatrix#?'}
                                 alternative
                                         WikiMatrix
                                                 mandatory
-                                                        "License#" {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRange 'License', doplerCardinality '1:1', doplerQuestion 'Which License#?'}
+                                                        "License#" {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRange 'License', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which License#?'}
                                                                 alternative
                                                                         License
                                                                                 mandatory
-                                                                                        "License*" {doplerVisibility '(getValue(License#) = License)', doplerRange 'Commercial | GPL | GPL2 | NoLimit', doplerRules 'if ((getValue(LicenseCostFee*) = DifferentLicenses)) {disAllow(License*.GPL);}if ((getValue(LicenseCostFee*) = US)) {License* = Commercial;}if (getValue(Unicode)) {disAllow(License*.NoLimit);}', doplerCardinality '1:1', doplerQuestion 'Which License*?'}
+                                                                                        "License*" {doplerVisibility '(getValue(License#) = License)', doplerRange 'Commercial | GPL | GPL2 | NoLimit', doplerRules 'if ((getValue(LicenseCostFee*) = DifferentLicenses)) {disAllow(License*.GPL);}if ((getValue(LicenseCostFee*) = US)) {License* = Commercial;}if (getValue(Unicode)) {disAllow(License*.NoLimit);}', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which License*?'}
                                                                                                 alternative
                                                                                                         Commercial
                                                                                                         GPL
                                                                                                         GPL2
                                                                                                         NoLimit
-                                                        "RSS#" {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRange 'RSS', doplerCardinality '1:1', doplerQuestion 'Which RSS#?'}
+                                                        "RSS#" {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRange 'RSS', doplerPosition 7, doplerCardinality '1:1', doplerQuestion 'Which RSS#?'}
                                                                 alternative
                                                                         RSS
                                                 optional
-                                                        Language {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRules 'if (getValue(Unicode)) {Language = true;}', doplerQuestion 'Language?'}
-                                                        LicenseCostFee {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerQuestion 'LicenseCostFee?'}
-                                                        Storage {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRules 'if (!getValue(LicenseCostFee)) {Storage = true;}if ((getValue(License*) = GPL)) {Storage = true;}if (getValue(Unicode)) {Storage = true;}', doplerQuestion 'Storage?'}
-                                                        Unicode {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRules 'if (getValue(Language)) {Unicode = true;}if (getValue(Storage)) {Unicode = true;}', doplerQuestion 'Unicode?'}
+                                                        Language {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRules 'if (getValue(Unicode)) {Language = true;}', doplerPosition 1, doplerQuestion 'Language?'}
+                                                        LicenseCostFee {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerPosition 5, doplerQuestion 'LicenseCostFee?'}
+                                                        Storage {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRules 'if (!getValue(LicenseCostFee)) {Storage = true;}if ((getValue(License*) = GPL)) {Storage = true;}if (getValue(Unicode)) {Storage = true;}', doplerPosition 8, doplerQuestion 'Storage?'}
+                                                        Unicode {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRules 'if (getValue(Language)) {Unicode = true;}if (getValue(Storage)) {Unicode = true;}', doplerPosition 10, doplerQuestion 'Unicode?'}
                 optional
-                        "Language*" {doplerVisibility 'getValue(Language)', doplerRange 'Java | PHP | Perl | Python', doplerRules 'if ((getValue(Storage*) = Database)) {disAllow(Language*.Python);}if ((getValue(Storage*) = FileRCS)) {Language* = Perl;}if ((getValue(License*) = GPL2)) {Language* = PHP;}if ((getValue(LicenseCostFee*) = US)) {Language* = Java;}', doplerCardinality '1:1', doplerQuestion 'Which Language*?'}
+                        "Language*" {doplerVisibility 'getValue(Language)', doplerRange 'Java | PHP | Perl | Python', doplerRules 'if ((getValue(Storage*) = Database)) {disAllow(Language*.Python);}if ((getValue(Storage*) = FileRCS)) {Language* = Perl;}if ((getValue(License*) = GPL2)) {Language* = PHP;}if ((getValue(LicenseCostFee*) = US)) {Language* = Java;}', doplerPosition 2, doplerCardinality '1:1', doplerQuestion 'Which Language*?'}
                                 alternative
                                         Java
                                         PHP
                                         Perl
                                         Python
-                        "LicenseCostFee*" {doplerVisibility 'getValue(LicenseCostFee)', doplerRange 'Community | DifferentLicenses | US', doplerRules 'if ((getValue(License*) = Commercial)) {LicenseCostFee* = US;}if ((getValue(Storage*) = FileRCS)) {LicenseCostFee* = Community;}if ((getValue(Language*) = Java)) {LicenseCostFee* = US;}if ((getValue(License*) = NoLimit)) {disAllow(LicenseCostFee*.DifferentLicenses);}', doplerCardinality '1:1', doplerQuestion 'Which LicenseCostFee*?'}
+                        "LicenseCostFee*" {doplerVisibility 'getValue(LicenseCostFee)', doplerRange 'Community | DifferentLicenses | US', doplerRules 'if ((getValue(License*) = Commercial)) {LicenseCostFee* = US;}if ((getValue(Storage*) = FileRCS)) {LicenseCostFee* = Community;}if ((getValue(Language*) = Java)) {LicenseCostFee* = US;}if ((getValue(License*) = NoLimit)) {disAllow(LicenseCostFee*.DifferentLicenses);}', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which LicenseCostFee*?'}
                                 alternative
                                         Community
                                         DifferentLicenses
                                         US
-                        "Storage*" {doplerVisibility 'getValue(Storage)', doplerRange 'Database | FileRCS | Files', doplerRules 'if ((getValue(LicenseCostFee*) = Community)) {Storage* = FileRCS;}if (getValue(LicenseCostFee)) {disAllow(Storage*.Files);}if ((getValue(Language*) = Perl)) {Storage* = FileRCS;}', doplerCardinality '1:1', doplerQuestion 'Which Storage*?'}
+                        "Storage*" {doplerVisibility 'getValue(Storage)', doplerRange 'Database | FileRCS | Files', doplerRules 'if ((getValue(LicenseCostFee*) = Community)) {Storage* = FileRCS;}if (getValue(LicenseCostFee)) {disAllow(Storage*.Files);}if ((getValue(Language*) = Perl)) {Storage* = FileRCS;}', doplerPosition 9, doplerCardinality '1:1', doplerQuestion 'Which Storage*?'}
                                 alternative
                                         Database
                                         FileRCS

@@ -32,6 +32,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -59,21 +60,22 @@ class MetadataTest {
     void oneAttributeForEachProperty() throws Exception {
         Map<String, Feature> features = toUvl(CAR, STRATEGY.ROUNDTRIP).getFeatureMap();
 
-        assertEquals("{doplerQuestion=What&apos;s the limit &amp; unit?, doplerRange=0.0 - 5.5, " +
+        assertEquals("{doplerPosition=1, doplerQuestion=What&apos;s the limit &amp; unit?, doplerRange=0.0 - 5.5, " +
                 "doplerRules=if ((getValue(Limit) > 3.0)) {Radio = true;}, doplerVisibility=true}",
                 getAttributes(features.get("Limit")));
-        assertEquals("{doplerQuestion=Radio?, doplerVisibility=(getValue(Name) = &apos;KIT&apos;)}",
+        assertEquals("{doplerPosition=2, doplerQuestion=Radio?, doplerVisibility=(getValue(Name) = &apos;KIT&apos;)}",
                 getAttributes(features.get("Radio")));
-        assertEquals("{doplerCardinality=1:2, doplerQuestion=Which color?, doplerRange=Red | Blue | Dark green, " +
-                "doplerVisibility=getValue(Radio)}", getAttributes(features.get("Color")));
-        assertEquals("{doplerQuestion=Which name?, doplerVisibility=true}", getAttributes(features.get("Name")));
+        assertEquals("{doplerCardinality=1:2, doplerPosition=3, doplerQuestion=Which color?, " +
+                "doplerRange=Red | Blue | Dark green, doplerVisibility=getValue(Radio)}", getAttributes(features.get("Color")));
+        assertEquals("{doplerPosition=4, doplerQuestion=Which name?, doplerVisibility=true}",
+                getAttributes(features.get("Name")));
         assertEquals("{}", getAttributes(features.get("Red")));
     }
 
     @Test
     void severalRanges() throws Exception {
         FeatureModel model = toUvl(HEADER + "A;A?;Double;0 - 2 | 1 - 5;;;true\n", STRATEGY.ROUNDTRIP);
-        assertEquals("{doplerQuestion=A?, doplerRange=0.0 - 2.0 | 1.0 - 5.0, doplerVisibility=true}",
+        assertEquals("{doplerPosition=1, doplerQuestion=A?, doplerRange=0.0 - 2.0 | 1.0 - 5.0, doplerVisibility=true}",
                 getAttributes(model.getFeatureMap().get("A")));
     }
 
@@ -105,9 +107,10 @@ class MetadataTest {
 
         String rows = model.getFeatureMap().values().stream()
                 .filter(feature -> !get(feature, DecisionProperty.VISIBILITY).isEmpty())
+                .sorted(Comparator.comparing(feature -> Integer.valueOf(get(feature, DecisionProperty.POSITION))))
                 .map(feature -> createRow(feature) + "\n").collect(Collectors.joining());
 
-        assertEquals(describe(original), describe(read(HEADER + rows)));
+        assertEquals(plugin.getSerializer().serialize(original), plugin.getSerializer().serialize(read(HEADER + rows)));
     }
 
     private static List<Path> findDecisionModels() throws IOException {
@@ -133,14 +136,6 @@ class MetadataTest {
     private String get(Feature feature, DecisionProperty property) {
         Attribute<?> attribute = feature.getAttributes().get(property.getAttributeName());
         return null == attribute ? "" : attribute.getValue().toString().replace("&apos;", "'").replace("&amp;", "&");
-    }
-
-    /** The library has no order for the decisions, and it does not write the range of numbers. */
-    private List<String> describe(Dopler model) throws Exception {
-        Stream<String> rows = plugin.getSerializer().serialize(model).lines();
-        Stream<String> ranges = model.getDecisions().stream()
-                .map(decision -> decision.getDisplayId() + " " + decision.getValidityConditions());
-        return Stream.concat(rows, ranges).sorted().toList();
     }
 
     private String getAttributes(Feature feature) {

@@ -1,99 +1,99 @@
 features
-        "ebay#" {doplerVisibility 'true', doplerRange 'ebay', doplerCardinality '1:1', doplerQuestion 'Which ebay?'}
+        "ebay#" {doplerVisibility 'true', doplerRange 'ebay', doplerPosition 24, doplerCardinality '1:1', doplerQuestion 'Which ebay?'}
                 alternative
                         ebay
                                 mandatory
-                                        "Buy#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Buy', doplerCardinality '1:1', doplerQuestion 'Which Buy?'}
+                                        "Buy#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Buy', doplerPosition 1, doplerCardinality '1:1', doplerQuestion 'Which Buy?'}
                                                 alternative
                                                         Buy
-                                        "Compatibility#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Compatibility', doplerCardinality '1:1', doplerQuestion 'Which Compatibility?'}
+                                        "Compatibility#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Compatibility', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which Compatibility?'}
                                                 alternative
                                                         Compatibility
                                                                 mandatory
-                                                                        "Compatibility*" {doplerVisibility '(getValue(Compatibility#) = Compatibility)', doplerRange 'PC | Tablets | Phone', doplerCardinality '1:3', doplerQuestion 'Which Compatibility*?'}
+                                                                        "Compatibility*" {doplerVisibility '(getValue(Compatibility#) = Compatibility)', doplerRange 'PC | Tablets | Phone', doplerPosition 5, doplerCardinality '1:3', doplerQuestion 'Which Compatibility*?'}
                                                                                 or
                                                                                         PC
                                                                                         Phone
                                                                                                 mandatory
-                                                                                                        "Phone*" {doplerVisibility '(getValue(Compatibility*) = Phone)', doplerRange 'Windows_1 | Apple_1 | Android_1', doplerCardinality '1:3', doplerQuestion 'Which Phone*?'}
+                                                                                                        "Phone*" {doplerVisibility '(getValue(Compatibility*) = Phone)', doplerRange 'Windows_1 | Apple_1 | Android_1', doplerPosition 13, doplerCardinality '1:3', doplerQuestion 'Which Phone*?'}
                                                                                                                 or
                                                                                                                         Android_1
                                                                                                                         Apple_1
                                                                                                                         Windows_1
                                                                                         Tablets
                                                                                                 mandatory
-                                                                                                        "Tablets*" {doplerVisibility '(getValue(Compatibility*) = Tablets)', doplerRange 'Windows | Apple | Android', doplerCardinality '1:3', doplerQuestion 'Which Tablets*?'}
+                                                                                                        "Tablets*" {doplerVisibility '(getValue(Compatibility*) = Tablets)', doplerRange 'Windows | Apple | Android', doplerPosition 22, doplerCardinality '1:3', doplerQuestion 'Which Tablets*?'}
                                                                                                                 or
                                                                                                                         Android
                                                                                                                         Apple
                                                                                                                         Windows
-                                        "HelpAndSupport#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'HelpAndSupport', doplerCardinality '1:1', doplerQuestion 'Which HelpAndSupport?'}
+                                        "HelpAndSupport#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'HelpAndSupport', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which HelpAndSupport?'}
                                                 alternative
                                                         HelpAndSupport
                                                                 mandatory
-                                                                        "HelpAndSupport*" {doplerVisibility '(getValue(HelpAndSupport#) = HelpAndSupport)', doplerRange 'Email | FAQ | Phone_2 | Chat', doplerCardinality '1:4', doplerQuestion 'Which HelpAndSupport*?'}
+                                                                        "HelpAndSupport*" {doplerVisibility '(getValue(HelpAndSupport#) = HelpAndSupport)', doplerRange 'Email | FAQ | Phone_2 | Chat', doplerPosition 7, doplerCardinality '1:4', doplerQuestion 'Which HelpAndSupport*?'}
                                                                                 or
                                                                                         Chat
                                                                                         Email
                                                                                         FAQ
                                                                                         Phone_2
-                                        "Login#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Login', doplerCardinality '1:1', doplerQuestion 'Which Login?'}
+                                        "Login#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Login', doplerPosition 8, doplerCardinality '1:1', doplerQuestion 'Which Login?'}
                                                 alternative
                                                         Login
-                                        "Logout#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Logout', doplerCardinality '1:1', doplerQuestion 'Which Logout?'}
+                                        "Logout#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Logout', doplerPosition 9, doplerCardinality '1:1', doplerQuestion 'Which Logout?'}
                                                 alternative
                                                         Logout
-                                        "Notification#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Notification', doplerCardinality '1:1', doplerQuestion 'Which Notification?'}
+                                        "Notification#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Notification', doplerPosition 10, doplerCardinality '1:1', doplerQuestion 'Which Notification?'}
                                                 alternative
                                                         Notification
-                                        "Payment#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Payment', doplerCardinality '1:1', doplerQuestion 'Which Payment?'}
+                                        "Payment#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Payment', doplerPosition 11, doplerCardinality '1:1', doplerQuestion 'Which Payment?'}
                                                 alternative
                                                         Payment
                                                                 mandatory
-                                                                        "Payment*" {doplerVisibility '(getValue(Payment#) = Payment)', doplerRange 'CreditCard | PayPal | Cheque | PostalOrder | Escrow', doplerCardinality '1:5', doplerQuestion 'Which Payment*?'}
+                                                                        "Payment*" {doplerVisibility '(getValue(Payment#) = Payment)', doplerRange 'CreditCard | PayPal | Cheque | PostalOrder | Escrow', doplerPosition 12, doplerCardinality '1:5', doplerQuestion 'Which Payment*?'}
                                                                                 or
                                                                                         Cheque
                                                                                         CreditCard
                                                                                         Escrow
                                                                                         PayPal
                                                                                         PostalOrder
-                                        "Register#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Register', doplerCardinality '1:1', doplerQuestion 'Which Register?'}
+                                        "Register#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Register', doplerPosition 14, doplerCardinality '1:1', doplerQuestion 'Which Register?'}
                                                 alternative
                                                         Register
                                                                 mandatory
-                                                                        "Register*" {doplerVisibility '(getValue(Register#) = Register)', doplerRange 'Retailer | Private', doplerCardinality '1:1', doplerQuestion 'Which Register*?'}
+                                                                        "Register*" {doplerVisibility '(getValue(Register#) = Register)', doplerRange 'Retailer | Private', doplerPosition 15, doplerCardinality '1:1', doplerQuestion 'Which Register*?'}
                                                                                 alternative
                                                                                         Private
                                                                                         Retailer
-                                        "Search#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Search', doplerCardinality '1:1', doplerQuestion 'Which Search?'}
+                                        "Search#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Search', doplerPosition 16, doplerCardinality '1:1', doplerQuestion 'Which Search?'}
                                                 alternative
                                                         Search
                                                                 optional
-                                                                        Categories {doplerVisibility '(getValue(Search#) = Search)', doplerQuestion 'Categories?'}
-                                        "Security#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Security', doplerCardinality '1:1', doplerQuestion 'Which Security?'}
+                                                                        Categories {doplerVisibility '(getValue(Search#) = Search)', doplerPosition 2, doplerQuestion 'Categories?'}
+                                        "Security#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Security', doplerPosition 17, doplerCardinality '1:1', doplerQuestion 'Which Security?'}
                                                 alternative
                                                         Security
                                                                 mandatory
-                                                                        "Security*" {doplerVisibility '(getValue(Security#) = Security)', doplerRange 'High | Standard_1', doplerRules 'if ((getValue(Payment*) = CreditCard)) {Security* = High;}', doplerCardinality '1:1', doplerQuestion 'Which Security*?'}
+                                                                        "Security*" {doplerVisibility '(getValue(Security#) = Security)', doplerRange 'High | Standard_1', doplerRules 'if ((getValue(Payment*) = CreditCard)) {Security* = High;}', doplerPosition 18, doplerCardinality '1:1', doplerQuestion 'Which Security*?'}
                                                                                 alternative
                                                                                         High
                                                                                         Standard_1
-                                        "Sell#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Sell', doplerCardinality '1:1', doplerQuestion 'Which Sell?'}
+                                        "Sell#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Sell', doplerPosition 19, doplerCardinality '1:1', doplerQuestion 'Which Sell?'}
                                                 alternative
                                                         Sell
-                                        "Shipment#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Shipment', doplerCardinality '1:1', doplerQuestion 'Which Shipment?'}
+                                        "Shipment#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Shipment', doplerPosition 20, doplerCardinality '1:1', doplerQuestion 'Which Shipment?'}
                                                 alternative
                                                         Shipment
                                                                 mandatory
-                                                                        "Shipment*" {doplerVisibility '(getValue(Shipment#) = Shipment)', doplerRange 'Premium | Standard', doplerCardinality '1:2', doplerQuestion 'Which Shipment*?'}
+                                                                        "Shipment*" {doplerVisibility '(getValue(Shipment#) = Shipment)', doplerRange 'Premium | Standard', doplerPosition 21, doplerCardinality '1:2', doplerQuestion 'Which Shipment*?'}
                                                                                 or
                                                                                         Premium
                                                                                         Standard
-                                        "Unregister#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Unregister', doplerCardinality '1:1', doplerQuestion 'Which Unregister?'}
+                                        "Unregister#" {doplerVisibility '(getValue(ebay#) = ebay)', doplerRange 'Unregister', doplerPosition 23, doplerCardinality '1:1', doplerQuestion 'Which Unregister?'}
                                                 alternative
                                                         Unregister
                                 optional
-                                        CommunityForum {doplerVisibility '(getValue(ebay#) = ebay)', doplerQuestion 'CommunityForum?'}
+                                        CommunityForum {doplerVisibility '(getValue(ebay#) = ebay)', doplerPosition 3, doplerQuestion 'CommunityForum?'}
 
 constraints
         CreditCard => High

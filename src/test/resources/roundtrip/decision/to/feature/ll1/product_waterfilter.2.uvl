@@ -1,101 +1,101 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "waterfilter_without_components_product#" {doplerVisibility 'true', doplerRange 'waterfilter_without_components_product', doplerCardinality '1:1', doplerQuestion 'Which waterfilter_without_components_product?'}
+                        "waterfilter_without_components_product#" {doplerVisibility 'true', doplerRange 'waterfilter_without_components_product', doplerPosition 29, doplerCardinality '1:1', doplerQuestion 'Which waterfilter_without_components_product?'}
                                 alternative
                                         waterfilter_without_components_product
                                                 mandatory
-                                                        "FibreMembrane#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'FibreMembrane', doplerCardinality '1:1', doplerQuestion 'Which FibreMembrane?'}
+                                                        "FibreMembrane#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'FibreMembrane', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which FibreMembrane?'}
                                                                 alternative
                                                                         FibreMembrane
-                                                        "FilterTank#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'FilterTank', doplerCardinality '1:1', doplerQuestion 'Which FilterTank?'}
+                                                        "FilterTank#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'FilterTank', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which FilterTank?'}
                                                                 alternative
                                                                         FilterTank
                                                                                 mandatory
-                                                                                        "FilterTank*" {doplerVisibility '(getValue(FilterTank#) = FilterTank)', doplerRange 'FilterTankS | FilterTankXL', doplerRules 'if ((getValue(FilterTankModule*) = FilterTankXLModule)) {FilterTank* = FilterTankXL;}if ((getValue(FilterTankXLModule*) = CAFilterTankXLModule)) {FilterTank* = FilterTankXL;}if ((getValue(FilterTankModule*) = FilterTankSModule)) {FilterTank* = FilterTankS;}if ((getValue(FilterTankSModule*) = CAFilterTankSModule)) {FilterTank* = FilterTankS;}if ((getValue(FilterTankSModule*) = CBFilterTankSModule)) {FilterTank* = FilterTankS;}if ((getValue(FilterTankXLModule*) = CBFilterTankXLModule)) {FilterTank* = FilterTankXL;}if ((getValue(FreshwaterTank*) = FreshwaterTankXL)) {FilterTank* = FilterTankXL;WastewaterTankXL = true;}if (getValue(WastewaterTankXL)) {FilterTank* = FilterTankXL;FreshwaterTank* = FreshwaterTankXL;}', doplerCardinality '1:1', doplerQuestion 'Which FilterTank*?'}
+                                                                                        "FilterTank*" {doplerVisibility '(getValue(FilterTank#) = FilterTank)', doplerRange 'FilterTankS | FilterTankXL', doplerRules 'if ((getValue(FilterTankModule*) = FilterTankXLModule)) {FilterTank* = FilterTankXL;}if ((getValue(FilterTankXLModule*) = CAFilterTankXLModule)) {FilterTank* = FilterTankXL;}if ((getValue(FilterTankModule*) = FilterTankSModule)) {FilterTank* = FilterTankS;}if ((getValue(FilterTankSModule*) = CAFilterTankSModule)) {FilterTank* = FilterTankS;}if ((getValue(FilterTankSModule*) = CBFilterTankSModule)) {FilterTank* = FilterTankS;}if ((getValue(FilterTankXLModule*) = CBFilterTankXLModule)) {FilterTank* = FilterTankXL;}if ((getValue(FreshwaterTank*) = FreshwaterTankXL)) {FilterTank* = FilterTankXL;WastewaterTankXL = true;}if (getValue(WastewaterTankXL)) {FilterTank* = FilterTankXL;FreshwaterTank* = FreshwaterTankXL;}', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which FilterTank*?'}
                                                                                                 alternative
                                                                                                         FilterTankS
                                                                                                         FilterTankXL
-                                                        "FilterTankModule#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'FilterTankModule', doplerCardinality '1:1', doplerQuestion 'Which FilterTankModule?'}
+                                                        "FilterTankModule#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'FilterTankModule', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which FilterTankModule?'}
                                                                 alternative
                                                                         FilterTankModule
                                                                                 mandatory
-                                                                                        "FilterTankModule*" {doplerVisibility '(getValue(FilterTankModule#) = FilterTankModule)', doplerRange 'FilterTankXLModule | FilterTankSModule', doplerRules 'if ((getValue(FreshwaterTankModule*) = FreshwaterTankXLModule)) {FilterTankModule* = FilterTankXLModule;WastewaterTankXLModule = true;}if (getValue(WastewaterTankXLModule)) {FilterTankModule* = FilterTankXLModule;FreshwaterTankModule* = FreshwaterTankXLModule;}', doplerCardinality '1:1', doplerQuestion 'Which FilterTankModule*?'}
+                                                                                        "FilterTankModule*" {doplerVisibility '(getValue(FilterTankModule#) = FilterTankModule)', doplerRange 'FilterTankXLModule | FilterTankSModule', doplerRules 'if ((getValue(FreshwaterTankModule*) = FreshwaterTankXLModule)) {FilterTankModule* = FilterTankXLModule;WastewaterTankXLModule = true;}if (getValue(WastewaterTankXLModule)) {FilterTankModule* = FilterTankXLModule;FreshwaterTankModule* = FreshwaterTankXLModule;}', doplerPosition 7, doplerCardinality '1:1', doplerQuestion 'Which FilterTankModule*?'}
                                                                                                 alternative
                                                                                                         FilterTankSModule
                                                                                                                 mandatory
-                                                                                                                        "FilterTankSModule*" {doplerVisibility '(getValue(FilterTankModule*) = FilterTankSModule)', doplerRange 'CAFilterTankSModule | CBFilterTankSModule', doplerCardinality '1:1', doplerQuestion 'Which FilterTankSModule*?'}
+                                                                                                                        "FilterTankSModule*" {doplerVisibility '(getValue(FilterTankModule*) = FilterTankSModule)', doplerRange 'CAFilterTankSModule | CBFilterTankSModule', doplerPosition 8, doplerCardinality '1:1', doplerQuestion 'Which FilterTankSModule*?'}
                                                                                                                                 alternative
                                                                                                                                         CAFilterTankSModule
                                                                                                                                         CBFilterTankSModule
                                                                                                         FilterTankXLModule
                                                                                                                 mandatory
-                                                                                                                        "FilterTankXLModule*" {doplerVisibility '(getValue(FilterTankModule*) = FilterTankXLModule)', doplerRange 'CBFilterTankXLModule | CAFilterTankXLModule', doplerCardinality '1:1', doplerQuestion 'Which FilterTankXLModule*?'}
+                                                                                                                        "FilterTankXLModule*" {doplerVisibility '(getValue(FilterTankModule*) = FilterTankXLModule)', doplerRange 'CBFilterTankXLModule | CAFilterTankXLModule', doplerPosition 9, doplerCardinality '1:1', doplerQuestion 'Which FilterTankXLModule*?'}
                                                                                                                                 alternative
                                                                                                                                         CAFilterTankXLModule
                                                                                                                                         CBFilterTankXLModule
-                                                        "FreshwaterTankModule#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'FreshwaterTankModule', doplerCardinality '1:1', doplerQuestion 'Which FreshwaterTankModule?'}
+                                                        "FreshwaterTankModule#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'FreshwaterTankModule', doplerPosition 12, doplerCardinality '1:1', doplerQuestion 'Which FreshwaterTankModule?'}
                                                                 alternative
                                                                         FreshwaterTankModule
                                                                                 mandatory
-                                                                                        "FreshwaterTankModule*" {doplerVisibility '(getValue(FreshwaterTankModule#) = FreshwaterTankModule)', doplerRange 'FreshwaterTankSModule | FreshwaterTankXLModule', doplerRules 'if ((getValue(FilterTankModule*) = FilterTankXLModule)) {FreshwaterTankModule* = FreshwaterTankXLModule;WastewaterTankXLModule = true;}', doplerCardinality '1:1', doplerQuestion 'Which FreshwaterTankModule*?'}
+                                                                                        "FreshwaterTankModule*" {doplerVisibility '(getValue(FreshwaterTankModule#) = FreshwaterTankModule)', doplerRange 'FreshwaterTankSModule | FreshwaterTankXLModule', doplerRules 'if ((getValue(FilterTankModule*) = FilterTankXLModule)) {FreshwaterTankModule* = FreshwaterTankXLModule;WastewaterTankXLModule = true;}', doplerPosition 13, doplerCardinality '1:1', doplerQuestion 'Which FreshwaterTankModule*?'}
                                                                                                 alternative
                                                                                                         FreshwaterTankSModule
                                                                                                         FreshwaterTankXLModule
-                                                        "Mount#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'Mount', doplerCardinality '1:1', doplerQuestion 'Which Mount?'}
+                                                        "Mount#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'Mount', doplerPosition 14, doplerCardinality '1:1', doplerQuestion 'Which Mount?'}
                                                                 alternative
                                                                         Mount
                                                                                 mandatory
-                                                                                        "Mount*" {doplerVisibility '(getValue(Mount#) = Mount)', doplerRange 'IronFrame | Rack1 | Rack2', doplerRules 'if (getValue(Nanofilter)) {disAllow(Mount*.IronFrame);}if ((getValue(FreshwaterTankModule*) = FreshwaterTankXLModule)) {Mount* = Rack2;}if (!(!(getValue(FreshwaterTank*) = FreshwaterTankS) || (getValue(Mount*) = IronFrame))) {Mount* = Rack1;}', doplerCardinality '1:1', doplerQuestion 'Which Mount*?'}
+                                                                                        "Mount*" {doplerVisibility '(getValue(Mount#) = Mount)', doplerRange 'IronFrame | Rack1 | Rack2', doplerRules 'if (getValue(Nanofilter)) {disAllow(Mount*.IronFrame);}if ((getValue(FreshwaterTankModule*) = FreshwaterTankXLModule)) {Mount* = Rack2;}if (!(!(getValue(FreshwaterTank*) = FreshwaterTankS) || (getValue(Mount*) = IronFrame))) {Mount* = Rack1;}', doplerPosition 15, doplerCardinality '1:1', doplerQuestion 'Which Mount*?'}
                                                                                                 alternative
                                                                                                         IronFrame
                                                                                                         Rack1
                                                                                                         Rack2
-                                                        "Sand#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'Sand', doplerCardinality '1:1', doplerQuestion 'Which Sand?'}
+                                                        "Sand#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'Sand', doplerPosition 19, doplerCardinality '1:1', doplerQuestion 'Which Sand?'}
                                                                 alternative
                                                                         Sand
-                                                        "Tube#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'Tube', doplerCardinality '1:1', doplerQuestion 'Which Tube?'}
+                                                        "Tube#" {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRange 'Tube', doplerPosition 20, doplerCardinality '1:1', doplerQuestion 'Which Tube?'}
                                                                 alternative
                                                                         Tube
                                                                                 mandatory
-                                                                                        "Tube1#" {doplerVisibility '(getValue(Tube#) = Tube)', doplerRange 'Tube1', doplerCardinality '1:1', doplerQuestion 'Which Tube1?'}
+                                                                                        "Tube1#" {doplerVisibility '(getValue(Tube#) = Tube)', doplerRange 'Tube1', doplerPosition 21, doplerCardinality '1:1', doplerQuestion 'Which Tube1?'}
                                                                                                 alternative
                                                                                                         Tube1
-                                                                                        "Tube2#" {doplerVisibility '(getValue(Tube#) = Tube)', doplerRange 'Tube2', doplerCardinality '1:1', doplerQuestion 'Which Tube2?'}
+                                                                                        "Tube2#" {doplerVisibility '(getValue(Tube#) = Tube)', doplerRange 'Tube2', doplerPosition 22, doplerCardinality '1:1', doplerQuestion 'Which Tube2?'}
                                                                                                 alternative
                                                                                                         Tube2
                                                                                 optional
-                                                                                        Tube3 {doplerVisibility '(getValue(Tube#) = Tube)', doplerRules 'if ((getValue(FreshwaterTankModule*) = FreshwaterTankXLModule)) {Tube3 = true;}if ((getValue(FreshwaterTankModule*) = FreshwaterTankSModule)) {Tube3 = false;}', doplerQuestion 'Tube3?'}
+                                                                                        Tube3 {doplerVisibility '(getValue(Tube#) = Tube)', doplerRules 'if ((getValue(FreshwaterTankModule*) = FreshwaterTankXLModule)) {Tube3 = true;}if ((getValue(FreshwaterTankModule*) = FreshwaterTankSModule)) {Tube3 = false;}', doplerPosition 23, doplerQuestion 'Tube3?'}
                                                 optional
-                                                        Charcoal {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerQuestion 'Charcoal?'}
-                                                        FreshwaterTank {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerQuestion 'FreshwaterTank?'}
-                                                        Nanofilter {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerQuestion 'Nanofilter?'}
+                                                        Charcoal {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerPosition 1, doplerQuestion 'Charcoal?'}
+                                                        FreshwaterTank {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerPosition 10, doplerQuestion 'FreshwaterTank?'}
+                                                        Nanofilter {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerPosition 16, doplerQuestion 'Nanofilter?'}
                                                                 mandatory
-                                                                        "NanofilterHull#" {doplerVisibility 'getValue(Nanofilter)', doplerRange 'NanofilterHull', doplerCardinality '1:1', doplerQuestion 'Which NanofilterHull?'}
+                                                                        "NanofilterHull#" {doplerVisibility 'getValue(Nanofilter)', doplerRange 'NanofilterHull', doplerPosition 17, doplerCardinality '1:1', doplerQuestion 'Which NanofilterHull?'}
                                                                                 alternative
                                                                                         NanofilterHull
-                                                                        "NanofilterMaterial#" {doplerVisibility 'getValue(Nanofilter)', doplerRange 'NanofilterMaterial', doplerCardinality '1:1', doplerQuestion 'Which NanofilterMaterial?'}
+                                                                        "NanofilterMaterial#" {doplerVisibility 'getValue(Nanofilter)', doplerRange 'NanofilterMaterial', doplerPosition 18, doplerCardinality '1:1', doplerQuestion 'Which NanofilterMaterial?'}
                                                                                 alternative
                                                                                         NanofilterMaterial
-                                                        Valve {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerQuestion 'Valve?'}
-                                                        WastewaterTankXL {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRules 'if (getValue(WastewaterTankXLModule)) {WastewaterTankXL = true;}', doplerQuestion 'WastewaterTankXL?'}
-                                                        WastewaterTankXLModule {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerQuestion 'WastewaterTankXLModule?'}
+                                                        Valve {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerPosition 24, doplerQuestion 'Valve?'}
+                                                        WastewaterTankXL {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerRules 'if (getValue(WastewaterTankXLModule)) {WastewaterTankXL = true;}', doplerPosition 27, doplerQuestion 'WastewaterTankXL?'}
+                                                        WastewaterTankXLModule {doplerVisibility '(getValue(waterfilter_without_components_product#) = waterfilter_without_components_product)', doplerPosition 28, doplerQuestion 'WastewaterTankXLModule?'}
                 optional
-                        "Charcoal*" {doplerVisibility 'getValue(Charcoal)', doplerRange 'CharcoalBone | CharcoalActive', doplerRules 'if ((getValue(FilterTankXLModule*) = CAFilterTankXLModule)) {Charcoal* = CharcoalActive;}if ((getValue(FilterTankSModule*) = CAFilterTankSModule)) {Charcoal* = CharcoalActive;}if ((getValue(FilterTankSModule*) = CBFilterTankSModule)) {Charcoal* = CharcoalBone;}if ((getValue(FilterTankXLModule*) = CBFilterTankXLModule)) {Charcoal* = CharcoalBone;}', doplerCardinality '1:1', doplerQuestion 'Which Charcoal*?'}
+                        "Charcoal*" {doplerVisibility 'getValue(Charcoal)', doplerRange 'CharcoalBone | CharcoalActive', doplerRules 'if ((getValue(FilterTankXLModule*) = CAFilterTankXLModule)) {Charcoal* = CharcoalActive;}if ((getValue(FilterTankSModule*) = CAFilterTankSModule)) {Charcoal* = CharcoalActive;}if ((getValue(FilterTankSModule*) = CBFilterTankSModule)) {Charcoal* = CharcoalBone;}if ((getValue(FilterTankXLModule*) = CBFilterTankXLModule)) {Charcoal* = CharcoalBone;}', doplerPosition 2, doplerCardinality '1:1', doplerQuestion 'Which Charcoal*?'}
                                 alternative
                                         CharcoalActive
                                         CharcoalBone
-                        "FreshwaterTank*" {doplerVisibility 'getValue(FreshwaterTank)', doplerRange 'FreshwaterTankS | FreshwaterTankXL', doplerRules 'if ((getValue(FreshwaterTankModule*) = FreshwaterTankSModule)) {FreshwaterTank* = FreshwaterTankS;}if ((getValue(FilterTank*) = FilterTankXL)) {FreshwaterTank* = FreshwaterTankXL;WastewaterTankXL = true;}', doplerCardinality '1:1', doplerQuestion 'Which FreshwaterTank*?'}
+                        "FreshwaterTank*" {doplerVisibility 'getValue(FreshwaterTank)', doplerRange 'FreshwaterTankS | FreshwaterTankXL', doplerRules 'if ((getValue(FreshwaterTankModule*) = FreshwaterTankSModule)) {FreshwaterTank* = FreshwaterTankS;}if ((getValue(FilterTank*) = FilterTankXL)) {FreshwaterTank* = FreshwaterTankXL;WastewaterTankXL = true;}', doplerPosition 11, doplerCardinality '1:1', doplerQuestion 'Which FreshwaterTank*?'}
                                 alternative
                                         FreshwaterTankS
                                         FreshwaterTankXL
-                        Valve1 {doplerVisibility 'getValue(Valve)', doplerRules 'if ((getValue(FreshwaterTankModule*) = FreshwaterTankXLModule)) {Valve1 = true;}if ((getValue(FreshwaterTankModule*) = FreshwaterTankSModule)) {Valve1 = true;}', doplerQuestion 'Valve1?'}
-                        Valve2 {doplerVisibility 'getValue(Valve)', doplerRules 'if (getValue(WastewaterTankXLModule)) {Valve2 = true;}if ((getValue(FreshwaterTankModule*) = FreshwaterTankSModule)) {Valve2 = false;}', doplerQuestion 'Valve2?'}
+                        Valve1 {doplerVisibility 'getValue(Valve)', doplerRules 'if ((getValue(FreshwaterTankModule*) = FreshwaterTankXLModule)) {Valve1 = true;}if ((getValue(FreshwaterTankModule*) = FreshwaterTankSModule)) {Valve1 = true;}', doplerPosition 25, doplerQuestion 'Valve1?'}
+                        Valve2 {doplerVisibility 'getValue(Valve)', doplerRules 'if (getValue(WastewaterTankXLModule)) {Valve2 = true;}if ((getValue(FreshwaterTankModule*) = FreshwaterTankSModule)) {Valve2 = false;}', doplerPosition 26, doplerQuestion 'Valve2?'}
 
 constraints
         !(!FreshwaterTankS | IronFrame) => Rack1
         "Charcoal*" => ((((Charcoal | CAFilterTankSModule) | CBFilterTankSModule) | CAFilterTankXLModule) | CBFilterTankXLModule)
-        "FreshwaterTank*" => (((FreshwaterTank | FilterTankXL) | FreshwaterTankSModule) | WastewaterTankXL)
+        "FreshwaterTank*" => (((FreshwaterTank | WastewaterTankXL) | FilterTankXL) | FreshwaterTankSModule)
         ("Charcoal*" & CAFilterTankSModule) => CharcoalActive
         ("Charcoal*" & CAFilterTankXLModule) => CharcoalActive
         ("Charcoal*" & CBFilterTankSModule) => CharcoalBone

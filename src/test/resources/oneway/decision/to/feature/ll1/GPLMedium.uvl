@@ -45,7 +45,7 @@ constraints
         !(WeightedOnlyVertices | !OnlyVertices) => !Weighted
         !(WeightedWithEdges | !WithEdges) => !Weighted
         !(WeightedWithNeighbors | !WithNeighbors) => !Weighted
-        "Src*" => ((Src | Cycle) | StrongC)
+        "Src*" => ((Src | StrongC) | Cycle)
         ("Src*" & Cycle) => DFS
         (Src | StrongC) => "Src*"
         Connected => Undirected & Src

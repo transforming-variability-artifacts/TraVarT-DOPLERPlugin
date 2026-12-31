@@ -23,7 +23,7 @@ features
 
 constraints
         !(!MSTKruskal & !MSTPrim) => Undirected & Weighted
-        "Src*" => ((Src | Cycle) | StrongConnect)
+        "Src*" => ((Src | StrongConnect) | Cycle)
         ("Src*" & Cycle) => DFS
         (Src | StrongConnect) => "Src*"
         Connected => Undirected & Src

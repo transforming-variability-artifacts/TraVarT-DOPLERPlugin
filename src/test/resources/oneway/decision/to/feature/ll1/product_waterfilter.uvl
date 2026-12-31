@@ -41,7 +41,7 @@ features
 constraints
         !(!FreshwaterTankS | IronFrame) => Rack1
         "Charcoal*" => ((((Charcoal | CAFilterTankSModule) | CBFilterTankSModule) | CAFilterTankXLModule) | CBFilterTankXLModule)
-        "FreshwaterTank*" => (((FreshwaterTank | FilterTankXL) | FreshwaterTankSModule) | WastewaterTankXL)
+        "FreshwaterTank*" => (((FreshwaterTank | WastewaterTankXL) | FilterTankXL) | FreshwaterTankSModule)
         ("Charcoal*" & CAFilterTankSModule) => CharcoalActive
         ("Charcoal*" & CAFilterTankXLModule) => CharcoalActive
         ("Charcoal*" & CBFilterTankSModule) => CharcoalBone

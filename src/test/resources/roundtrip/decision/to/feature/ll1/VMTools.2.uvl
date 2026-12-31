@@ -1,108 +1,108 @@
 features
-        "VMToolsRA#" {doplerVisibility 'true', doplerRange 'VMToolsRA', doplerCardinality '1:1', doplerQuestion 'Which VMToolsRA?'}
+        "VMToolsRA#" {doplerVisibility 'true', doplerRange 'VMToolsRA', doplerPosition 20, doplerCardinality '1:1', doplerQuestion 'Which VMToolsRA?'}
                 alternative
                         VMToolsRA
                                 mandatory
-                                        "VariabilityManagement#" {doplerVisibility '(getValue(VMToolsRA#) = VMToolsRA)', doplerRange 'VariabilityManagement', doplerCardinality '1:1', doplerQuestion 'Which VariabilityManagement?'}
+                                        "VariabilityManagement#" {doplerVisibility '(getValue(VMToolsRA#) = VMToolsRA)', doplerRange 'VariabilityManagement', doplerPosition 25, doplerCardinality '1:1', doplerQuestion 'Which VariabilityManagement?'}
                                                 alternative
                                                         VariabilityManagement
                                                                 mandatory
-                                                                        "VariabilityModeling#" {doplerVisibility '(getValue(VariabilityManagement#) = VariabilityManagement)', doplerRange 'VariabilityModeling', doplerCardinality '1:1', doplerQuestion 'Which VariabilityModeling?'}
+                                                                        "VariabilityModeling#" {doplerVisibility '(getValue(VariabilityManagement#) = VariabilityManagement)', doplerRange 'VariabilityModeling', doplerPosition 28, doplerCardinality '1:1', doplerQuestion 'Which VariabilityModeling?'}
                                                                                 alternative
                                                                                         VariabilityModeling
                                                                                                 mandatory
-                                                                                                        "CompositionRules#" {doplerVisibility '(getValue(VariabilityModeling#) = VariabilityModeling)', doplerRange 'CompositionRules', doplerCardinality '1:1', doplerQuestion 'Which CompositionRules?'}
+                                                                                                        "CompositionRules#" {doplerVisibility '(getValue(VariabilityModeling#) = VariabilityModeling)', doplerRange 'CompositionRules', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which CompositionRules?'}
                                                                                                                 alternative
                                                                                                                         CompositionRules
                                                                                                                                 mandatory
-                                                                                                                                        "CompositionRules_2#" {doplerVisibility '(getValue(CompositionRules#) = CompositionRules)', doplerRange 'CompositionRules_2', doplerCardinality '1:1', doplerQuestion 'Which CompositionRules_2?'}
+                                                                                                                                        "CompositionRules_2#" {doplerVisibility '(getValue(CompositionRules#) = CompositionRules)', doplerRange 'CompositionRules_2', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which CompositionRules_2?'}
                                                                                                                                                 alternative
                                                                                                                                                         CompositionRules_2
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "CompositionRules_2*" {doplerVisibility '(getValue(CompositionRules_2#) = CompositionRules_2)', doplerRange 'Constraints | Dependency', doplerCardinality '1:2', doplerQuestion 'Which CompositionRules_2*?'}
+                                                                                                                                                                        "CompositionRules_2*" {doplerVisibility '(getValue(CompositionRules_2#) = CompositionRules_2)', doplerRange 'Constraints | Dependency', doplerPosition 7, doplerCardinality '1:2', doplerQuestion 'Which CompositionRules_2*?'}
                                                                                                                                                                                 or
                                                                                                                                                                                         Constraints
                                                                                                                                                                                         Dependency
                                                                                                                                 optional
-                                                                                                                                        Cardinality {doplerVisibility '(getValue(CompositionRules#) = CompositionRules)', doplerQuestion 'Cardinality?'}
-                                                                                                        "VariabilityModelManagement#" {doplerVisibility '(getValue(VariabilityModeling#) = VariabilityModeling)', doplerRange 'VariabilityModelManagement', doplerCardinality '1:1', doplerQuestion 'Which VariabilityModelManagement?'}
+                                                                                                                                        Cardinality {doplerVisibility '(getValue(CompositionRules#) = CompositionRules)', doplerPosition 3, doplerQuestion 'Cardinality?'}
+                                                                                                        "VariabilityModelManagement#" {doplerVisibility '(getValue(VariabilityModeling#) = VariabilityModeling)', doplerRange 'VariabilityModelManagement', doplerPosition 27, doplerCardinality '1:1', doplerQuestion 'Which VariabilityModelManagement?'}
                                                                                                                 alternative
                                                                                                                         VariabilityModelManagement
                                                                                                                                 mandatory
-                                                                                                                                        "Notation#" {doplerVisibility '(getValue(VariabilityModelManagement#) = VariabilityModelManagement)', doplerRange 'Notation', doplerCardinality '1:1', doplerQuestion 'Which Notation?'}
+                                                                                                                                        "Notation#" {doplerVisibility '(getValue(VariabilityModelManagement#) = VariabilityModelManagement)', doplerRange 'Notation', doplerPosition 12, doplerCardinality '1:1', doplerQuestion 'Which Notation?'}
                                                                                                                                                 alternative
                                                                                                                                                         Notation
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "Notation*" {doplerVisibility '(getValue(Notation#) = Notation)', doplerRange 'FeatureModel | DecisionModel | Orthodonal | Other', doplerCardinality '1:1', doplerQuestion 'Which Notation*?'}
+                                                                                                                                                                        "Notation*" {doplerVisibility '(getValue(Notation#) = Notation)', doplerRange 'FeatureModel | DecisionModel | Orthodonal | Other', doplerPosition 13, doplerCardinality '1:1', doplerQuestion 'Which Notation*?'}
                                                                                                                                                                                 alternative
                                                                                                                                                                                         DecisionModel
                                                                                                                                                                                         FeatureModel
                                                                                                                                                                                         Orthodonal
                                                                                                                                                                                         Other
-                                                                                                                                        "Variants#" {doplerVisibility '(getValue(VariabilityModelManagement#) = VariabilityModelManagement)', doplerRange 'Variants', doplerCardinality '1:1', doplerQuestion 'Which Variants?'}
+                                                                                                                                        "Variants#" {doplerVisibility '(getValue(VariabilityModelManagement#) = VariabilityModelManagement)', doplerRange 'Variants', doplerPosition 32, doplerCardinality '1:1', doplerQuestion 'Which Variants?'}
                                                                                                                                                 alternative
                                                                                                                                                         Variants
-                                                                                                                                        "VariationPoint#" {doplerVisibility '(getValue(VariabilityModelManagement#) = VariabilityModelManagement)', doplerRange 'VariationPoint', doplerCardinality '1:1', doplerQuestion 'Which VariationPoint?'}
+                                                                                                                                        "VariationPoint#" {doplerVisibility '(getValue(VariabilityModelManagement#) = VariabilityModelManagement)', doplerRange 'VariationPoint', doplerPosition 33, doplerCardinality '1:1', doplerQuestion 'Which VariationPoint?'}
                                                                                                                                                 alternative
                                                                                                                                                         VariationPoint
                                                                                                 optional
-                                                                                                        Traceability {doplerVisibility '(getValue(VariabilityModeling#) = VariabilityModeling)', doplerQuestion 'Traceability?'}
+                                                                                                        Traceability {doplerVisibility '(getValue(VariabilityModeling#) = VariabilityModeling)', doplerPosition 18, doplerQuestion 'Traceability?'}
                                                                 optional
-                                                                        VariabilityDecision {doplerVisibility '(getValue(VariabilityManagement#) = VariabilityManagement)', doplerRules 'if (!getValue(VariabilityDecision)) {VariabilityDecision = false;}', doplerQuestion 'VariabilityDecision?'}
+                                                                        VariabilityDecision {doplerVisibility '(getValue(VariabilityManagement#) = VariabilityManagement)', doplerRules 'if (!getValue(VariabilityDecision)) {VariabilityDecision = false;}', doplerPosition 23, doplerQuestion 'VariabilityDecision?'}
                                                                                 mandatory
-                                                                                        "VariabilityBindingManagement#" {doplerVisibility 'getValue(VariabilityDecision)', doplerRange 'VariabilityBindingManagement', doplerCardinality '1:1', doplerQuestion 'Which VariabilityBindingManagement?'}
+                                                                                        "VariabilityBindingManagement#" {doplerVisibility 'getValue(VariabilityDecision)', doplerRange 'VariabilityBindingManagement', doplerPosition 21, doplerCardinality '1:1', doplerQuestion 'Which VariabilityBindingManagement?'}
                                                                                                 alternative
                                                                                                         VariabilityBindingManagement
                                                                                                                 mandatory
-                                                                                                                        "BindingTime#" {doplerVisibility '(getValue(VariabilityBindingManagement#) = VariabilityBindingManagement)', doplerRange 'BindingTime', doplerCardinality '1:1', doplerQuestion 'Which BindingTime?'}
+                                                                                                                        "BindingTime#" {doplerVisibility '(getValue(VariabilityBindingManagement#) = VariabilityBindingManagement)', doplerRange 'BindingTime', doplerPosition 1, doplerCardinality '1:1', doplerQuestion 'Which BindingTime?'}
                                                                                                                                 alternative
                                                                                                                                         BindingTime
                                                                                                                                                 mandatory
-                                                                                                                                                        "BindingTime*" {doplerVisibility '(getValue(BindingTime#) = BindingTime)', doplerRange 'CompileTime | Runtime | Other_2', doplerCardinality '1:3', doplerQuestion 'Which BindingTime*?'}
+                                                                                                                                                        "BindingTime*" {doplerVisibility '(getValue(BindingTime#) = BindingTime)', doplerRange 'CompileTime | Runtime | Other_2', doplerPosition 2, doplerCardinality '1:3', doplerQuestion 'Which BindingTime*?'}
                                                                                                                                                                 or
                                                                                                                                                                         CompileTime
                                                                                                                                                                         Other_2
                                                                                                                                                                         Runtime
-                                                                                                                        "VariabilityMechanism#" {doplerVisibility '(getValue(VariabilityBindingManagement#) = VariabilityBindingManagement)', doplerRange 'VariabilityMechanism', doplerCardinality '1:1', doplerQuestion 'Which VariabilityMechanism?'}
+                                                                                                                        "VariabilityMechanism#" {doplerVisibility '(getValue(VariabilityBindingManagement#) = VariabilityBindingManagement)', doplerRange 'VariabilityMechanism', doplerPosition 26, doplerCardinality '1:1', doplerQuestion 'Which VariabilityMechanism?'}
                                                                                                                                 alternative
                                                                                                                                         VariabilityMechanism
-                                                                        VariabilityEvolution {doplerVisibility '(getValue(VariabilityManagement#) = VariabilityManagement)', doplerQuestion 'VariabilityEvolution?'}
+                                                                        VariabilityEvolution {doplerVisibility '(getValue(VariabilityManagement#) = VariabilityManagement)', doplerPosition 24, doplerQuestion 'VariabilityEvolution?'}
                                                                                 mandatory
-                                                                                        "VariabilityControlEvolution#" {doplerVisibility 'getValue(VariabilityEvolution)', doplerRange 'VariabilityControlEvolution', doplerCardinality '1:1', doplerQuestion 'Which VariabilityControlEvolution?'}
+                                                                                        "VariabilityControlEvolution#" {doplerVisibility 'getValue(VariabilityEvolution)', doplerRange 'VariabilityControlEvolution', doplerPosition 22, doplerCardinality '1:1', doplerQuestion 'Which VariabilityControlEvolution?'}
                                                                                                 alternative
                                                                                                         VariabilityControlEvolution
                                                                                                                 mandatory
-                                                                                                                        "ImpactAnalysis#" {doplerVisibility '(getValue(VariabilityControlEvolution#) = VariabilityControlEvolution)', doplerRange 'ImpactAnalysis', doplerCardinality '1:1', doplerQuestion 'Which ImpactAnalysis?'}
+                                                                                                                        "ImpactAnalysis#" {doplerVisibility '(getValue(VariabilityControlEvolution#) = VariabilityControlEvolution)', doplerRange 'ImpactAnalysis', doplerPosition 11, doplerCardinality '1:1', doplerQuestion 'Which ImpactAnalysis?'}
                                                                                                                                 alternative
                                                                                                                                         ImpactAnalysis
-                                                                        VariabilityValidation {doplerVisibility '(getValue(VariabilityManagement#) = VariabilityManagement)', doplerQuestion 'VariabilityValidation?'}
+                                                                        VariabilityValidation {doplerVisibility '(getValue(VariabilityManagement#) = VariabilityManagement)', doplerPosition 29, doplerQuestion 'VariabilityValidation?'}
                                                                                 mandatory
-                                                                                        "VariabilityValidation_2#" {doplerVisibility 'getValue(VariabilityValidation)', doplerRange 'VariabilityValidation_2', doplerCardinality '1:1', doplerQuestion 'Which VariabilityValidation_2?'}
+                                                                                        "VariabilityValidation_2#" {doplerVisibility 'getValue(VariabilityValidation)', doplerRange 'VariabilityValidation_2', doplerPosition 30, doplerCardinality '1:1', doplerQuestion 'Which VariabilityValidation_2?'}
                                                                                                 alternative
                                                                                                         VariabilityValidation_2
                                                                                                                 mandatory
-                                                                                                                        "VariabilityValidation_2*" {doplerVisibility '(getValue(VariabilityValidation_2#) = VariabilityValidation_2)', doplerRange 'LogicSolvers | Reasoners | Other_1', doplerCardinality '1:3', doplerQuestion 'Which VariabilityValidation_2*?'}
+                                                                                                                        "VariabilityValidation_2*" {doplerVisibility '(getValue(VariabilityValidation_2#) = VariabilityValidation_2)', doplerRange 'LogicSolvers | Reasoners | Other_1', doplerPosition 31, doplerCardinality '1:3', doplerQuestion 'Which VariabilityValidation_2*?'}
                                                                                                                                 or
                                                                                                                                         LogicSolvers
                                                                                                                                         Other_1
                                                                                                                                         Reasoners
                                                                                 optional
-                                                                                        VerificationReports {doplerVisibility 'getValue(VariabilityValidation)', doplerQuestion 'VerificationReports?'}
+                                                                                        VerificationReports {doplerVisibility 'getValue(VariabilityValidation)', doplerPosition 34, doplerQuestion 'VerificationReports?'}
                                 optional
-                                        DomainAnalysis {doplerVisibility '(getValue(VMToolsRA#) = VMToolsRA)', doplerRules 'if (true) {DomainAnalysis = true;}', doplerQuestion 'DomainAnalysis?'}
+                                        DomainAnalysis {doplerVisibility '(getValue(VMToolsRA#) = VMToolsRA)', doplerRules 'if (true) {DomainAnalysis = true;}', doplerPosition 8, doplerQuestion 'DomainAnalysis?'}
                                                 mandatory
-                                                        "DomainAssets#" {doplerVisibility 'getValue(DomainAnalysis)', doplerRange 'DomainAssets', doplerCardinality '1:1', doplerQuestion 'Which DomainAssets?'}
+                                                        "DomainAssets#" {doplerVisibility 'getValue(DomainAnalysis)', doplerRange 'DomainAssets', doplerPosition 9, doplerCardinality '1:1', doplerQuestion 'Which DomainAssets?'}
                                                                 alternative
                                                                         DomainAssets
                                                 optional
-                                                        RequirementSpecifications {doplerVisibility 'getValue(DomainAnalysis)', doplerQuestion 'RequirementSpecifications?'}
-                                        Organizational {doplerVisibility '(getValue(VMToolsRA#) = VMToolsRA)', doplerRules 'if (true) {Organizational = true;}', doplerQuestion 'Organizational?'}
+                                                        RequirementSpecifications {doplerVisibility 'getValue(DomainAnalysis)', doplerPosition 17, doplerQuestion 'RequirementSpecifications?'}
+                                        Organizational {doplerVisibility '(getValue(VMToolsRA#) = VMToolsRA)', doplerRules 'if (true) {Organizational = true;}', doplerPosition 15, doplerQuestion 'Organizational?'}
                                                 optional
-                                                        CommunicationSharing {doplerVisibility 'getValue(Organizational)', doplerQuestion 'CommunicationSharing?'}
-                                                        Guidance {doplerVisibility 'getValue(Organizational)', doplerQuestion 'Guidance?'}
-                                                        NotifyingFeedback {doplerVisibility 'getValue(Organizational)', doplerQuestion 'NotifyingFeedback?'}
-                                                        PlanningManagement {doplerVisibility 'getValue(Organizational)', doplerQuestion 'PlanningManagement?'}
-                                                        TradeOffAnalysis {doplerVisibility 'getValue(Organizational)', doplerQuestion 'TradeOffAnalysis?'}
+                                                        CommunicationSharing {doplerVisibility 'getValue(Organizational)', doplerPosition 4, doplerQuestion 'CommunicationSharing?'}
+                                                        Guidance {doplerVisibility 'getValue(Organizational)', doplerPosition 10, doplerQuestion 'Guidance?'}
+                                                        NotifyingFeedback {doplerVisibility 'getValue(Organizational)', doplerPosition 14, doplerQuestion 'NotifyingFeedback?'}
+                                                        PlanningManagement {doplerVisibility 'getValue(Organizational)', doplerPosition 16, doplerQuestion 'PlanningManagement?'}
+                                                        TradeOffAnalysis {doplerVisibility 'getValue(Organizational)', doplerPosition 19, doplerQuestion 'TradeOffAnalysis?'}
 
 constraints
         !VariabilityDecision => !VariabilityDecision

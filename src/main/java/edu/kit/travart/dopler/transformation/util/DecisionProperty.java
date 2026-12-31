@@ -21,6 +21,8 @@ package edu.kit.travart.dopler.transformation.util;
 public enum DecisionProperty {
     /** Visibility of the decision. This property is never empty, so it also says which features are decisions. */
     VISIBILITY("doplerVisibility"),
+    /** Place of the decision in the decision model, beginning with 1. UVL has another order. */
+    POSITION("doplerPosition"),
     /** Question of the decision. */
     QUESTION("doplerQuestion"),
     /** Range of a double or enumeration decision. */

@@ -1,20 +1,20 @@
 features
-        "GraphLibrary#" {doplerVisibility 'true', doplerRange 'GraphLibrary', doplerCardinality '1:1', doplerQuestion 'Which GraphLibrary?'}
+        "GraphLibrary#" {doplerVisibility 'true', doplerRange 'GraphLibrary', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which GraphLibrary?'}
                 alternative
                         GraphLibrary
                                 mandatory
-                                        "Edges#" {doplerVisibility '(getValue(GraphLibrary#) = GraphLibrary)', doplerRange 'Edges', doplerCardinality '1:1', doplerQuestion 'Which Edges?'}
+                                        "Edges#" {doplerVisibility '(getValue(GraphLibrary#) = GraphLibrary)', doplerRange 'Edges', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which Edges?'}
                                                 alternative
                                                         Edges
                                                                 mandatory
-                                                                        "Edges*" {doplerVisibility '(getValue(Edges#) = Edges)', doplerRange 'Directed | Undirected', doplerRules 'if ((getValue(Algorithms*) = Cycle)) {Edges* = Directed;}', doplerCardinality '1:1', doplerQuestion 'Which Edges*?'}
+                                                                        "Edges*" {doplerVisibility '(getValue(Edges#) = Edges)', doplerRange 'Directed | Undirected', doplerRules 'if ((getValue(Algorithms*) = Cycle)) {Edges* = Directed;}', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which Edges*?'}
                                                                                 alternative
                                                                                         Directed
                                                                                         Undirected
                                 optional
-                                        Algorithms {doplerVisibility '(getValue(GraphLibrary#) = GraphLibrary)', doplerQuestion 'Algorithms?'}
+                                        Algorithms {doplerVisibility '(getValue(GraphLibrary#) = GraphLibrary)', doplerPosition 1, doplerQuestion 'Algorithms?'}
                                                 mandatory
-                                                        "Algorithms*" {doplerVisibility 'getValue(Algorithms)', doplerRange 'Number | Cycle', doplerCardinality '1:2', doplerQuestion 'Which Algorithms*?'}
+                                                        "Algorithms*" {doplerVisibility 'getValue(Algorithms)', doplerRange 'Number | Cycle', doplerPosition 2, doplerCardinality '1:2', doplerQuestion 'Which Algorithms*?'}
                                                                 or
                                                                         Cycle
                                                                         Number

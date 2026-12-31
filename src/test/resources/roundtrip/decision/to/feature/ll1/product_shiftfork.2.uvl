@@ -1,58 +1,58 @@
 features
-        "shiftfork_product#" {doplerVisibility 'true', doplerRange 'shiftfork_product', doplerCardinality '1:1', doplerQuestion 'Which shiftfork_product?'}
+        "shiftfork_product#" {doplerVisibility 'true', doplerRange 'shiftfork_product', doplerPosition 16, doplerCardinality '1:1', doplerQuestion 'Which shiftfork_product?'}
                 alternative
                         shiftfork_product
                                 mandatory
-                                        "Barrel#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Barrel', doplerCardinality '1:1', doplerQuestion 'Which Barrel?'}
+                                        "Barrel#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Barrel', doplerPosition 1, doplerCardinality '1:1', doplerQuestion 'Which Barrel?'}
                                                 alternative
                                                         Barrel
                                                                 mandatory
-                                                                        "Barrel1_1#" {doplerVisibility '(getValue(Barrel#) = Barrel)', doplerRange 'Barrel1_1', doplerCardinality '1:1', doplerQuestion 'Which Barrel1_1?'}
+                                                                        "Barrel1_1#" {doplerVisibility '(getValue(Barrel#) = Barrel)', doplerRange 'Barrel1_1', doplerPosition 2, doplerCardinality '1:1', doplerQuestion 'Which Barrel1_1?'}
                                                                                 alternative
                                                                                         Barrel1_1
                                                                 optional
-                                                                        Barrel1_2 {doplerVisibility '(getValue(Barrel#) = Barrel)', doplerRules 'if (!(!(getValue(Pipe*) = Pipe2) &amp;&amp; !(getValue(Pipe*) = Pipe8))) {Barrel1_2 = true;}if ((getValue(Pipe*) = Pipe3)) {Barrel1_2 = false;}', doplerQuestion 'Barrel1_2?'}
-                                        "Fork#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Fork', doplerCardinality '1:1', doplerQuestion 'Which Fork?'}
+                                                                        Barrel1_2 {doplerVisibility '(getValue(Barrel#) = Barrel)', doplerRules 'if (!(!(getValue(Pipe*) = Pipe2) &amp;&amp; !(getValue(Pipe*) = Pipe8))) {Barrel1_2 = true;}if ((getValue(Pipe*) = Pipe3)) {Barrel1_2 = false;}', doplerPosition 3, doplerQuestion 'Barrel1_2?'}
+                                        "Fork#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Fork', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which Fork?'}
                                                 alternative
                                                         Fork
                                                                 mandatory
-                                                                        "Fork3#" {doplerVisibility '(getValue(Fork#) = Fork)', doplerRange 'Fork3', doplerCardinality '1:1', doplerQuestion 'Which Fork3?'}
+                                                                        "Fork3#" {doplerVisibility '(getValue(Fork#) = Fork)', doplerRange 'Fork3', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which Fork3?'}
                                                                                 alternative
                                                                                         Fork3
-                                                                        "Fork4#" {doplerVisibility '(getValue(Fork#) = Fork)', doplerRange 'Fork4', doplerCardinality '1:1', doplerQuestion 'Which Fork4?'}
+                                                                        "Fork4#" {doplerVisibility '(getValue(Fork#) = Fork)', doplerRange 'Fork4', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which Fork4?'}
                                                                                 alternative
                                                                                         Fork4
-                                                                        "Fork5#" {doplerVisibility '(getValue(Fork#) = Fork)', doplerRange 'Fork5', doplerCardinality '1:1', doplerQuestion 'Which Fork5?'}
+                                                                        "Fork5#" {doplerVisibility '(getValue(Fork#) = Fork)', doplerRange 'Fork5', doplerPosition 7, doplerCardinality '1:1', doplerQuestion 'Which Fork5?'}
                                                                                 alternative
                                                                                         Fork5
-                                        "Jack1#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Jack1', doplerCardinality '1:1', doplerQuestion 'Which Jack1?'}
+                                        "Jack1#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Jack1', doplerPosition 8, doplerCardinality '1:1', doplerQuestion 'Which Jack1?'}
                                                 alternative
                                                         Jack1
-                                        "Lock#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Lock', doplerCardinality '1:1', doplerQuestion 'Which Lock?'}
+                                        "Lock#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Lock', doplerPosition 9, doplerCardinality '1:1', doplerQuestion 'Which Lock?'}
                                                 alternative
                                                         Lock
                                                                 mandatory
-                                                                        "Lock*" {doplerVisibility '(getValue(Lock#) = Lock)', doplerRange 'Lock3 | Lock2 | Lock1', doplerCardinality '1:1', doplerQuestion 'Which Lock*?'}
+                                                                        "Lock*" {doplerVisibility '(getValue(Lock#) = Lock)', doplerRange 'Lock3 | Lock2 | Lock1', doplerPosition 10, doplerCardinality '1:1', doplerQuestion 'Which Lock*?'}
                                                                                 alternative
                                                                                         Lock1
                                                                                         Lock2
                                                                                         Lock3
-                                        "O_Ring#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'O_Ring', doplerCardinality '1:1', doplerQuestion 'Which O_Ring?'}
+                                        "O_Ring#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'O_Ring', doplerPosition 11, doplerCardinality '1:1', doplerQuestion 'Which O_Ring?'}
                                                 alternative
                                                         O_Ring
-                                        "Pipe#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Pipe', doplerCardinality '1:1', doplerQuestion 'Which Pipe?'}
+                                        "Pipe#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Pipe', doplerPosition 12, doplerCardinality '1:1', doplerQuestion 'Which Pipe?'}
                                                 alternative
                                                         Pipe
                                                                 mandatory
-                                                                        "Pipe*" {doplerVisibility '(getValue(Pipe#) = Pipe)', doplerRange 'Pipe3 | Pipe8 | Pipe2', doplerRules 'if (!(!(getValue(Lock*) = Lock1) || (getValue(Pipe*) = Pipe2))) {Pipe* = Pipe3;}if ((getValue(Lock*) = Lock2)) {Pipe* = Pipe3;}if ((getValue(Lock*) = Lock3)) {Pipe* = Pipe8;}', doplerCardinality '1:1', doplerQuestion 'Which Pipe*?'}
+                                                                        "Pipe*" {doplerVisibility '(getValue(Pipe#) = Pipe)', doplerRange 'Pipe3 | Pipe8 | Pipe2', doplerRules 'if (!(!(getValue(Lock*) = Lock1) || (getValue(Pipe*) = Pipe2))) {Pipe* = Pipe3;}if ((getValue(Lock*) = Lock2)) {Pipe* = Pipe3;}if ((getValue(Lock*) = Lock3)) {Pipe* = Pipe8;}', doplerPosition 13, doplerCardinality '1:1', doplerQuestion 'Which Pipe*?'}
                                                                                 alternative
                                                                                         Pipe2
                                                                                         Pipe3
                                                                                         Pipe8
-                                        "Ring1#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Ring1', doplerCardinality '1:1', doplerQuestion 'Which Ring1?'}
+                                        "Ring1#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Ring1', doplerPosition 14, doplerCardinality '1:1', doplerQuestion 'Which Ring1?'}
                                                 alternative
                                                         Ring1
-                                        "Screw#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Screw', doplerCardinality '1:1', doplerQuestion 'Which Screw?'}
+                                        "Screw#" {doplerVisibility '(getValue(shiftfork_product#) = shiftfork_product)', doplerRange 'Screw', doplerPosition 15, doplerCardinality '1:1', doplerQuestion 'Which Screw?'}
                                                 alternative
                                                         Screw
 

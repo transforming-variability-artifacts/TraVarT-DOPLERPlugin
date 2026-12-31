@@ -1,19 +1,19 @@
 features
-        "Eclipse#" {doplerVisibility 'true', doplerRange 'Eclipse', doplerCardinality '1:1', doplerQuestion 'Which Eclipse?'}
+        "Eclipse#" {doplerVisibility 'true', doplerRange 'Eclipse', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which Eclipse?'}
                 alternative
                         Eclipse
                                 optional
-                                        AJDT {doplerVisibility '(getValue(Eclipse#) = Eclipse)', doplerRules 'if ((getValue(FeatureIDE*) = AspectJ)) {AJDT = true;}', doplerQuestion 'AJDT?'}
-                                        CDT {doplerVisibility '(getValue(Eclipse#) = Eclipse)', doplerRules 'if ((getValue(FeatureIDE*) = FeatureCpp)) {CDT = true;}', doplerQuestion 'CDT?'}
-                                        DeltaJEclipsePlugin {doplerVisibility '(getValue(Eclipse#) = Eclipse)', doplerRules 'if ((getValue(FeatureIDE*) = DeltaJ)) {DeltaJEclipsePlugin = true;}', doplerQuestion 'DeltaJEclipsePlugin?'}
-                                        FeatureModeling {doplerVisibility '(getValue(Eclipse#) = Eclipse)', doplerQuestion 'FeatureModeling?'}
+                                        AJDT {doplerVisibility '(getValue(Eclipse#) = Eclipse)', doplerRules 'if ((getValue(FeatureIDE*) = AspectJ)) {AJDT = true;}', doplerPosition 1, doplerQuestion 'AJDT?'}
+                                        CDT {doplerVisibility '(getValue(Eclipse#) = Eclipse)', doplerRules 'if ((getValue(FeatureIDE*) = FeatureCpp)) {CDT = true;}', doplerPosition 2, doplerQuestion 'CDT?'}
+                                        DeltaJEclipsePlugin {doplerVisibility '(getValue(Eclipse#) = Eclipse)', doplerRules 'if ((getValue(FeatureIDE*) = DeltaJ)) {DeltaJEclipsePlugin = true;}', doplerPosition 4, doplerQuestion 'DeltaJEclipsePlugin?'}
+                                        FeatureModeling {doplerVisibility '(getValue(Eclipse#) = Eclipse)', doplerPosition 10, doplerQuestion 'FeatureModeling?'}
                                                 optional
-                                                        CIDE {doplerVisibility 'getValue(FeatureModeling)', doplerQuestion 'CIDE?'}
-                                                        ExtendedFM {doplerVisibility 'getValue(FeatureModeling)', doplerQuestion 'ExtendedFM?'}
-                                                        FAMILIAR {doplerVisibility 'getValue(FeatureModeling)', doplerQuestion 'FAMILIAR?'}
-                                                        FeatureIDE {doplerVisibility 'getValue(FeatureModeling)', doplerQuestion 'FeatureIDE?'}
+                                                        CIDE {doplerVisibility 'getValue(FeatureModeling)', doplerPosition 3, doplerQuestion 'CIDE?'}
+                                                        ExtendedFM {doplerVisibility 'getValue(FeatureModeling)', doplerPosition 6, doplerQuestion 'ExtendedFM?'}
+                                                        FAMILIAR {doplerVisibility 'getValue(FeatureModeling)', doplerPosition 7, doplerQuestion 'FAMILIAR?'}
+                                                        FeatureIDE {doplerVisibility 'getValue(FeatureModeling)', doplerPosition 8, doplerQuestion 'FeatureIDE?'}
                                                                 mandatory
-                                                                        "FeatureIDE*" {doplerVisibility 'getValue(FeatureIDE)', doplerRange 'AHEAD | FeatureHouse | FeatureCpp | DeltaJ | AspectJ | Munge | Antenna | DeltaMontiArc', doplerCardinality '1:8', doplerQuestion 'Which FeatureIDE*?'}
+                                                                        "FeatureIDE*" {doplerVisibility 'getValue(FeatureIDE)', doplerRange 'AHEAD | FeatureHouse | FeatureCpp | DeltaJ | AspectJ | Munge | Antenna | DeltaMontiArc', doplerPosition 9, doplerCardinality '1:8', doplerQuestion 'Which FeatureIDE*?'}
                                                                                 or
                                                                                         AHEAD
                                                                                         Antenna
@@ -23,8 +23,8 @@ features
                                                                                         FeatureCpp
                                                                                         FeatureHouse
                                                                                         Munge
-                                                        MoSoPoLiTe {doplerVisibility 'getValue(FeatureModeling)', doplerQuestion 'MoSoPoLiTe?'}
-                                        JDT {doplerVisibility '(getValue(Eclipse#) = Eclipse)', doplerRules 'if (!(((!(getValue(FeatureIDE*) = AHEAD) &amp;&amp; !(getValue(FeatureIDE*) = Antenna)) &amp;&amp; !(getValue(FeatureIDE*) = FeatureHouse)) &amp;&amp; !(getValue(FeatureIDE*) = Munge))) {JDT = true;}', doplerQuestion 'JDT?'}
+                                                        MoSoPoLiTe {doplerVisibility 'getValue(FeatureModeling)', doplerPosition 12, doplerQuestion 'MoSoPoLiTe?'}
+                                        JDT {doplerVisibility '(getValue(Eclipse#) = Eclipse)', doplerRules 'if (!(((!(getValue(FeatureIDE*) = AHEAD) &amp;&amp; !(getValue(FeatureIDE*) = Antenna)) &amp;&amp; !(getValue(FeatureIDE*) = FeatureHouse)) &amp;&amp; !(getValue(FeatureIDE*) = Munge))) {JDT = true;}', doplerPosition 11, doplerQuestion 'JDT?'}
 
 constraints
         !(((!AHEAD & !Antenna) & !FeatureHouse) & !Munge) => JDT

@@ -1,69 +1,69 @@
 features
-        "Bali#" {doplerVisibility 'true', doplerRange 'Bali', doplerCardinality '1:1', doplerQuestion 'Which Bali?'}
+        "Bali#" {doplerVisibility 'true', doplerRange 'Bali', doplerPosition 1, doplerCardinality '1:1', doplerQuestion 'Which Bali?'}
                 alternative
                         Bali
                                 mandatory
-                                        "Base#" {doplerVisibility '(getValue(Bali#) = Bali)', doplerRange 'Base', doplerCardinality '1:1', doplerQuestion 'Which Base?'}
+                                        "Base#" {doplerVisibility '(getValue(Bali#) = Bali)', doplerRange 'Base', doplerPosition 2, doplerCardinality '1:1', doplerQuestion 'Which Base?'}
                                                 alternative
                                                         Base
                                                                 mandatory
-                                                                        "bali#" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'bali', doplerCardinality '1:1', doplerQuestion 'Which bali?'}
+                                                                        "bali#" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'bali', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which bali?'}
                                                                                 alternative
                                                                                         bali
-                                                                        "collect#" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'collect', doplerCardinality '1:1', doplerQuestion 'Which collect?'}
+                                                                        "collect#" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'collect', doplerPosition 12, doplerCardinality '1:1', doplerQuestion 'Which collect?'}
                                                                                 alternative
                                                                                         collect
-                                                                        "kernel#" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'kernel', doplerCardinality '1:1', doplerQuestion 'Which kernel?'}
+                                                                        "kernel#" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'kernel', doplerPosition 14, doplerCardinality '1:1', doplerQuestion 'Which kernel?'}
                                                                                 alternative
                                                                                         kernel
-                                                                        "syntax#" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'syntax', doplerCardinality '1:1', doplerQuestion 'Which syntax?'}
+                                                                        "syntax#" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'syntax', doplerPosition 20, doplerCardinality '1:1', doplerQuestion 'Which syntax?'}
                                                                                 alternative
                                                                                         syntax
-                                                                        "visitor#" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'visitor', doplerCardinality '1:1', doplerQuestion 'Which visitor?'}
+                                                                        "visitor#" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'visitor', doplerPosition 21, doplerCardinality '1:1', doplerQuestion 'Which visitor?'}
                                                                                 alternative
                                                                                         visitor
                                                                 optional
-                                                                        require {doplerVisibility '(getValue(Base#) = Base)', doplerQuestion 'require?'}
-                                                                        requireSyntax {doplerVisibility '(getValue(Base#) = Base)', doplerQuestion 'requireSyntax?'}
-                                        "Tool#" {doplerVisibility '(getValue(Bali#) = Bali)', doplerRange 'Tool', doplerCardinality '1:1', doplerQuestion 'Which Tool?'}
+                                                                        require {doplerVisibility '(getValue(Base#) = Base)', doplerPosition 15, doplerQuestion 'require?'}
+                                                                        requireSyntax {doplerVisibility '(getValue(Base#) = Base)', doplerPosition 19, doplerQuestion 'requireSyntax?'}
+                                        "Tool#" {doplerVisibility '(getValue(Bali#) = Bali)', doplerRange 'Tool', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which Tool?'}
                                                 alternative
                                                         Tool
                                                                 mandatory
-                                                                        "Tool*" {doplerVisibility '(getValue(Tool#) = Tool)', doplerRange 'A | B | C | D', doplerCardinality '1:1', doplerQuestion 'Which Tool*?'}
+                                                                        "Tool*" {doplerVisibility '(getValue(Tool#) = Tool)', doplerRange 'A | B | C | D', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which Tool*?'}
                                                                                 alternative
                                                                                         A
                                                                                                 mandatory
-                                                                                                        "bali2jak#" {doplerVisibility '(getValue(Tool*) = A)', doplerRange 'bali2jak', doplerCardinality '1:1', doplerQuestion 'Which bali2jak?'}
+                                                                                                        "bali2jak#" {doplerVisibility '(getValue(Tool*) = A)', doplerRange 'bali2jak', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which bali2jak?'}
                                                                                                                 alternative
                                                                                                                         bali2jak
                                                                                                 optional
-                                                                                                        requireBali2jak {doplerVisibility '(getValue(Tool*) = A)', doplerQuestion 'requireBali2jak?'}
+                                                                                                        requireBali2jak {doplerVisibility '(getValue(Tool*) = A)', doplerPosition 16, doplerQuestion 'requireBali2jak?'}
                                                                                         B
                                                                                                 mandatory
-                                                                                                        "bali2jcc#" {doplerVisibility '(getValue(Tool*) = B)', doplerRange 'bali2jcc', doplerCardinality '1:1', doplerQuestion 'Which bali2jcc?'}
+                                                                                                        "bali2jcc#" {doplerVisibility '(getValue(Tool*) = B)', doplerRange 'bali2jcc', doplerPosition 7, doplerCardinality '1:1', doplerQuestion 'Which bali2jcc?'}
                                                                                                                 alternative
                                                                                                                         bali2jcc
                                                                                                 optional
-                                                                                                        requireBali2jcc {doplerVisibility '(getValue(Tool*) = B)', doplerQuestion 'requireBali2jcc?'}
+                                                                                                        requireBali2jcc {doplerVisibility '(getValue(Tool*) = B)', doplerPosition 17, doplerQuestion 'requireBali2jcc?'}
                                                                                         C
                                                                                                 mandatory
-                                                                                                        "composer#" {doplerVisibility '(getValue(Tool*) = C)', doplerRange 'composer', doplerCardinality '1:1', doplerQuestion 'Which composer?'}
+                                                                                                        "composer#" {doplerVisibility '(getValue(Tool*) = C)', doplerRange 'composer', doplerPosition 13, doplerCardinality '1:1', doplerQuestion 'Which composer?'}
                                                                                                                 alternative
                                                                                                                         composer
                                                                                                 optional
-                                                                                                        requireComposer {doplerVisibility '(getValue(Tool*) = C)', doplerQuestion 'requireComposer?'}
+                                                                                                        requireComposer {doplerVisibility '(getValue(Tool*) = C)', doplerPosition 18, doplerQuestion 'requireComposer?'}
                                                                                         D
                                                                                                 mandatory
-                                                                                                        "bali2layer#" {doplerVisibility '(getValue(Tool*) = D)', doplerRange 'bali2layer', doplerCardinality '1:1', doplerQuestion 'Which bali2layer?'}
+                                                                                                        "bali2layer#" {doplerVisibility '(getValue(Tool*) = D)', doplerRange 'bali2layer', doplerPosition 8, doplerCardinality '1:1', doplerQuestion 'Which bali2layer?'}
                                                                                                                 alternative
                                                                                                                         bali2layer
-                                                                                                        "bali2layerGUI#" {doplerVisibility '(getValue(Tool*) = D)', doplerRange 'bali2layerGUI', doplerCardinality '1:1', doplerQuestion 'Which bali2layerGUI?'}
+                                                                                                        "bali2layerGUI#" {doplerVisibility '(getValue(Tool*) = D)', doplerRange 'bali2layerGUI', doplerPosition 9, doplerCardinality '1:1', doplerQuestion 'Which bali2layerGUI?'}
                                                                                                                 alternative
                                                                                                                         bali2layerGUI
-                                                                                                        "bali2layerOptions#" {doplerVisibility '(getValue(Tool*) = D)', doplerRange 'bali2layerOptions', doplerCardinality '1:1', doplerQuestion 'Which bali2layerOptions?'}
+                                                                                                        "bali2layerOptions#" {doplerVisibility '(getValue(Tool*) = D)', doplerRange 'bali2layerOptions', doplerPosition 10, doplerCardinality '1:1', doplerQuestion 'Which bali2layerOptions?'}
                                                                                                                 alternative
                                                                                                                         bali2layerOptions
-                                        "codegen#" {doplerVisibility '(getValue(Bali#) = Bali)', doplerRange 'codegen', doplerCardinality '1:1', doplerQuestion 'Which codegen?'}
+                                        "codegen#" {doplerVisibility '(getValue(Bali#) = Bali)', doplerRange 'codegen', doplerPosition 11, doplerCardinality '1:1', doplerQuestion 'Which codegen?'}
                                                 alternative
                                                         codegen
 

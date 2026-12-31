@@ -34,27 +34,33 @@ public class MetadataCreatorImpl implements MetadataCreator {
 
     @Override
     public void addMetadata(List<IDecision<?>> decisions, DecisionFeatures features) {
-        for (IDecision<?> decision : decisions) {
-            features.findFeature(decision).ifPresent(feature -> addMetadata(feature, decision));
+        for (int i = 0; i < decisions.size(); i++) {
+            IDecision<?> decision = decisions.get(i);
+            int position = i + 1;
+            features.findFeature(decision).ifPresent(feature -> addMetadata(feature, decision, position));
         }
     }
 
-    private void addMetadata(Feature feature, IDecision<?> decision) {
-        addAttribute(feature, DecisionProperty.VISIBILITY, decision.getVisibilityCondition().toString());
-        addAttribute(feature, DecisionProperty.QUESTION, decision.getQuestion());
-        addAttribute(feature, DecisionProperty.RANGE, createRange(decision));
-        addAttribute(feature, DecisionProperty.CARDINALITY, createCardinality(decision));
-        addAttribute(feature, DecisionProperty.RULES,
+    private void addMetadata(Feature feature, IDecision<?> decision, int position) {
+        addString(feature, DecisionProperty.VISIBILITY, decision.getVisibilityCondition().toString());
+        addAttribute(feature, DecisionProperty.POSITION, position);
+        addString(feature, DecisionProperty.QUESTION, decision.getQuestion());
+        addString(feature, DecisionProperty.RANGE, createRange(decision));
+        addString(feature, DecisionProperty.CARDINALITY, createCardinality(decision));
+        addString(feature, DecisionProperty.RULES,
                 decision.getRules().stream().map(Object::toString).collect(Collectors.joining()));
     }
 
     /** UVL has no empty strings, and no single quotes in strings. */
-    private void addAttribute(Feature feature, DecisionProperty property, String value) {
+    private void addString(Feature feature, DecisionProperty property, String value) {
         if (null != value && !value.isEmpty()) {
-            String name = property.getAttributeName();
-            String escapedValue = value.replace("&", "&amp;").replace("'", "&apos;");
-            feature.getAttributes().put(name, new Attribute<>(name, escapedValue, feature));
+            addAttribute(feature, property, value.replace("&", "&amp;").replace("'", "&apos;"));
         }
+    }
+
+    private void addAttribute(Feature feature, DecisionProperty property, Object value) {
+        String name = property.getAttributeName();
+        feature.getAttributes().put(name, new Attribute<>(name, value, feature));
     }
 
     private String createRange(IDecision<?> decision) {

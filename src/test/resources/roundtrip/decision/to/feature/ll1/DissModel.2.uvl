@@ -1,37 +1,37 @@
 features
-        "dm_DissModel#" {doplerVisibility 'true', doplerRange 'dm_DissModel', doplerCardinality '1:1', doplerQuestion 'Which dm_DissModel?'}
+        "dm_DissModel#" {doplerVisibility 'true', doplerRange 'dm_DissModel', doplerPosition 13, doplerCardinality '1:1', doplerQuestion 'Which dm_DissModel?'}
                 alternative
                         dm_DissModel
                                 mandatory
-                                        "Gen_Planning1#" {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerRange 'Gen_Planning1', doplerCardinality '1:1', doplerQuestion 'Which Gen_Planning1?'}
+                                        "Gen_Planning1#" {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerRange 'Gen_Planning1', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which Gen_Planning1?'}
                                                 alternative
                                                         Gen_Planning1
                                                                 mandatory
-                                                                        "Gen_Planning1*" {doplerVisibility '(getValue(Gen_Planning1#) = Gen_Planning1)', doplerRange 'Sequence | Heat', doplerCardinality '1:1', doplerQuestion 'Which Gen_Planning1*?'}
+                                                                        "Gen_Planning1*" {doplerVisibility '(getValue(Gen_Planning1#) = Gen_Planning1)', doplerRange 'Sequence | Heat', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which Gen_Planning1*?'}
                                                                                 alternative
                                                                                         Heat
                                                                                         Sequence
-                                        "Gen_Planning2#" {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerRange 'Gen_Planning2', doplerCardinality '1:1', doplerQuestion 'Which Gen_Planning2?'}
+                                        "Gen_Planning2#" {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerRange 'Gen_Planning2', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which Gen_Planning2?'}
                                                 alternative
                                                         Gen_Planning2
                                                                 mandatory
-                                                                        "Gen_Planning2*" {doplerVisibility '(getValue(Gen_Planning2#) = Gen_Planning2)', doplerRange 'Lot | Product | Gen_Plan_Analysis', doplerCardinality '1:1', doplerQuestion 'Which Gen_Planning2*?'}
+                                                                        "Gen_Planning2*" {doplerVisibility '(getValue(Gen_Planning2#) = Gen_Planning2)', doplerRange 'Lot | Product | Gen_Plan_Analysis', doplerPosition 7, doplerCardinality '1:1', doplerQuestion 'Which Gen_Planning2*?'}
                                                                                 alternative
                                                                                         Gen_Plan_Analysis
                                                                                         Lot
                                                                                                 optional
-                                                                                                        Gen_Plan_Product {doplerVisibility '(getValue(Gen_Planning2*) = Lot)', doplerQuestion 'Gen_Plan_Product?'}
+                                                                                                        Gen_Plan_Product {doplerVisibility '(getValue(Gen_Planning2*) = Lot)', doplerPosition 3, doplerQuestion 'Gen_Plan_Product?'}
                                                                                         Product
-                                        "Mat_Lines#" {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerRange 'Mat_Lines', doplerCardinality '1:1', doplerQuestion 'Which Mat_Lines?'}
+                                        "Mat_Lines#" {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerRange 'Mat_Lines', doplerPosition 9, doplerCardinality '1:1', doplerQuestion 'Which Mat_Lines?'}
                                                 alternative
                                                         Mat_Lines
                                 optional
-                                        Cooling_L2 {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerQuestion 'Cooling_L2?'}
+                                        Cooling_L2 {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerPosition 1, doplerQuestion 'Cooling_L2?'}
                                                 optional
-                                                        Cooling_Segment {doplerVisibility 'getValue(Cooling_L2)', doplerQuestion 'Cooling_Segment?'}
-                                        Gen_Watchdogs {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerQuestion 'Gen_Watchdogs?'}
-                                        Mat_Tracking {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerQuestion 'Mat_Tracking?'}
-                                        QA_C {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerQuestion 'QA_C?'}
+                                                        Cooling_Segment {doplerVisibility 'getValue(Cooling_L2)', doplerPosition 2, doplerQuestion 'Cooling_Segment?'}
+                                        Gen_Watchdogs {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerPosition 8, doplerQuestion 'Gen_Watchdogs?'}
+                                        Mat_Tracking {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerPosition 10, doplerQuestion 'Mat_Tracking?'}
+                                        QA_C {doplerVisibility '(getValue(dm_DissModel#) = dm_DissModel)', doplerPosition 12, doplerQuestion 'QA_C?'}
                                                 optional
-                                                        QA_A {doplerVisibility 'getValue(QA_C)', doplerQuestion 'QA_A?'}
+                                                        QA_A {doplerVisibility 'getValue(QA_C)', doplerPosition 11, doplerQuestion 'QA_A?'}
 

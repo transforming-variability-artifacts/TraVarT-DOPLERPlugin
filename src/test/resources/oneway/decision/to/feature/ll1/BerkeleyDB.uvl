@@ -79,7 +79,7 @@ features
 
 constraints
         !(((!FEvictor & !featureEvictorDaemon) & !featureLookAheadCache) & !featureStatisticsEnvCaching) => featureMemoryBudget
-        "FConcurrency*" => (((((((((FConcurrency | ("FDbOperation*" & featureTransaction)) | featureLoggingFine) | !(!featureStatisticsLock & !featureStatisticsTransaction)) | !(!FLogging & !featureLoggingFinest)) | featureStatisticsTransaction) | featureStatisticsEnvFSync) | featureDeleteDb) | featureLatch) | featureMemoryBudget)
+        "FConcurrency*" => (((((((((FConcurrency | !(!featureStatisticsLock & !featureStatisticsTransaction)) | !(!FLogging & !featureLoggingFinest)) | featureStatisticsTransaction) | featureStatisticsEnvFSync) | ("FDbOperation*" & featureTransaction)) | featureMemoryBudget) | featureLoggingFine) | featureDeleteDb) | featureLatch)
         "FDbOperation*" => (((FDbOperation | featureTransaction) | featureTruncateDb) | featureLatch)
         "FPersistencyFeatures*" => (((FPersistencyFeatures | featureLoggingInfo) | featureLoggingSevere) | featureLatch)
         ("FConcurrency*" & !(!FLogging & !featureLoggingFinest)) => featureTransaction
@@ -89,12 +89,12 @@ constraints
         ("FDbOperation*" & featureTransaction) => dummyFeatureLocking & featureDeleteDb & featureTruncateDb
         ("FPersistencyFeatures*" & featureLoggingInfo) => featureChecksum & featureMemoryBudget
         ("FPersistencyFeatures*" & featureLoggingSevere) => featureEnvironmentLock
-        (((((FConcurrency | ("FDbOperation*" & featureTransaction)) | featureLoggingFine) | featureDeleteDb) | featureLatch) | featureMemoryBudget) => "FConcurrency*"
+        (((((FConcurrency | ("FDbOperation*" & featureTransaction)) | featureMemoryBudget) | featureLoggingFine) | featureDeleteDb) | featureLatch) => "FConcurrency*"
         (FDbOperation | featureLatch) => "FDbOperation*"
         (FPersistencyFeatures | featureLatch) => "FPersistencyFeatures*"
         (FStatistics | featureLatch) => FStatisticsFeatures
         (FStatisticsFeatures & featureCheckLeaks) => featureStatisticsLock
-        FStatisticsFeatures => ((FStatistics | featureLatch) | featureCheckLeaks)
+        FStatisticsFeatures => ((FStatistics | featureCheckLeaks) | featureLatch)
         featureCriticalEviction => featureINCompressor
         featureCustomizableCheckpointerBytes => featureCustomizableCheckpointerTime
         featureDeleteDb => dummyFeatureLocking & FEvictor & featureINCompressor & featureMemoryBudget

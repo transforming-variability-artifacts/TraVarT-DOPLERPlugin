@@ -1,41 +1,41 @@
 features
-        "Pizza#" {doplerVisibility 'true', doplerRange 'Pizza', doplerCardinality '1:1', doplerQuestion 'Which Pizza?'}
+        "Pizza#" {doplerVisibility 'true', doplerRange 'Pizza', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which Pizza?'}
                 alternative
                         Pizza
                                 mandatory
-                                        "Dough#" {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerRange 'Dough', doplerCardinality '1:1', doplerQuestion 'Which Dough?'}
+                                        "Dough#" {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerRange 'Dough', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which Dough?'}
                                                 alternative
                                                         Dough
                                                                 mandatory
-                                                                        "Dough*" {doplerVisibility '(getValue(Dough#) = Dough)', doplerRange 'Neapolitan | Sicilian', doplerCardinality '1:1', doplerQuestion 'Which Dough*?'}
+                                                                        "Dough*" {doplerVisibility '(getValue(Dough#) = Dough)', doplerRange 'Neapolitan | Sicilian', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which Dough*?'}
                                                                                 alternative
                                                                                         Neapolitan
                                                                                         Sicilian
-                                        "Size#" {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerRange 'Size', doplerCardinality '1:1', doplerQuestion 'Which Size?'}
+                                        "Size#" {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerRange 'Size', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which Size?'}
                                                 alternative
                                                         Size
                                                                 mandatory
-                                                                        "Size*" {doplerVisibility '(getValue(Size#) = Size)', doplerRange 'Normal | Big', doplerCardinality '1:1', doplerQuestion 'Which Size*?'}
+                                                                        "Size*" {doplerVisibility '(getValue(Size#) = Size)', doplerRange 'Normal | Big', doplerPosition 7, doplerCardinality '1:1', doplerQuestion 'Which Size*?'}
                                                                                 alternative
                                                                                         Big
                                                                                         Normal
-                                        "Topping#" {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerRange 'Topping', doplerCardinality '1:1', doplerQuestion 'Which Topping?'}
+                                        "Topping#" {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerRange 'Topping', doplerPosition 9, doplerCardinality '1:1', doplerQuestion 'Which Topping?'}
                                                 alternative
                                                         Topping
                                                                 mandatory
-                                                                        "Topping*" {doplerVisibility '(getValue(Topping#) = Topping)', doplerRange 'Salami | Ham | Mozzarella', doplerCardinality '1:3', doplerQuestion 'Which Topping*?'}
+                                                                        "Topping*" {doplerVisibility '(getValue(Topping#) = Topping)', doplerRange 'Salami | Ham | Mozzarella', doplerPosition 10, doplerCardinality '1:3', doplerQuestion 'Which Topping*?'}
                                                                                 or
                                                                                         Ham
                                                                                         Mozzarella
                                                                                         Salami
                                 optional
-                                        CheesyCrust {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerQuestion 'CheesyCrust?'}
+                                        CheesyCrust {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerPosition 1, doplerQuestion 'CheesyCrust?'}
                                                 mandatory
-                                                        "CheesyCrust*" {doplerVisibility 'getValue(CheesyCrust)', doplerRange 'SuperCheesy | MildCheesy', doplerCardinality '1:1', doplerQuestion 'Which CheesyCrust*?'}
+                                                        "CheesyCrust*" {doplerVisibility 'getValue(CheesyCrust)', doplerRange 'SuperCheesy | MildCheesy', doplerPosition 2, doplerCardinality '1:1', doplerQuestion 'Which CheesyCrust*?'}
                                                                 alternative
                                                                         MildCheesy
                                                                         SuperCheesy
-                                                        "ThickCrust#" {doplerVisibility 'getValue(CheesyCrust)', doplerRange 'ThickCrust', doplerCardinality '1:1', doplerQuestion 'Which ThickCrust?'}
+                                                        "ThickCrust#" {doplerVisibility 'getValue(CheesyCrust)', doplerRange 'ThickCrust', doplerPosition 8, doplerCardinality '1:1', doplerQuestion 'Which ThickCrust?'}
                                                                 alternative
                                                                         ThickCrust
 

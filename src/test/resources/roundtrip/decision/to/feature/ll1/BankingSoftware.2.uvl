@@ -1,187 +1,187 @@
 features
-        "BankingSoftware#" {doplerVisibility 'true', doplerRange 'BankingSoftware', doplerCardinality '1:1', doplerQuestion 'Which BankingSoftware?'}
+        "BankingSoftware#" {doplerVisibility 'true', doplerRange 'BankingSoftware', doplerPosition 23, doplerCardinality '1:1', doplerQuestion 'Which BankingSoftware?'}
                 alternative
                         BankingSoftware
                                 mandatory
-                                        "CoreBanking#" {doplerVisibility '(getValue(BankingSoftware#) = BankingSoftware)', doplerRange 'CoreBanking', doplerCardinality '1:1', doplerQuestion 'Which CoreBanking?'}
+                                        "CoreBanking#" {doplerVisibility '(getValue(BankingSoftware#) = BankingSoftware)', doplerRange 'CoreBanking', doplerPosition 44, doplerCardinality '1:1', doplerQuestion 'Which CoreBanking?'}
                                                 alternative
                                                         CoreBanking
                                                                 mandatory
-                                                                        "ATMLogin#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'ATMLogin', doplerCardinality '1:1', doplerQuestion 'Which ATMLogin?'}
+                                                                        "ATMLogin#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'ATMLogin', doplerPosition 1, doplerCardinality '1:1', doplerQuestion 'Which ATMLogin?'}
                                                                                 alternative
                                                                                         ATMLogin
                                                                                                 mandatory
-                                                                                                        "UserType#" {doplerVisibility '(getValue(ATMLogin#) = ATMLogin)', doplerRange 'UserType', doplerCardinality '1:1', doplerQuestion 'Which UserType?'}
+                                                                                                        "UserType#" {doplerVisibility '(getValue(ATMLogin#) = ATMLogin)', doplerRange 'UserType', doplerPosition 132, doplerCardinality '1:1', doplerQuestion 'Which UserType?'}
                                                                                                                 alternative
                                                                                                                         UserType
                                                                                                                                 mandatory
-                                                                                                                                        "Customer#" {doplerVisibility '(getValue(UserType#) = UserType)', doplerRange 'Customer', doplerCardinality '1:1', doplerQuestion 'Which Customer?'}
+                                                                                                                                        "Customer#" {doplerVisibility '(getValue(UserType#) = UserType)', doplerRange 'Customer', doplerPosition 59, doplerCardinality '1:1', doplerQuestion 'Which Customer?'}
                                                                                                                                                 alternative
                                                                                                                                                         Customer
-                                                                        "BankEmployeeLogin#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'BankEmployeeLogin', doplerCardinality '1:1', doplerQuestion 'Which BankEmployeeLogin?'}
+                                                                        "BankEmployeeLogin#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'BankEmployeeLogin', doplerPosition 20, doplerCardinality '1:1', doplerQuestion 'Which BankEmployeeLogin?'}
                                                                                 alternative
                                                                                         BankEmployeeLogin
                                                                                                 mandatory
-                                                                                                        "UserType_2#" {doplerVisibility '(getValue(BankEmployeeLogin#) = BankEmployeeLogin)', doplerRange 'UserType_2', doplerCardinality '1:1', doplerQuestion 'Which UserType_2?'}
+                                                                                                        "UserType_2#" {doplerVisibility '(getValue(BankEmployeeLogin#) = BankEmployeeLogin)', doplerRange 'UserType_2', doplerPosition 133, doplerCardinality '1:1', doplerQuestion 'Which UserType_2?'}
                                                                                                                 alternative
                                                                                                                         UserType_2
                                                                                                                                 mandatory
-                                                                                                                                        "Employee#" {doplerVisibility '(getValue(UserType_2#) = UserType_2)', doplerRange 'Employee', doplerCardinality '1:1', doplerQuestion 'Which Employee?'}
+                                                                                                                                        "Employee#" {doplerVisibility '(getValue(UserType_2#) = UserType_2)', doplerRange 'Employee', doplerPosition 68, doplerCardinality '1:1', doplerQuestion 'Which Employee?'}
                                                                                                                                                 alternative
                                                                                                                                                         Employee
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "Employee*" {doplerVisibility '(getValue(Employee#) = Employee)', doplerRange 'Cleark | Manager | AssitManager | Accountent', doplerCardinality '1:1', doplerQuestion 'Which Employee*?'}
+                                                                                                                                                                        "Employee*" {doplerVisibility '(getValue(Employee#) = Employee)', doplerRange 'Cleark | Manager | AssitManager | Accountent', doplerPosition 69, doplerCardinality '1:1', doplerQuestion 'Which Employee*?'}
                                                                                                                                                                                 alternative
                                                                                                                                                                                         Accountent
                                                                                                                                                                                         AssitManager
                                                                                                                                                                                         Cleark
                                                                                                                                                                                         Manager
-                                                                        "BankingMode#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'BankingMode', doplerCardinality '1:1', doplerQuestion 'Which BankingMode?'}
+                                                                        "BankingMode#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'BankingMode', doplerPosition 21, doplerCardinality '1:1', doplerQuestion 'Which BankingMode?'}
                                                                                 alternative
                                                                                         BankingMode
                                                                                                 mandatory
-                                                                                                        "BankingMode*" {doplerVisibility '(getValue(BankingMode#) = BankingMode)', doplerRange 'ATM | Bank | Online', doplerCardinality '1:1', doplerQuestion 'Which BankingMode*?'}
+                                                                                                        "BankingMode*" {doplerVisibility '(getValue(BankingMode#) = BankingMode)', doplerRange 'ATM | Bank | Online', doplerPosition 22, doplerCardinality '1:1', doplerQuestion 'Which BankingMode*?'}
                                                                                                                 alternative
                                                                                                                         ATM
                                                                                                                         Bank
                                                                                                                         Online
-                                                                        "CreditInterestToAccount#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'CreditInterestToAccount', doplerCardinality '1:1', doplerQuestion 'Which CreditInterestToAccount?'}
+                                                                        "CreditInterestToAccount#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'CreditInterestToAccount', doplerPosition 54, doplerCardinality '1:1', doplerQuestion 'Which CreditInterestToAccount?'}
                                                                                 alternative
                                                                                         CreditInterestToAccount
-                                                                        "DebitAnnualChargesOnDebitCard#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'DebitAnnualChargesOnDebitCard', doplerCardinality '1:1', doplerQuestion 'Which DebitAnnualChargesOnDebitCard?'}
+                                                                        "DebitAnnualChargesOnDebitCard#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'DebitAnnualChargesOnDebitCard', doplerPosition 60, doplerCardinality '1:1', doplerQuestion 'Which DebitAnnualChargesOnDebitCard?'}
                                                                                 alternative
                                                                                         DebitAnnualChargesOnDebitCard
-                                                                        "LoadCashInATM#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'LoadCashInATM', doplerCardinality '1:1', doplerQuestion 'Which LoadCashInATM?'}
+                                                                        "LoadCashInATM#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'LoadCashInATM', doplerPosition 82, doplerCardinality '1:1', doplerQuestion 'Which LoadCashInATM?'}
                                                                                 alternative
                                                                                         LoadCashInATM
-                                                                        "OnlineCustomerLogin#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'OnlineCustomerLogin', doplerCardinality '1:1', doplerQuestion 'Which OnlineCustomerLogin?'}
+                                                                        "OnlineCustomerLogin#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'OnlineCustomerLogin', doplerPosition 95, doplerCardinality '1:1', doplerQuestion 'Which OnlineCustomerLogin?'}
                                                                                 alternative
                                                                                         OnlineCustomerLogin
-                                                                        "OpenAccount#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'OpenAccount', doplerCardinality '1:1', doplerQuestion 'Which OpenAccount?'}
+                                                                        "OpenAccount#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'OpenAccount', doplerPosition 97, doplerCardinality '1:1', doplerQuestion 'Which OpenAccount?'}
                                                                                 alternative
                                                                                         OpenAccount
                                                                                                 mandatory
-                                                                                                        "AccountType#" {doplerVisibility '(getValue(OpenAccount#) = OpenAccount)', doplerRange 'AccountType', doplerCardinality '1:1', doplerQuestion 'Which AccountType?'}
+                                                                                                        "AccountType#" {doplerVisibility '(getValue(OpenAccount#) = OpenAccount)', doplerRange 'AccountType', doplerPosition 2, doplerCardinality '1:1', doplerQuestion 'Which AccountType?'}
                                                                                                                 alternative
                                                                                                                         AccountType
                                                                                                                                 mandatory
-                                                                                                                                        "AccountType*" {doplerVisibility '(getValue(AccountType#) = AccountType)', doplerRange 'Saving | Current', doplerCardinality '1:1', doplerQuestion 'Which AccountType*?'}
+                                                                                                                                        "AccountType*" {doplerVisibility '(getValue(AccountType#) = AccountType)', doplerRange 'Saving | Current', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which AccountType*?'}
                                                                                                                                                 alternative
                                                                                                                                                         Current
                                                                                                                                                         Saving
-                                                                        "ScanSignatureToAccount#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'ScanSignatureToAccount', doplerCardinality '1:1', doplerQuestion 'Which ScanSignatureToAccount?'}
+                                                                        "ScanSignatureToAccount#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'ScanSignatureToAccount', doplerPosition 120, doplerCardinality '1:1', doplerQuestion 'Which ScanSignatureToAccount?'}
                                                                                 alternative
                                                                                         ScanSignatureToAccount
-                                                                        "ScanSignatureToAccount_1#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'ScanSignatureToAccount_1', doplerCardinality '1:1', doplerQuestion 'Which ScanSignatureToAccount_1?'}
+                                                                        "ScanSignatureToAccount_1#" {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerRange 'ScanSignatureToAccount_1', doplerPosition 121, doplerCardinality '1:1', doplerQuestion 'Which ScanSignatureToAccount_1?'}
                                                                                 alternative
                                                                                         ScanSignatureToAccount_1
                                                                 optional
-                                                                        ActivateAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'ActivateAccount?'}
-                                                                        AddAccountHolder {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'AddAccountHolder?'}
-                                                                        AddBeneficiary {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'AddBeneficiary?'}
+                                                                        ActivateAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 4, doplerQuestion 'ActivateAccount?'}
+                                                                        AddAccountHolder {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 5, doplerQuestion 'AddAccountHolder?'}
+                                                                        AddBeneficiary {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 6, doplerQuestion 'AddBeneficiary?'}
                                                                                 mandatory
-                                                                                        "AddBeneficiary*" {doplerVisibility 'getValue(AddBeneficiary)', doplerRange 'InterBank | IntraBank', doplerCardinality '1:2', doplerQuestion 'Which AddBeneficiary*?'}
+                                                                                        "AddBeneficiary*" {doplerVisibility 'getValue(AddBeneficiary)', doplerRange 'InterBank | IntraBank', doplerPosition 7, doplerCardinality '1:2', doplerQuestion 'Which AddBeneficiary*?'}
                                                                                                 or
                                                                                                         InterBank
                                                                                                         IntraBank
-                                                                        AutoATMPinForDebitCard {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'AutoATMPinForDebitCard?'}
-                                                                        CancelDemandDraft {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CancelDemandDraft?'}
-                                                                        CancelPayOrder {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CancelPayOrder?'}
-                                                                        ChangeATMPin {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'ChangeATMPin?'}
-                                                                        ChangeMaxLimitForOnlineTransfer {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'ChangeMaxLimitForOnlineTransfer?'}
-                                                                        ChangePassword {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'ChangePassword?'}
-                                                                        CheckingBalance {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CheckingBalance?'}
-                                                                        CheckingMoneyExchangeRate {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CheckingMoneyExchangeRate?'}
-                                                                        ChequeClearance {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'ChequeClearance?'}
-                                                                        CloseAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CloseAccount?'}
-                                                                        CloseFixedDeposit {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CloseFixedDeposit?'}
-                                                                        CreateDemandDraft {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CreateDemandDraft?'}
-                                                                        CreateDemandDraftOnline {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CreateDemandDraftOnline?'}
-                                                                        CreateECSTransaction {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CreateECSTransaction?'}
-                                                                        CreatePayOrder {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CreatePayOrder?'}
-                                                                        CreateStandingInstruction {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CreateStandingInstruction?'}
-                                                                        CreditCardPayment {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CreditCardPayment?'}
-                                                                        CreditThroughNEFT {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CreditThroughNEFT?'}
-                                                                        CreditThroughRTGS {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CreditThroughRTGS?'}
-                                                                        CurrencyExchange {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'CurrencyExchange?'}
-                                                                        DeleteAccountHolder {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'DeleteAccountHolder?'}
-                                                                        DeleteECSTransaction {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'DeleteECSTransaction?'}
-                                                                        DeleteStandingInstruction {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'DeleteStandingInstruction?'}
-                                                                        DepositMoney {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'DepositMoney?'}
-                                                                        FastWithdrawal {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'FastWithdrawal?'}
-                                                                        FreezeAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'FreezeAccount?'}
+                                                                        AutoATMPinForDebitCard {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 19, doplerQuestion 'AutoATMPinForDebitCard?'}
+                                                                        CancelDemandDraft {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 24, doplerQuestion 'CancelDemandDraft?'}
+                                                                        CancelPayOrder {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 25, doplerQuestion 'CancelPayOrder?'}
+                                                                        ChangeATMPin {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 32, doplerQuestion 'ChangeATMPin?'}
+                                                                        ChangeMaxLimitForOnlineTransfer {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 33, doplerQuestion 'ChangeMaxLimitForOnlineTransfer?'}
+                                                                        ChangePassword {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 34, doplerQuestion 'ChangePassword?'}
+                                                                        CheckingBalance {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 36, doplerQuestion 'CheckingBalance?'}
+                                                                        CheckingMoneyExchangeRate {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 37, doplerQuestion 'CheckingMoneyExchangeRate?'}
+                                                                        ChequeClearance {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 40, doplerQuestion 'ChequeClearance?'}
+                                                                        CloseAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 41, doplerQuestion 'CloseAccount?'}
+                                                                        CloseFixedDeposit {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 42, doplerQuestion 'CloseFixedDeposit?'}
+                                                                        CreateDemandDraft {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 45, doplerQuestion 'CreateDemandDraft?'}
+                                                                        CreateDemandDraftOnline {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 46, doplerQuestion 'CreateDemandDraftOnline?'}
+                                                                        CreateECSTransaction {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 47, doplerQuestion 'CreateECSTransaction?'}
+                                                                        CreatePayOrder {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 48, doplerQuestion 'CreatePayOrder?'}
+                                                                        CreateStandingInstruction {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 49, doplerQuestion 'CreateStandingInstruction?'}
+                                                                        CreditCardPayment {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 52, doplerQuestion 'CreditCardPayment?'}
+                                                                        CreditThroughNEFT {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 56, doplerQuestion 'CreditThroughNEFT?'}
+                                                                        CreditThroughRTGS {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 57, doplerQuestion 'CreditThroughRTGS?'}
+                                                                        CurrencyExchange {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 58, doplerQuestion 'CurrencyExchange?'}
+                                                                        DeleteAccountHolder {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 61, doplerQuestion 'DeleteAccountHolder?'}
+                                                                        DeleteECSTransaction {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 62, doplerQuestion 'DeleteECSTransaction?'}
+                                                                        DeleteStandingInstruction {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 63, doplerQuestion 'DeleteStandingInstruction?'}
+                                                                        DepositMoney {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 64, doplerQuestion 'DepositMoney?'}
+                                                                        FastWithdrawal {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 70, doplerQuestion 'FastWithdrawal?'}
+                                                                        FreezeAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 71, doplerQuestion 'FreezeAccount?'}
                                                                                 mandatory
-                                                                                        "FreezeAccount*" {doplerVisibility 'getValue(FreezeAccount)', doplerRange 'Manual | Automatic', doplerCardinality '1:2', doplerQuestion 'Which FreezeAccount*?'}
+                                                                                        "FreezeAccount*" {doplerVisibility 'getValue(FreezeAccount)', doplerRange 'Manual | Automatic', doplerPosition 72, doplerCardinality '1:2', doplerQuestion 'Which FreezeAccount*?'}
                                                                                                 or
                                                                                                         Automatic
                                                                                                         Manual
-                                                                        InterBankTransfer {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'InterBankTransfer?'}
-                                                                        InternationalTransfer {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'InternationalTransfer?'}
-                                                                        IntraBankTransfer {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'IntraBankTransfer?'}
-                                                                        IssueChequeBook {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'IssueChequeBook?'}
+                                                                        InterBankTransfer {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 77, doplerQuestion 'InterBankTransfer?'}
+                                                                        InternationalTransfer {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 78, doplerQuestion 'InternationalTransfer?'}
+                                                                        IntraBankTransfer {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 79, doplerQuestion 'IntraBankTransfer?'}
+                                                                        IssueChequeBook {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 80, doplerQuestion 'IssueChequeBook?'}
                                                                                 mandatory
-                                                                                        "ChequeBookType#" {doplerVisibility 'getValue(IssueChequeBook)', doplerRange 'ChequeBookType', doplerCardinality '1:1', doplerQuestion 'Which ChequeBookType?'}
+                                                                                        "ChequeBookType#" {doplerVisibility 'getValue(IssueChequeBook)', doplerRange 'ChequeBookType', doplerPosition 38, doplerCardinality '1:1', doplerQuestion 'Which ChequeBookType?'}
                                                                                                 alternative
                                                                                                         ChequeBookType
                                                                                                                 mandatory
-                                                                                                                        "ChequeBookType*" {doplerVisibility '(getValue(ChequeBookType#) = ChequeBookType)', doplerRange 'Regular | Multicity', doplerCardinality '1:2', doplerQuestion 'Which ChequeBookType*?'}
+                                                                                                                        "ChequeBookType*" {doplerVisibility '(getValue(ChequeBookType#) = ChequeBookType)', doplerRange 'Regular | Multicity', doplerPosition 39, doplerCardinality '1:2', doplerQuestion 'Which ChequeBookType*?'}
                                                                                                                                 or
                                                                                                                                         Multicity
                                                                                                                                         Regular
-                                                                                        "Size#" {doplerVisibility 'getValue(IssueChequeBook)', doplerRange 'Size', doplerCardinality '1:1', doplerQuestion 'Which Size?'}
+                                                                                        "Size#" {doplerVisibility 'getValue(IssueChequeBook)', doplerRange 'Size', doplerPosition 125, doplerCardinality '1:1', doplerQuestion 'Which Size?'}
                                                                                                 alternative
                                                                                                         Size
                                                                                                                 mandatory
-                                                                                                                        "Size*" {doplerVisibility '(getValue(Size#) = Size)', doplerRange 'a15 | a30 | a50 | a100', doplerCardinality '1:1', doplerQuestion 'Which Size*?'}
+                                                                                                                        "Size*" {doplerVisibility '(getValue(Size#) = Size)', doplerRange 'a15 | a30 | a50 | a100', doplerPosition 126, doplerCardinality '1:1', doplerQuestion 'Which Size*?'}
                                                                                                                                 alternative
                                                                                                                                         a100
                                                                                                                                         a15
                                                                                                                                         a30
                                                                                                                                         a50
-                                                                        LanguageSelection {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'LanguageSelection?'}
-                                                                        MapChequeBookToAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'MapChequeBookToAccount?'}
-                                                                        MapDebitCardToAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'MapDebitCardToAccount?'}
-                                                                        MobileTopUp {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'MobileTopUp?'}
-                                                                        MoneyExchange {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'MoneyExchange?'}
-                                                                        PayBills {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'PayBills?'}
-                                                                        PreclosureFixedDeposit {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'PreclosureFixedDeposit?'}
-                                                                        PrintingBalanceAfterWithdraw {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'PrintingBalanceAfterWithdraw?'}
-                                                                        PrintingBankStatement {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'PrintingBankStatement?'}
-                                                                        ReactivateAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'ReactivateAccount?'}
-                                                                        ReconcilingATMTransactions {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'ReconcilingATMTransactions?'}
-                                                                        ReconcilingCardsTransactions {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'ReconcilingCardsTransactions?'}
+                                                                        LanguageSelection {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 81, doplerQuestion 'LanguageSelection?'}
+                                                                        MapChequeBookToAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 90, doplerQuestion 'MapChequeBookToAccount?'}
+                                                                        MapDebitCardToAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 91, doplerQuestion 'MapDebitCardToAccount?'}
+                                                                        MobileTopUp {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 93, doplerQuestion 'MobileTopUp?'}
+                                                                        MoneyExchange {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 94, doplerQuestion 'MoneyExchange?'}
+                                                                        PayBills {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 98, doplerQuestion 'PayBills?'}
+                                                                        PreclosureFixedDeposit {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 105, doplerQuestion 'PreclosureFixedDeposit?'}
+                                                                        PrintingBalanceAfterWithdraw {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 106, doplerQuestion 'PrintingBalanceAfterWithdraw?'}
+                                                                        PrintingBankStatement {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 107, doplerQuestion 'PrintingBankStatement?'}
+                                                                        ReactivateAccount {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 108, doplerQuestion 'ReactivateAccount?'}
+                                                                        ReconcilingATMTransactions {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 109, doplerQuestion 'ReconcilingATMTransactions?'}
+                                                                        ReconcilingCardsTransactions {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 110, doplerQuestion 'ReconcilingCardsTransactions?'}
                                                                                 mandatory
-                                                                                        "CardType#" {doplerVisibility 'getValue(ReconcilingCardsTransactions)', doplerRange 'CardType', doplerCardinality '1:1', doplerQuestion 'Which CardType?'}
+                                                                                        "CardType#" {doplerVisibility 'getValue(ReconcilingCardsTransactions)', doplerRange 'CardType', doplerPosition 27, doplerCardinality '1:1', doplerQuestion 'Which CardType?'}
                                                                                                 alternative
                                                                                                         CardType
                                                                                                                 mandatory
-                                                                                                                        "CardType*" {doplerVisibility '(getValue(CardType#) = CardType)', doplerRange 'MasterCard | VisaCard | MastroCard', doplerCardinality '1:1', doplerQuestion 'Which CardType*?'}
+                                                                                                                        "CardType*" {doplerVisibility '(getValue(CardType#) = CardType)', doplerRange 'MasterCard | VisaCard | MastroCard', doplerPosition 28, doplerCardinality '1:1', doplerQuestion 'Which CardType*?'}
                                                                                                                                 alternative
                                                                                                                                         MasterCard
                                                                                                                                         MastroCard
                                                                                                                                         VisaCard
-                                                                        RegisterMobileNoForBanking {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'RegisterMobileNoForBanking?'}
-                                                                        RemoveBeneficiary {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'RemoveBeneficiary?'}
-                                                                        UpdateContactDetails {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'UpdateContactDetails?'}
-                                                                        UserInterface {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'UserInterface?'}
-                                                                        WithdrawMoney {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerQuestion 'WithdrawMoney?'}
+                                                                        RegisterMobileNoForBanking {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 113, doplerQuestion 'RegisterMobileNoForBanking?'}
+                                                                        RemoveBeneficiary {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 114, doplerQuestion 'RemoveBeneficiary?'}
+                                                                        UpdateContactDetails {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 128, doplerQuestion 'UpdateContactDetails?'}
+                                                                        UserInterface {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 131, doplerQuestion 'UserInterface?'}
+                                                                        WithdrawMoney {doplerVisibility '(getValue(CoreBanking#) = CoreBanking)', doplerPosition 139, doplerQuestion 'WithdrawMoney?'}
                                 optional
-                                        CreditCards {doplerVisibility '(getValue(BankingSoftware#) = BankingSoftware)', doplerQuestion 'CreditCards?'}
+                                        CreditCards {doplerVisibility '(getValue(BankingSoftware#) = BankingSoftware)', doplerPosition 53, doplerQuestion 'CreditCards?'}
                                                 mandatory
-                                                        "ApplyAnnualCharges#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'ApplyAnnualCharges', doplerCardinality '1:1', doplerQuestion 'Which ApplyAnnualCharges?'}
+                                                        "ApplyAnnualCharges#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'ApplyAnnualCharges', doplerPosition 10, doplerCardinality '1:1', doplerQuestion 'Which ApplyAnnualCharges?'}
                                                                 alternative
                                                                         ApplyAnnualCharges
-                                                        "ApplyForCrediCardOnline#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'ApplyForCrediCardOnline', doplerCardinality '1:1', doplerQuestion 'Which ApplyForCrediCardOnline?'}
+                                                        "ApplyForCrediCardOnline#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'ApplyForCrediCardOnline', doplerPosition 13, doplerCardinality '1:1', doplerQuestion 'Which ApplyForCrediCardOnline?'}
                                                                 alternative
                                                                         ApplyForCrediCardOnline
-                                                        "ApplyInterestOnOutstandingAmount#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'ApplyInterestOnOutstandingAmount', doplerCardinality '1:1', doplerQuestion 'Which ApplyInterestOnOutstandingAmount?'}
+                                                        "ApplyInterestOnOutstandingAmount#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'ApplyInterestOnOutstandingAmount', doplerPosition 15, doplerCardinality '1:1', doplerQuestion 'Which ApplyInterestOnOutstandingAmount?'}
                                                                 alternative
                                                                         ApplyInterestOnOutstandingAmount
-                                                        "CardType_2#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'CardType_2', doplerCardinality '1:1', doplerQuestion 'Which CardType_2?'}
+                                                        "CardType_2#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'CardType_2', doplerPosition 29, doplerCardinality '1:1', doplerQuestion 'Which CardType_2?'}
                                                                 alternative
                                                                         CardType_2
                                                                                 mandatory
-                                                                                        "CardType_2*" {doplerVisibility '(getValue(CardType_2#) = CardType_2)', doplerRange 'PlatinumCard | TitaniumCard | DinersClubCard | JetPrivilegeCard | InfiniaCard | RegaliaCard | SuperiaCard | TitaniumEdgeCard | SolitaireCard', doplerCardinality '1:9', doplerQuestion 'Which CardType_2*?'}
+                                                                                        "CardType_2*" {doplerVisibility '(getValue(CardType_2#) = CardType_2)', doplerRange 'PlatinumCard | TitaniumCard | DinersClubCard | JetPrivilegeCard | InfiniaCard | RegaliaCard | SuperiaCard | TitaniumEdgeCard | SolitaireCard', doplerPosition 30, doplerCardinality '1:9', doplerQuestion 'Which CardType_2*?'}
                                                                                                 or
                                                                                                         DinersClubCard
                                                                                                         InfiniaCard
@@ -192,127 +192,127 @@ features
                                                                                                         SuperiaCard
                                                                                                         TitaniumCard
                                                                                                         TitaniumEdgeCard
-                                                        "CheckCreditCardStatus#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'CheckCreditCardStatus', doplerCardinality '1:1', doplerQuestion 'Which CheckCreditCardStatus?'}
+                                                        "CheckCreditCardStatus#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'CheckCreditCardStatus', doplerPosition 35, doplerCardinality '1:1', doplerQuestion 'Which CheckCreditCardStatus?'}
                                                                 alternative
                                                                         CheckCreditCardStatus
-                                                        "EligibilityChecker#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'EligibilityChecker', doplerCardinality '1:1', doplerQuestion 'Which EligibilityChecker?'}
+                                                        "EligibilityChecker#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'EligibilityChecker', doplerPosition 67, doplerCardinality '1:1', doplerQuestion 'Which EligibilityChecker?'}
                                                                 alternative
                                                                         EligibilityChecker
-                                                        "InitiateSettlementProcess#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'InitiateSettlementProcess', doplerCardinality '1:1', doplerQuestion 'Which InitiateSettlementProcess?'}
+                                                        "InitiateSettlementProcess#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'InitiateSettlementProcess', doplerPosition 75, doplerCardinality '1:1', doplerQuestion 'Which InitiateSettlementProcess?'}
                                                                 alternative
                                                                         InitiateSettlementProcess
-                                                        "MarkDefaulter#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'MarkDefaulter', doplerCardinality '1:1', doplerQuestion 'Which MarkDefaulter?'}
+                                                        "MarkDefaulter#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'MarkDefaulter', doplerPosition 92, doplerCardinality '1:1', doplerQuestion 'Which MarkDefaulter?'}
                                                                 alternative
                                                                         MarkDefaulter
-                                                        "PaymentMode#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'PaymentMode', doplerCardinality '1:1', doplerQuestion 'Which PaymentMode?'}
+                                                        "PaymentMode#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'PaymentMode', doplerPosition 103, doplerCardinality '1:1', doplerQuestion 'Which PaymentMode?'}
                                                                 alternative
                                                                         PaymentMode
                                                                                 mandatory
-                                                                                        "PaymentMode*" {doplerVisibility '(getValue(PaymentMode#) = PaymentMode)', doplerRange 'Visa | Mastro | Master | AmericanExpress', doplerCardinality '1:4', doplerQuestion 'Which PaymentMode*?'}
+                                                                                        "PaymentMode*" {doplerVisibility '(getValue(PaymentMode#) = PaymentMode)', doplerRange 'Visa | Mastro | Master | AmericanExpress', doplerPosition 104, doplerCardinality '1:4', doplerQuestion 'Which PaymentMode*?'}
                                                                                                 or
                                                                                                         AmericanExpress
                                                                                                         Master
                                                                                                         Mastro
                                                                                                         Visa
-                                                        "UnmarkDefaulter#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'UnmarkDefaulter', doplerCardinality '1:1', doplerQuestion 'Which UnmarkDefaulter?'}
+                                                        "UnmarkDefaulter#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'UnmarkDefaulter', doplerPosition 127, doplerCardinality '1:1', doplerQuestion 'Which UnmarkDefaulter?'}
                                                                 alternative
                                                                         UnmarkDefaulter
-                                                        "UploadDocuments#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'UploadDocuments', doplerCardinality '1:1', doplerQuestion 'Which UploadDocuments?'}
+                                                        "UploadDocuments#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'UploadDocuments', doplerPosition 129, doplerCardinality '1:1', doplerQuestion 'Which UploadDocuments?'}
                                                                 alternative
                                                                         UploadDocuments
-                                                        "VerifyDocuments#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'VerifyDocuments', doplerCardinality '1:1', doplerQuestion 'Which VerifyDocuments?'}
+                                                        "VerifyDocuments#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'VerifyDocuments', doplerPosition 134, doplerCardinality '1:1', doplerQuestion 'Which VerifyDocuments?'}
                                                                 alternative
                                                                         VerifyDocuments
-                                                        "ViewAccountSummary#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'ViewAccountSummary', doplerCardinality '1:1', doplerQuestion 'Which ViewAccountSummary?'}
+                                                        "ViewAccountSummary#" {doplerVisibility 'getValue(CreditCards)', doplerRange 'ViewAccountSummary', doplerPosition 137, doplerCardinality '1:1', doplerQuestion 'Which ViewAccountSummary?'}
                                                                 alternative
                                                                         ViewAccountSummary
                                                 optional
-                                                        AddPayee {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'AddPayee?'}
-                                                        ApplyBalanceTransfer {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'ApplyBalanceTransfer?'}
-                                                        ApplyChargesForCashWithdrawal {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'ApplyChargesForCashWithdrawal?'}
-                                                        ApplyLateFees {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'ApplyLateFees?'}
-                                                        ApplyProcessingFees {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'ApplyProcessingFees?'}
-                                                        CancelStandingInstructionOnCreditCard {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'CancelStandingInstructionOnCreditCard?'}
-                                                        CashWithdrawalFromCreditCard {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'CashWithdrawalFromCreditCard?'}
-                                                        ConvertTransactionToEMI {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'ConvertTransactionToEMI?'}
-                                                        CreateStandingInstructionOnCreditCard {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'CreateStandingInstructionOnCreditCard?'}
-                                                        CreditBTAmountToOtherCard {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'CreditBTAmountToOtherCard?'}
-                                                        CreditRewardPoints {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'CreditRewardPoints?'}
-                                                        GenerateOTP {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'GenerateOTP?'}
-                                                        PayCreditCardBill {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'PayCreditCardBill?'}
+                                                        AddPayee {doplerVisibility 'getValue(CreditCards)', doplerPosition 9, doplerQuestion 'AddPayee?'}
+                                                        ApplyBalanceTransfer {doplerVisibility 'getValue(CreditCards)', doplerPosition 11, doplerQuestion 'ApplyBalanceTransfer?'}
+                                                        ApplyChargesForCashWithdrawal {doplerVisibility 'getValue(CreditCards)', doplerPosition 12, doplerQuestion 'ApplyChargesForCashWithdrawal?'}
+                                                        ApplyLateFees {doplerVisibility 'getValue(CreditCards)', doplerPosition 16, doplerQuestion 'ApplyLateFees?'}
+                                                        ApplyProcessingFees {doplerVisibility 'getValue(CreditCards)', doplerPosition 17, doplerQuestion 'ApplyProcessingFees?'}
+                                                        CancelStandingInstructionOnCreditCard {doplerVisibility 'getValue(CreditCards)', doplerPosition 26, doplerQuestion 'CancelStandingInstructionOnCreditCard?'}
+                                                        CashWithdrawalFromCreditCard {doplerVisibility 'getValue(CreditCards)', doplerPosition 31, doplerQuestion 'CashWithdrawalFromCreditCard?'}
+                                                        ConvertTransactionToEMI {doplerVisibility 'getValue(CreditCards)', doplerPosition 43, doplerQuestion 'ConvertTransactionToEMI?'}
+                                                        CreateStandingInstructionOnCreditCard {doplerVisibility 'getValue(CreditCards)', doplerPosition 50, doplerQuestion 'CreateStandingInstructionOnCreditCard?'}
+                                                        CreditBTAmountToOtherCard {doplerVisibility 'getValue(CreditCards)', doplerPosition 51, doplerQuestion 'CreditBTAmountToOtherCard?'}
+                                                        CreditRewardPoints {doplerVisibility 'getValue(CreditCards)', doplerPosition 55, doplerQuestion 'CreditRewardPoints?'}
+                                                        GenerateOTP {doplerVisibility 'getValue(CreditCards)', doplerPosition 73, doplerQuestion 'GenerateOTP?'}
+                                                        PayCreditCardBill {doplerVisibility 'getValue(CreditCards)', doplerPosition 99, doplerQuestion 'PayCreditCardBill?'}
                                                                 mandatory
-                                                                        "PaymentChannel#" {doplerVisibility 'getValue(PayCreditCardBill)', doplerRange 'PaymentChannel', doplerCardinality '1:1', doplerQuestion 'Which PaymentChannel?'}
+                                                                        "PaymentChannel#" {doplerVisibility 'getValue(PayCreditCardBill)', doplerRange 'PaymentChannel', doplerPosition 101, doplerCardinality '1:1', doplerQuestion 'Which PaymentChannel?'}
                                                                                 alternative
                                                                                         PaymentChannel
                                                                                                 mandatory
-                                                                                                        "PaymentChannel*" {doplerVisibility '(getValue(PaymentChannel#) = PaymentChannel)', doplerRange 'Cheque_1 | Cash_1 | Online_1 | ATM_1', doplerCardinality '1:4', doplerQuestion 'Which PaymentChannel*?'}
+                                                                                                        "PaymentChannel*" {doplerVisibility '(getValue(PaymentChannel#) = PaymentChannel)', doplerRange 'Cheque_1 | Cash_1 | Online_1 | ATM_1', doplerPosition 102, doplerCardinality '1:4', doplerQuestion 'Which PaymentChannel*?'}
                                                                                                                 or
                                                                                                                         ATM_1
                                                                                                                         Cash_1
                                                                                                                         Cheque_1
                                                                                                                         Online_1
                                                                                                                                 mandatory
-                                                                                                                                        "Online_1*" {doplerVisibility '(getValue(PaymentChannel*) = Online_1)', doplerRange 'NetBanking | DebitCard', doplerCardinality '1:1', doplerQuestion 'Which Online_1*?'}
+                                                                                                                                        "Online_1*" {doplerVisibility '(getValue(PaymentChannel*) = Online_1)', doplerRange 'NetBanking | DebitCard', doplerPosition 96, doplerCardinality '1:1', doplerQuestion 'Which Online_1*?'}
                                                                                                                                                 alternative
                                                                                                                                                         DebitCard
                                                                                                                                                         NetBanking
-                                                        PayUtilityBills {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'PayUtilityBills?'}
-                                                        RedemRewardPoints {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'RedemRewardPoints?'}
-                                                        RegisterForEstatement {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'RegisterForEstatement?'}
-                                                        RequestDuplicateEstatement {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'RequestDuplicateEstatement?'}
-                                                        ReverseTransaction {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'ReverseTransaction?'}
-                                                        SendEmailAlerts {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'SendEmailAlerts?'}
-                                                        SendSMSAlerts {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'SendSMSAlerts?'}
-                                                        ViewUnbilledTransaction {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'ViewUnbilledTransaction?'}
-                                                        eStatement {doplerVisibility 'getValue(CreditCards)', doplerQuestion 'eStatement?'}
-                                        Loan {doplerVisibility '(getValue(BankingSoftware#) = BankingSoftware)', doplerQuestion 'Loan?'}
+                                                        PayUtilityBills {doplerVisibility 'getValue(CreditCards)', doplerPosition 100, doplerQuestion 'PayUtilityBills?'}
+                                                        RedemRewardPoints {doplerVisibility 'getValue(CreditCards)', doplerPosition 111, doplerQuestion 'RedemRewardPoints?'}
+                                                        RegisterForEstatement {doplerVisibility 'getValue(CreditCards)', doplerPosition 112, doplerQuestion 'RegisterForEstatement?'}
+                                                        RequestDuplicateEstatement {doplerVisibility 'getValue(CreditCards)', doplerPosition 117, doplerQuestion 'RequestDuplicateEstatement?'}
+                                                        ReverseTransaction {doplerVisibility 'getValue(CreditCards)', doplerPosition 118, doplerQuestion 'ReverseTransaction?'}
+                                                        SendEmailAlerts {doplerVisibility 'getValue(CreditCards)', doplerPosition 122, doplerQuestion 'SendEmailAlerts?'}
+                                                        SendSMSAlerts {doplerVisibility 'getValue(CreditCards)', doplerPosition 124, doplerQuestion 'SendSMSAlerts?'}
+                                                        ViewUnbilledTransaction {doplerVisibility 'getValue(CreditCards)', doplerPosition 138, doplerQuestion 'ViewUnbilledTransaction?'}
+                                                        eStatement {doplerVisibility 'getValue(CreditCards)', doplerPosition 140, doplerQuestion 'eStatement?'}
+                                        Loan {doplerVisibility '(getValue(BankingSoftware#) = BankingSoftware)', doplerPosition 83, doplerQuestion 'Loan?'}
                                                 mandatory
-                                                        "AddCoBorrower#" {doplerVisibility 'getValue(Loan)', doplerRange 'AddCoBorrower', doplerCardinality '1:1', doplerQuestion 'Which AddCoBorrower?'}
+                                                        "AddCoBorrower#" {doplerVisibility 'getValue(Loan)', doplerRange 'AddCoBorrower', doplerPosition 8, doplerCardinality '1:1', doplerQuestion 'Which AddCoBorrower?'}
                                                                 alternative
                                                                         AddCoBorrower
-                                                        "ApplyForLoanOnline#" {doplerVisibility 'getValue(Loan)', doplerRange 'ApplyForLoanOnline', doplerCardinality '1:1', doplerQuestion 'Which ApplyForLoanOnline?'}
+                                                        "ApplyForLoanOnline#" {doplerVisibility 'getValue(Loan)', doplerRange 'ApplyForLoanOnline', doplerPosition 14, doplerCardinality '1:1', doplerQuestion 'Which ApplyForLoanOnline?'}
                                                                 alternative
                                                                         ApplyForLoanOnline
-                                                        "DisburseLoanAmount#" {doplerVisibility 'getValue(Loan)', doplerRange 'DisburseLoanAmount', doplerCardinality '1:1', doplerQuestion 'Which DisburseLoanAmount?'}
+                                                        "DisburseLoanAmount#" {doplerVisibility 'getValue(Loan)', doplerRange 'DisburseLoanAmount', doplerPosition 65, doplerCardinality '1:1', doplerQuestion 'Which DisburseLoanAmount?'}
                                                                 alternative
                                                                         DisburseLoanAmount
-                                                        "EMICalculator#" {doplerVisibility 'getValue(Loan)', doplerRange 'EMICalculator', doplerCardinality '1:1', doplerQuestion 'Which EMICalculator?'}
+                                                        "EMICalculator#" {doplerVisibility 'getValue(Loan)', doplerRange 'EMICalculator', doplerPosition 66, doplerCardinality '1:1', doplerQuestion 'Which EMICalculator?'}
                                                                 alternative
                                                                         EMICalculator
-                                                        "InitiateDefaulterProcess#" {doplerVisibility 'getValue(Loan)', doplerRange 'InitiateDefaulterProcess', doplerCardinality '1:1', doplerQuestion 'Which InitiateDefaulterProcess?'}
+                                                        "InitiateDefaulterProcess#" {doplerVisibility 'getValue(Loan)', doplerRange 'InitiateDefaulterProcess', doplerPosition 74, doplerCardinality '1:1', doplerQuestion 'Which InitiateDefaulterProcess?'}
                                                                 alternative
                                                                         InitiateDefaulterProcess
                                                                                 mandatory
-                                                                                        "SendNotice#" {doplerVisibility '(getValue(InitiateDefaulterProcess#) = InitiateDefaulterProcess)', doplerRange 'SendNotice', doplerCardinality '1:1', doplerQuestion 'Which SendNotice?'}
+                                                                                        "SendNotice#" {doplerVisibility '(getValue(InitiateDefaulterProcess#) = InitiateDefaulterProcess)', doplerRange 'SendNotice', doplerPosition 123, doplerCardinality '1:1', doplerQuestion 'Which SendNotice?'}
                                                                                                 alternative
                                                                                                         SendNotice
-                                                        "InsureLoanWithThirdParty#" {doplerVisibility 'getValue(Loan)', doplerRange 'InsureLoanWithThirdParty', doplerCardinality '1:1', doplerQuestion 'Which InsureLoanWithThirdParty?'}
+                                                        "InsureLoanWithThirdParty#" {doplerVisibility 'getValue(Loan)', doplerRange 'InsureLoanWithThirdParty', doplerPosition 76, doplerCardinality '1:1', doplerQuestion 'Which InsureLoanWithThirdParty?'}
                                                                 alternative
                                                                         InsureLoanWithThirdParty
-                                                        "LoanEligibilityChecker#" {doplerVisibility 'getValue(Loan)', doplerRange 'LoanEligibilityChecker', doplerCardinality '1:1', doplerQuestion 'Which LoanEligibilityChecker?'}
+                                                        "LoanEligibilityChecker#" {doplerVisibility 'getValue(Loan)', doplerRange 'LoanEligibilityChecker', doplerPosition 84, doplerCardinality '1:1', doplerQuestion 'Which LoanEligibilityChecker?'}
                                                                 alternative
                                                                         LoanEligibilityChecker
-                                                        "LoanRepayment#" {doplerVisibility 'getValue(Loan)', doplerRange 'LoanRepayment', doplerCardinality '1:1', doplerQuestion 'Which LoanRepayment?'}
+                                                        "LoanRepayment#" {doplerVisibility 'getValue(Loan)', doplerRange 'LoanRepayment', doplerPosition 85, doplerCardinality '1:1', doplerQuestion 'Which LoanRepayment?'}
                                                                 alternative
                                                                         LoanRepayment
                                                                                 mandatory
-                                                                                        "RepaymentMode#" {doplerVisibility '(getValue(LoanRepayment#) = LoanRepayment)', doplerRange 'RepaymentMode', doplerCardinality '1:1', doplerQuestion 'Which RepaymentMode?'}
+                                                                                        "RepaymentMode#" {doplerVisibility '(getValue(LoanRepayment#) = LoanRepayment)', doplerRange 'RepaymentMode', doplerPosition 115, doplerCardinality '1:1', doplerQuestion 'Which RepaymentMode?'}
                                                                                                 alternative
                                                                                                         RepaymentMode
                                                                                                                 mandatory
-                                                                                                                        "RepaymentMode*" {doplerVisibility '(getValue(RepaymentMode#) = RepaymentMode)', doplerRange 'Cheque | ECS | Cash', doplerCardinality '1:1', doplerQuestion 'Which RepaymentMode*?'}
+                                                                                                                        "RepaymentMode*" {doplerVisibility '(getValue(RepaymentMode#) = RepaymentMode)', doplerRange 'Cheque | ECS | Cash', doplerPosition 116, doplerCardinality '1:1', doplerQuestion 'Which RepaymentMode*?'}
                                                                                                                                 alternative
                                                                                                                                         Cash
                                                                                                                                         Cheque
                                                                                                                                         ECS
                                                                                 optional
-                                                                                        LoanRepaymentEMI {doplerVisibility '(getValue(LoanRepayment#) = LoanRepayment)', doplerQuestion 'LoanRepaymentEMI?'}
-                                                                                        LoanRepaymentForecloser {doplerVisibility '(getValue(LoanRepayment#) = LoanRepayment)', doplerQuestion 'LoanRepaymentForecloser?'}
-                                                        "LoanType#" {doplerVisibility 'getValue(Loan)', doplerRange 'LoanType', doplerCardinality '1:1', doplerQuestion 'Which LoanType?'}
+                                                                                        LoanRepaymentEMI {doplerVisibility '(getValue(LoanRepayment#) = LoanRepayment)', doplerPosition 86, doplerQuestion 'LoanRepaymentEMI?'}
+                                                                                        LoanRepaymentForecloser {doplerVisibility '(getValue(LoanRepayment#) = LoanRepayment)', doplerPosition 87, doplerQuestion 'LoanRepaymentForecloser?'}
+                                                        "LoanType#" {doplerVisibility 'getValue(Loan)', doplerRange 'LoanType', doplerPosition 88, doplerCardinality '1:1', doplerQuestion 'Which LoanType?'}
                                                                 alternative
                                                                         LoanType
                                                                                 mandatory
-                                                                                        "LoanType*" {doplerVisibility '(getValue(LoanType#) = LoanType)', doplerRange 'Personal | GoldLoan | HomeLoan | VehicleLoan | LoanAgainstFD | LoanAgainstProperty', doplerCardinality '1:1', doplerQuestion 'Which LoanType*?'}
+                                                                                        "LoanType*" {doplerVisibility '(getValue(LoanType#) = LoanType)', doplerRange 'Personal | GoldLoan | HomeLoan | VehicleLoan | LoanAgainstFD | LoanAgainstProperty', doplerPosition 89, doplerCardinality '1:1', doplerQuestion 'Which LoanType*?'}
                                                                                                 alternative
                                                                                                         GoldLoan
                                                                                                         HomeLoan
@@ -320,20 +320,20 @@ features
                                                                                                         LoanAgainstProperty
                                                                                                         Personal
                                                                                                         VehicleLoan
-                                                        "SanctionLoan#" {doplerVisibility 'getValue(Loan)', doplerRange 'SanctionLoan', doplerCardinality '1:1', doplerQuestion 'Which SanctionLoan?'}
+                                                        "SanctionLoan#" {doplerVisibility 'getValue(Loan)', doplerRange 'SanctionLoan', doplerPosition 119, doplerCardinality '1:1', doplerQuestion 'Which SanctionLoan?'}
                                                                 alternative
                                                                         SanctionLoan
-                                                        "UploadLoanDocuments#" {doplerVisibility 'getValue(Loan)', doplerRange 'UploadLoanDocuments', doplerCardinality '1:1', doplerQuestion 'Which UploadLoanDocuments?'}
+                                                        "UploadLoanDocuments#" {doplerVisibility 'getValue(Loan)', doplerRange 'UploadLoanDocuments', doplerPosition 130, doplerCardinality '1:1', doplerQuestion 'Which UploadLoanDocuments?'}
                                                                 alternative
                                                                         UploadLoanDocuments
-                                                        "VerifyLoanDocuments#" {doplerVisibility 'getValue(Loan)', doplerRange 'VerifyLoanDocuments', doplerCardinality '1:1', doplerQuestion 'Which VerifyLoanDocuments?'}
+                                                        "VerifyLoanDocuments#" {doplerVisibility 'getValue(Loan)', doplerRange 'VerifyLoanDocuments', doplerPosition 135, doplerCardinality '1:1', doplerQuestion 'Which VerifyLoanDocuments?'}
                                                                 alternative
                                                                         VerifyLoanDocuments
-                                                        "VerifyLoanEligibility#" {doplerVisibility 'getValue(Loan)', doplerRange 'VerifyLoanEligibility', doplerCardinality '1:1', doplerQuestion 'Which VerifyLoanEligibility?'}
+                                                        "VerifyLoanEligibility#" {doplerVisibility 'getValue(Loan)', doplerRange 'VerifyLoanEligibility', doplerPosition 136, doplerCardinality '1:1', doplerQuestion 'Which VerifyLoanEligibility?'}
                                                                 alternative
                                                                         VerifyLoanEligibility
                                                 optional
-                                                        AssetVerification {doplerVisibility 'getValue(Loan)', doplerRules 'if ((getValue(LoanType*) = LoanAgainstProperty)) {AssetVerification = true;}if ((getValue(LoanType*) = HomeLoan)) {AssetVerification = true;}if ((getValue(LoanType*) = LoanAgainstFD)) {AssetVerification = true;}if ((getValue(LoanType*) = GoldLoan)) {AssetVerification = true;}', doplerQuestion 'AssetVerification?'}
+                                                        AssetVerification {doplerVisibility 'getValue(Loan)', doplerRules 'if ((getValue(LoanType*) = LoanAgainstProperty)) {AssetVerification = true;}if ((getValue(LoanType*) = HomeLoan)) {AssetVerification = true;}if ((getValue(LoanType*) = LoanAgainstFD)) {AssetVerification = true;}if ((getValue(LoanType*) = GoldLoan)) {AssetVerification = true;}', doplerPosition 18, doplerQuestion 'AssetVerification?'}
 
 constraints
         GoldLoan => AssetVerification

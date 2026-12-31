@@ -1,47 +1,47 @@
 features
-        "chesspieces_new_product#" {doplerVisibility 'true', doplerRange 'chesspieces_new_product', doplerCardinality '1:1', doplerQuestion 'Which chesspieces_new_product?'}
+        "chesspieces_new_product#" {doplerVisibility 'true', doplerRange 'chesspieces_new_product', doplerPosition 11, doplerCardinality '1:1', doplerQuestion 'Which chesspieces_new_product?'}
                 alternative
                         chesspieces_new_product
                                 mandatory
-                                        "AluminumBar#" {doplerVisibility '(getValue(chesspieces_new_product#) = chesspieces_new_product)', doplerRange 'AluminumBar', doplerCardinality '1:1', doplerQuestion 'Which AluminumBar?'}
+                                        "AluminumBar#" {doplerVisibility '(getValue(chesspieces_new_product#) = chesspieces_new_product)', doplerRange 'AluminumBar', doplerPosition 1, doplerCardinality '1:1', doplerQuestion 'Which AluminumBar?'}
                                                 alternative
                                                         AluminumBar
-                                        "Base#" {doplerVisibility '(getValue(chesspieces_new_product#) = chesspieces_new_product)', doplerRange 'Base', doplerCardinality '1:1', doplerQuestion 'Which Base?'}
+                                        "Base#" {doplerVisibility '(getValue(chesspieces_new_product#) = chesspieces_new_product)', doplerRange 'Base', doplerPosition 2, doplerCardinality '1:1', doplerQuestion 'Which Base?'}
                                                 alternative
                                                         Base
                                                                 mandatory
-                                                                        "Base*" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'Base_onestrip | Base_twostrip', doplerRules 'if ((getValue(Body*) = Body_minor)) {Base* = Base_onestrip;}if ((getValue(Body*) = Body_major)) {Base* = Base_twostrip;}', doplerCardinality '1:1', doplerQuestion 'Which Base*?'}
+                                                                        "Base*" {doplerVisibility '(getValue(Base#) = Base)', doplerRange 'Base_onestrip | Base_twostrip', doplerRules 'if ((getValue(Body*) = Body_minor)) {Base* = Base_onestrip;}if ((getValue(Body*) = Body_major)) {Base* = Base_twostrip;}', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which Base*?'}
                                                                                 alternative
                                                                                         Base_onestrip
                                                                                         Base_twostrip
-                                        "Body#" {doplerVisibility '(getValue(chesspieces_new_product#) = chesspieces_new_product)', doplerRange 'Body', doplerCardinality '1:1', doplerQuestion 'Which Body?'}
+                                        "Body#" {doplerVisibility '(getValue(chesspieces_new_product#) = chesspieces_new_product)', doplerRange 'Body', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which Body?'}
                                                 alternative
                                                         Body
                                                                 mandatory
-                                                                        "Body*" {doplerVisibility '(getValue(Body#) = Body)', doplerRange 'Body_minor | Body_major', doplerCardinality '1:1', doplerQuestion 'Which Body*?'}
+                                                                        "Body*" {doplerVisibility '(getValue(Body#) = Body)', doplerRange 'Body_minor | Body_major', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which Body*?'}
                                                                                 alternative
                                                                                         Body_major
                                                                                                 mandatory
-                                                                                                        "Body_major*" {doplerVisibility '(getValue(Body*) = Body_major)', doplerRange 'Queen_body | King_body', doplerCardinality '1:1', doplerQuestion 'Which Body_major*?'}
+                                                                                                        "Body_major*" {doplerVisibility '(getValue(Body*) = Body_major)', doplerRange 'Queen_body | King_body', doplerPosition 6, doplerCardinality '1:1', doplerQuestion 'Which Body_major*?'}
                                                                                                                 alternative
                                                                                                                         King_body
                                                                                                                         Queen_body
                                                                                         Body_minor
                                                                                                 mandatory
-                                                                                                        "Body_minor*" {doplerVisibility '(getValue(Body*) = Body_minor)', doplerRange 'Pawn_body | Bishop_body | Rook_body | Knight_body', doplerCardinality '1:1', doplerQuestion 'Which Body_minor*?'}
+                                                                                                        "Body_minor*" {doplerVisibility '(getValue(Body*) = Body_minor)', doplerRange 'Pawn_body | Bishop_body | Rook_body | Knight_body', doplerPosition 7, doplerCardinality '1:1', doplerQuestion 'Which Body_minor*?'}
                                                                                                                 alternative
                                                                                                                         Bishop_body
                                                                                                                         Knight_body
                                                                                                                         Pawn_body
                                                                                                                         Rook_body
-                                        "PLA#" {doplerVisibility '(getValue(chesspieces_new_product#) = chesspieces_new_product)', doplerRange 'PLA', doplerCardinality '1:1', doplerQuestion 'Which PLA?'}
+                                        "PLA#" {doplerVisibility '(getValue(chesspieces_new_product#) = chesspieces_new_product)', doplerRange 'PLA', doplerPosition 8, doplerCardinality '1:1', doplerQuestion 'Which PLA?'}
                                                 alternative
                                                         PLA
-                                        "Rod#" {doplerVisibility '(getValue(chesspieces_new_product#) = chesspieces_new_product)', doplerRange 'Rod', doplerCardinality '1:1', doplerQuestion 'Which Rod?'}
+                                        "Rod#" {doplerVisibility '(getValue(chesspieces_new_product#) = chesspieces_new_product)', doplerRange 'Rod', doplerPosition 9, doplerCardinality '1:1', doplerQuestion 'Which Rod?'}
                                                 alternative
                                                         Rod
                                                                 mandatory
-                                                                        "Rod*" {doplerVisibility '(getValue(Rod#) = Rod)', doplerRange 'Rod_long | Rod_short', doplerRules 'if ((getValue(Body*) = Body_minor)) {Rod* = Rod_short;}if ((getValue(Body*) = Body_major)) {Rod* = Rod_long;}', doplerCardinality '1:1', doplerQuestion 'Which Rod*?'}
+                                                                        "Rod*" {doplerVisibility '(getValue(Rod#) = Rod)', doplerRange 'Rod_long | Rod_short', doplerRules 'if ((getValue(Body*) = Body_minor)) {Rod* = Rod_short;}if ((getValue(Body*) = Body_major)) {Rod* = Rod_long;}', doplerPosition 10, doplerCardinality '1:1', doplerQuestion 'Which Rod*?'}
                                                                                 alternative
                                                                                         Rod_long
                                                                                         Rod_short

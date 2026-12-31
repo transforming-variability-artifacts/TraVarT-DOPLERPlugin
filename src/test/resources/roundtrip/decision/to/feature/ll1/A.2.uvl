@@ -1,20 +1,20 @@
 features
-        "Root#" {doplerVisibility 'true', doplerRange 'Root', doplerCardinality '1:1', doplerQuestion 'Which Root?'}
+        "Root#" {doplerVisibility 'true', doplerRange 'Root', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which Root?'}
                 alternative
                         Root
                                 mandatory
-                                        "Root*" {doplerVisibility '(getValue(Root#) = Root)', doplerRange 'X | Y | Z', doplerCardinality '1:1', doplerQuestion 'Which Root*?'}
+                                        "Root*" {doplerVisibility '(getValue(Root#) = Root)', doplerRange 'X | Y | Z', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which Root*?'}
                                                 alternative
                                                         X
                                                         Y
                                                         Z
-                                        "Root**" {doplerVisibility '(getValue(Root#) = Root)', doplerRange 'G | H | I', doplerCardinality '1:3', doplerQuestion 'Which Root**?'}
+                                        "Root**" {doplerVisibility '(getValue(Root#) = Root)', doplerRange 'G | H | I', doplerPosition 6, doplerCardinality '1:3', doplerQuestion 'Which Root**?'}
                                                 or
                                                         G
                                                         H
                                                         I
                                 optional
-                                        A {doplerVisibility '(getValue(Root#) = Root)', doplerQuestion 'A?'}
-                                        B {doplerVisibility '(getValue(Root#) = Root)', doplerQuestion 'B?'}
-                                        C {doplerVisibility '(getValue(Root#) = Root)', doplerQuestion 'C?'}
+                                        A {doplerVisibility '(getValue(Root#) = Root)', doplerPosition 1, doplerQuestion 'A?'}
+                                        B {doplerVisibility '(getValue(Root#) = Root)', doplerPosition 2, doplerQuestion 'B?'}
+                                        C {doplerVisibility '(getValue(Root#) = Root)', doplerPosition 3, doplerQuestion 'C?'}
 

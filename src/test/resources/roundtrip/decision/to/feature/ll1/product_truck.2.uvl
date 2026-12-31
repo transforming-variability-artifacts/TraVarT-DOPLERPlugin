@@ -1,22 +1,22 @@
 features
-        "truck_product#" {doplerVisibility 'true', doplerRange 'truck_product', doplerCardinality '1:1', doplerQuestion 'Which truck_product?'}
+        "truck_product#" {doplerVisibility 'true', doplerRange 'truck_product', doplerPosition 5, doplerCardinality '1:1', doplerQuestion 'Which truck_product?'}
                 alternative
                         truck_product
                                 mandatory
-                                        "Body#" {doplerVisibility '(getValue(truck_product#) = truck_product)', doplerRange 'Body', doplerCardinality '1:1', doplerQuestion 'Which Body?'}
+                                        "Body#" {doplerVisibility '(getValue(truck_product#) = truck_product)', doplerRange 'Body', doplerPosition 1, doplerCardinality '1:1', doplerQuestion 'Which Body?'}
                                                 alternative
                                                         Body
                                                                 mandatory
-                                                                        "Body*" {doplerVisibility '(getValue(Body#) = Body)', doplerRange 'Tank | OpenTop | Dumper | StakeBed', doplerCardinality '1:1', doplerQuestion 'Which Body*?'}
+                                                                        "Body*" {doplerVisibility '(getValue(Body#) = Body)', doplerRange 'Tank | OpenTop | Dumper | StakeBed', doplerPosition 2, doplerCardinality '1:1', doplerQuestion 'Which Body*?'}
                                                                                 alternative
                                                                                         Dumper
                                                                                         OpenTop
                                                                                         StakeBed
                                                                                         Tank
-                                        "Cabin#" {doplerVisibility '(getValue(truck_product#) = truck_product)', doplerRange 'Cabin', doplerCardinality '1:1', doplerQuestion 'Which Cabin?'}
+                                        "Cabin#" {doplerVisibility '(getValue(truck_product#) = truck_product)', doplerRange 'Cabin', doplerPosition 3, doplerCardinality '1:1', doplerQuestion 'Which Cabin?'}
                                                 alternative
                                                         Cabin
-                                        "Chassis#" {doplerVisibility '(getValue(truck_product#) = truck_product)', doplerRange 'Chassis', doplerCardinality '1:1', doplerQuestion 'Which Chassis?'}
+                                        "Chassis#" {doplerVisibility '(getValue(truck_product#) = truck_product)', doplerRange 'Chassis', doplerPosition 4, doplerCardinality '1:1', doplerQuestion 'Which Chassis?'}
                                                 alternative
                                                         Chassis
 

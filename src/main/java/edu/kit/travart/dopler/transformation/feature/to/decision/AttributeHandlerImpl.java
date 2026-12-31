@@ -55,7 +55,7 @@ import java.util.Optional;
 /** Implementation of {@link AttributeHandler} */
 public class AttributeHandlerImpl implements AttributeHandler {
 
-    private static final String ATTRIBUTE_DECISION_IDENTIFIER = "%s#%s#Attribute";
+    static final String ATTRIBUTE_DECISION_IDENTIFIER = "%s#%s#Attribute";
 
     private final ConditionCreator conditionCreator;
 
@@ -134,8 +134,7 @@ public class AttributeHandlerImpl implements AttributeHandler {
 
     /** Checks if an attribute stores a property of the original decision, and does not belong to the feature itself. */
     private boolean isMetadata(Attribute<?> attribute) {
-        return Arrays.stream(DecisionProperty.values())
-                .anyMatch(property -> property.getAttributeName().equals(attribute.getName()));
+        return Arrays.stream(DecisionProperty.values()).anyMatch(property -> property.isStoredIn(attribute));
     }
 
     /** This method finds in the {@link Dopler} model the decision, that gets the newly created {@link Rule}. */

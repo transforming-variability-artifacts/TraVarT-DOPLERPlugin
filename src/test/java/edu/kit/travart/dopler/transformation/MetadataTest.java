@@ -20,27 +20,30 @@ import de.vill.main.UVLModelFactory;
 import de.vill.model.Attribute;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
-import de.vill.model.FeatureType;
 import edu.kit.dopler.model.Dopler;
+import edu.kit.travart.dopler.TestUtils;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
-import edu.kit.travart.dopler.transformation.util.DecisionProperty;
+import edu.kit.travart.dopler.transformation.util.FeatureModelComparator;
+import edu.kit.travart.dopler.transformation.util.FeatureModelComparatorImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** With roundtrip, the features store the properties of the original decisions that UVL does not have. */
@@ -66,7 +69,8 @@ class MetadataTest {
         assertEquals("{doplerPosition=2, doplerQuestion=Radio?, doplerVisibility=(getValue(Name) = &apos;KIT&apos;)}",
                 getAttributes(features.get("Radio")));
         assertEquals("{doplerCardinality=1:2, doplerPosition=3, doplerQuestion=Which color?, " +
-                "doplerRange=Red | Blue | Dark green, doplerVisibility=getValue(Radio)}", getAttributes(features.get("Color")));
+                "doplerRange=Red | Blue | Dark green, doplerVisibility=getValue(Radio)}",
+                getAttributes(features.get("Color")));
         assertEquals("{doplerPosition=4, doplerQuestion=Which name?, doplerVisibility=true}",
                 getAttributes(features.get("Name")));
         assertEquals("{}", getAttributes(features.get("Red")));
@@ -97,45 +101,117 @@ class MetadataTest {
         assertFalse(csv.contains("dopler"), csv);
     }
 
-    /** The metadata must be enough to write the original decision model again. */
+    /** The UVL model is written and read again, as if it was stored in a file. */
     @ParameterizedTest
     @MethodSource("findDecisionModels")
-    void metadataAreComplete(Path path) throws Exception {
+    void theOriginalIsRestored(Path path) throws Exception {
         Dopler original = read(Files.readString(path));
-        FeatureModel model = new UVLModelFactory().parse(plugin.getTransformer()
-                .transform(original, "Car", STRATEGY.ROUNDTRIP, false).toString());
+        String uvl = plugin.getTransformer().transform(original, "Car", STRATEGY.ROUNDTRIP, false).toString();
+        assertEquals(plugin.getSerializer().serialize(original), toDopler(uvl, STRATEGY.ROUNDTRIP));
+    }
 
-        String rows = model.getFeatureMap().values().stream()
-                .filter(feature -> !get(feature, DecisionProperty.VISIBILITY).isEmpty())
-                .sorted(Comparator.comparing(feature -> Integer.valueOf(get(feature, DecisionProperty.POSITION))))
-                .map(feature -> createRow(feature) + "\n").collect(Collectors.joining());
+    /** Decisions for attributes have no metadata, so their order can be different. */
+    @Test
+    void decisionsForAttributesAreRestored() throws Exception {
+        String original = toDopler("""
+                features
+                    Car
+                        optional
+                            Radio {price 5}
+                            Name {label 'x'}
+                """, STRATEGY.ROUNDTRIP);
+        String restored = toDopler(toUvl(original, STRATEGY.ROUNDTRIP).toString(), STRATEGY.ROUNDTRIP);
+        assertEquals(plugin.getSerializer().serialize(read(original)).lines().sorted().toList(),
+                restored.lines().sorted().toList());
+    }
 
-        assertEquals(plugin.getSerializer().serialize(original), plugin.getSerializer().serialize(read(HEADER + rows)));
+    /** Other languages can change the order and the parentheses. */
+    @ParameterizedTest
+    @CsvSource(delimiterString = " -> ", quoteCharacter = '"', value = {
+        "Radio => (A | B | C) -> (Radio => ((C | (B)) | A))",
+        "Limit > 5.0 => Radio -> (Limit > 5) => (Radio)",
+        "(Radio & !A) => B -> (!(A) & Radio) => B"
+    })
+    void orderAndParenthesesAreNoChange(String constraint, String other) {
+        String features = """
+                features
+                    Car {x 1, y 'z'}
+                        mandatory
+                            Real Limit
+                        optional
+                            Radio
+                        or
+                            A
+                            B
+                            C
+                constraints
+                    !A | Radio
+                    %s
+                """;
+        String otherOrder = """
+                features
+                    Car {y 'z', x 1.0}
+                        or
+                            C
+                            A
+                            B
+                        optional
+                            Radio
+                        mandatory
+                            Real Limit
+                constraints
+                    %s
+                """;
+        FeatureModelComparator comparator = new FeatureModelComparatorImpl();
+        FeatureModel model = parse(features.formatted(constraint));
+        assertTrue(comparator.isSame(model, parse(otherOrder.formatted(other + "\n    Radio | !(A)"))));
+        assertFalse(comparator.isSame(model, parse(otherOrder.formatted(other))));
+        assertFalse(comparator.isSame(model, parse(features.replace("or\n", "alternative\n").formatted(constraint))));
+        assertFalse(comparator.isSame(model, parse(features.replace("Real", "Integer").formatted(constraint))));
+        assertFalse(comparator.isSame(model, parse(features.replace("x 1", "x 2").formatted(constraint))));
+    }
+
+    /** If anything was changed, the feature model decides, and it is transformed as if there were no metadata. */
+    @ParameterizedTest
+    @CsvSource(delimiterString = " -> ", quoteCharacter = '"', value = {
+        "[1..2] -> [1..3]",
+        "Blue\\n -> Azure\\n",
+        "Radio {doplerV -> Radio {price 5, doplerV",
+        "Limit > 3 => Radio -> Limit > 4 => Radio",
+        "doplerRules 'if -> doplerRules 'when"
+    })
+    void aChangedModelIsTransformedWithoutMetadata(String text, String newText) throws Exception {
+        String uvl = toUvl(CAR, STRATEGY.ROUNDTRIP).toString();
+        String changed = uvl.replaceFirst(Pattern.quote(text.replace("\\n", "\n")),
+                Matcher.quoteReplacement(newText.replace("\\n", "\n")));
+        assertNotEquals(uvl, changed);
+
+        FeatureModel withoutMetadata = parse(changed);
+        TestUtils.toLineWithoutMetadata(withoutMetadata);
+        String expected = toDopler(withoutMetadata.toString(), STRATEGY.ROUNDTRIP);
+        assertEquals(expected, toDopler(changed, STRATEGY.ROUNDTRIP));
+        assertTrue(expected.contains("Radio;Radio?;"), expected);
+        assertFalse(expected.contains("Which name?"), expected);
+    }
+
+    /** UVL has no question, so another one in the metadata still fits to the feature model. */
+    @Test
+    void theQuestionCanBeChanged() throws Exception {
+        String uvl = toUvl(CAR, STRATEGY.ROUNDTRIP).toString().replace("Which name?", "What is your name?");
+        assertEquals(plugin.getSerializer().serialize(read(CAR)).replace("Which name?", "What is your name?"),
+                toDopler(uvl, STRATEGY.ROUNDTRIP));
+    }
+
+    @Test
+    void oneWayIgnoresTheMetadata() throws Exception {
+        String csv = toDopler(toUvl(CAR, STRATEGY.ROUNDTRIP).toString(), STRATEGY.ONE_WAY);
+        assertFalse(csv.contains("Which name?"), csv);
     }
 
     private static List<Path> findDecisionModels() throws IOException {
         try (Stream<Path> files = Files.walk(Path.of("src", "test", "resources", "roundtrip", "decision"))) {
             return files.filter(path -> path.toString().endsWith(".1.csv")).sorted().toList();
         }
-    }
-
-    private String createRow(Feature feature) {
-        String type = "Boolean";
-        if (feature.getAttributes().containsKey(DecisionProperty.CARDINALITY.getAttributeName())) {
-            type = "Enumeration";
-        } else if (null != feature.getFeatureType() && FeatureType.BOOL != feature.getFeatureType()) {
-            type = FeatureType.STRING == feature.getFeatureType() ? "String" : "Double";
-        }
-        String rules = get(feature, DecisionProperty.RULES);
-        return String.join(";", feature.getFeatureName(), get(feature, DecisionProperty.QUESTION), type,
-                "Boolean".equals(type) ? "true | false" : get(feature, DecisionProperty.RANGE),
-                get(feature, DecisionProperty.CARDINALITY), rules.isEmpty() ? "" : "\"" + rules + "\"",
-                get(feature, DecisionProperty.VISIBILITY));
-    }
-
-    private String get(Feature feature, DecisionProperty property) {
-        Attribute<?> attribute = feature.getAttributes().get(property.getAttributeName());
-        return null == attribute ? "" : attribute.getValue().toString().replace("&apos;", "'").replace("&amp;", "&");
     }
 
     private String getAttributes(Feature feature) {
@@ -146,6 +222,14 @@ class MetadataTest {
 
     private FeatureModel toUvl(String csv, STRATEGY strategy) throws Exception {
         return plugin.getTransformer().transform(read(csv), "Car", strategy, false);
+    }
+
+    private String toDopler(String uvl, STRATEGY strategy) throws Exception {
+        return plugin.getSerializer().serialize(plugin.getTransformer().transform(parse(uvl), "Car", strategy, false));
+    }
+
+    private FeatureModel parse(String uvl) {
+        return new UVLModelFactory().parse(uvl);
     }
 
     private Dopler read(String csv) throws Exception {

@@ -349,6 +349,17 @@ The rules for the transformations are the following:
 > if (p.a) {a#name(a)#Attribute = value(a);}
 > ````
 
+> ### Rule 1.5.1 Restoring the original (roundtrip)
+> Let $m$ be a feature model with metadata (see rule 2.6.1).\
+> The original decision model is created from the metadata, and transformed to UVL again. The result is compared with $m$:
+> - When they are the same, then $m$ was not changed, and the original decision model is the result, with all questions, rules and the order of the decisions.
+> - When they are different, then $m$ was changed. It is transformed with the other rules, as if there were no metadata. The configurations are those of the changed model. The questions are lost, and a warning is logged.
+>
+> The order of features, groups, attributes and constraints does not matter, and parentheses that are not needed do not matter either.\
+> The metadata can be changed too, as long as they fit to $m$, e.g., another `doplerQuestion`.\
+> Decisions for attributes (rule 1.4.1) have no metadata. They are created again, so their order can be different.\
+> With one way, the metadata are ignored.
+
 ---
 
 ### Transformation from Dopler decision model to UVL feature model
@@ -838,7 +849,7 @@ The rules for the transformations are the following:
 >                             Blue
 >                             Red
 > ````
-> The transformation from UVL to Dopler does not create attribute decisions (rule 1.4.1) for the metadata. It does not use them yet to restore the original.
+> The way back is described in rule 1.5.1.
 
 ## Contributors
 

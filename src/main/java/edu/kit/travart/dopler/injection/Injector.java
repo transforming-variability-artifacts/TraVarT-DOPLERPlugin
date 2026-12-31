@@ -41,6 +41,8 @@ import edu.kit.travart.dopler.transformation.decision.to.feature.rules.RuleHandl
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.RuleHandlerImpl;
 import edu.kit.travart.dopler.transformation.feature.to.decision.AttributeHandler;
 import edu.kit.travart.dopler.transformation.feature.to.decision.AttributeHandlerImpl;
+import edu.kit.travart.dopler.transformation.feature.to.decision.DecisionModelRestorer;
+import edu.kit.travart.dopler.transformation.feature.to.decision.DecisionModelRestorerImpl;
 import edu.kit.travart.dopler.transformation.feature.to.decision.FeatureAndGroupHandler;
 import edu.kit.travart.dopler.transformation.feature.to.decision.FeatureAndGroupHandlerImpl;
 import edu.kit.travart.dopler.transformation.feature.to.decision.FmToDmTransformer;
@@ -72,6 +74,8 @@ import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.rule.NotNotDnfRule;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 import edu.kit.travart.dopler.transformation.util.FeatureFinderImpl;
+import edu.kit.travart.dopler.transformation.util.FeatureModelComparator;
+import edu.kit.travart.dopler.transformation.util.FeatureModelComparatorImpl;
 
 import java.util.List;
 
@@ -95,8 +99,12 @@ public final class Injector extends AbstractInjector {
         installFmToDm();
         installDmToFm();
 
+        install(FeatureModelComparator.class, new FeatureModelComparatorImpl());
+        install(DecisionModelRestorer.class, new DecisionModelRestorerImpl(getInstance(DoplerDeserializer.class),
+                getInstance(DmToFmTransformer.class), getInstance(FeatureModelComparator.class)));
         install(Transformer.class,
-                new Transformer(getInstance(DmToFmTransformer.class), getInstance(FmToDmTransformer.class)));
+                new Transformer(getInstance(DmToFmTransformer.class), getInstance(FmToDmTransformer.class),
+                        getInstance(DecisionModelRestorer.class)));
     }
 
     private void installDmToFm() {

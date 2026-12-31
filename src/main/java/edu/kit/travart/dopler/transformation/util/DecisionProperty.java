@@ -14,6 +14,8 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.util;
 
+import de.vill.model.Attribute;
+
 /**
  * Properties of a decision that UVL does not have. With roundtrip, the feature of the decision has one attribute for
  * each of them, so that the original decision model is known.
@@ -46,5 +48,16 @@ public enum DecisionProperty {
      */
     public String getAttributeName() {
         return attributeName;
+    }
+
+    /**
+     * Checks if an attribute stores this property of the original decision, and does not belong to the feature itself.
+     *
+     * @param attribute {@link Attribute} to check
+     *
+     * @return true if it has the name for this property
+     */
+    public boolean isStoredIn(Attribute<?> attribute) {
+        return attributeName.equals(attribute.getName());
     }
 }

@@ -34,7 +34,8 @@ import java.util.List;
  */
 public class DoplerDeserializer implements IDeserializer<Dopler> {
 
-    private static final String HEADER = "ID;Question;Type;Range;Cardinality;Constraint/Rule;Visible/relevant if";
+    /** First line of every decision model. */
+    public static final String HEADER = "ID;Question;Type;Range;Cardinality;Constraint/Rule;Visible/relevant if";
     private static final String MODEL_NAME = "MODEL_NAME";
 
     @Override

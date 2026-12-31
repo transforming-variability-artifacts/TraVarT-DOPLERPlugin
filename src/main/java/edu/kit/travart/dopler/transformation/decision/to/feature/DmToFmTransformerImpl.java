@@ -59,8 +59,8 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
         List<IAction> allActions =
                 allRules.stream().flatMap(rule -> rule.getActions().stream()).collect(Collectors.toList());
 
-        Feature rootFeature = treeBuilder.buildTree(allDecisions, allActions, level);
-        Feature newRoot = treeBeautifier.beautify(rootFeature, level);
+        FeatureTree tree = treeBuilder.buildTree(allDecisions, allActions, level);
+        Feature newRoot = treeBeautifier.beautify(tree.root(), level);
 
         FeatureModel featureModel = new FeatureModel();
         featureModel.setRootFeature(newRoot);
@@ -70,7 +70,7 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
         List<Rule> filteredRules =
                 allRules.stream().filter(rule -> new HashSet<>(allActions).containsAll(rule.getActions())).toList();
 
-        ruleHandler.handleRules(featureModel, filteredRules);
+        ruleHandler.handleRules(featureModel, tree.features(), filteredRules);
 
         return featureModel;
     }

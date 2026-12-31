@@ -19,8 +19,7 @@ import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.ImplicationConstraint;
 import edu.kit.dopler.model.basic.Rule;
-import edu.kit.travart.dopler.transformation.util.FeatureFinder;
-import edu.kit.travart.dopler.transformation.util.FeatureIndex;
+import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 
 import java.util.Comparator;
 import java.util.List;
@@ -31,26 +30,20 @@ public class RuleHandlerImpl implements RuleHandler {
 
     private final ConditionHandler conditionHandler;
     private final ActionHandler actionHandler;
-    private final FeatureFinder featureFinder;
 
     /**
      * Constructor of {@link RuleHandlerImpl}.
      *
      * @param conditionHandler {@link ConditionHandler}
      * @param actionHandler    {@link ActionHandler}
-     * @param featureFinder    {@link FeatureFinder}
      */
-    public RuleHandlerImpl(ConditionHandler conditionHandler, ActionHandler actionHandler,
-                           FeatureFinder featureFinder) {
+    public RuleHandlerImpl(ConditionHandler conditionHandler, ActionHandler actionHandler) {
         this.conditionHandler = conditionHandler;
         this.actionHandler = actionHandler;
-        this.featureFinder = featureFinder;
     }
 
     @Override
-    public void handleRules(FeatureModel featureModel, List<Rule> allRules) {
-        //Rules only add constraints, the features stay the same
-        FeatureIndex features = featureFinder.createIndex(featureModel.getRootFeature());
+    public void handleRules(FeatureModel featureModel, DecisionFeatures features, List<Rule> allRules) {
         for (Rule rule : allRules) {
             handleRule(featureModel, features, rule);
         }
@@ -59,9 +52,9 @@ public class RuleHandlerImpl implements RuleHandler {
         featureModel.getOwnConstraints().sort(Comparator.comparing(constraint -> constraint.toString(true, "")));
     }
 
-    private void handleRule(FeatureModel featureModel, FeatureIndex features, Rule rule) {
-        Optional<Constraint> left = conditionHandler.handleCondition(rule.getCondition());
-        Constraint right = actionHandler.createRight(features, rule.getActions());
+    private void handleRule(FeatureModel featureModel, DecisionFeatures features, Rule rule) {
+        Optional<Constraint> left = conditionHandler.handleCondition(features, rule.getCondition());
+        Constraint right = actionHandler.createRight(featureModel, features, rule.getActions());
 
         Constraint newConstraint;
         if (left.isPresent()) {

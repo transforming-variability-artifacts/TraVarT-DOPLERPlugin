@@ -16,6 +16,7 @@
 package edu.kit.travart.dopler.transformation.decision.to.feature.rules;
 
 import at.jku.cps.travart.core.helpers.TraVarTUtils;
+import de.vill.model.Feature;
 import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.GreaterEquationConstraint;
@@ -32,6 +33,7 @@ import edu.kit.dopler.model.expressions.GreaterThan;
 import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.dopler.model.expressions.NOT;
 import edu.kit.dopler.model.expressions.OR;
+import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 
@@ -51,7 +53,7 @@ public class ConditionHandlerImpl implements ConditionHandler {
         this.expressionHandler = expressionHandler;
     }
 
-    private static Optional<Constraint> handleEquals(Equals equals) {
+    private Optional<Constraint> handleEquals(DecisionFeatures features, Equals equals) {
         //TODO: There are probably a lot of other cases here.
 
         //Covers 'getValue(someDecision) = ...'
@@ -59,21 +61,29 @@ public class ConditionHandlerImpl implements ConditionHandler {
 
             // Covers: 'getValue(someDecision) = true' or 'getValue(someDecision) = false'
             if (equals.getRightExpression() instanceof BooleanLiteralExpression booleanLiteralExpression) {
-                String decisionId = decisionValueCallExpression.getDecision().getDisplayId();
+                Constraint literal = createLiteral(features, decisionValueCallExpression);
                 if (booleanLiteralExpression.getLiteral()) {
-                    return Optional.of(TraVarTUtils.createLiteral(decisionId));
+                    return Optional.of(literal);
                 } else {
-                    return Optional.of(new NotConstraint(TraVarTUtils.createLiteral(decisionId)));
+                    return Optional.of(new NotConstraint(literal));
                 }
             }
 
             // Covers: 'getValue(someDecision) = someEnum'
             if (equals.getRightExpression() instanceof EnumeratorLiteralExpression enumeratorLiteralExpression) {
-                return Optional.of(TraVarTUtils.createLiteral(enumeratorLiteralExpression.toString()));
+                String value = enumeratorLiteralExpression.getEnumerationLiteral().getValue();
+                String name = features.findFeature(decisionValueCallExpression.getDecision(), value)
+                        .map(Feature::getFeatureName).orElse(value);
+                return Optional.of(TraVarTUtils.createLiteral(name));
             }
         }
 
         throw new CanNotBeTranslatedException(equals);
+    }
+
+    private Constraint createLiteral(DecisionFeatures features, DecisionValueCallExpression call) {
+        return TraVarTUtils.createLiteral(features.findFeature(call.getDecision()).map(Feature::getFeatureName)
+                .orElse(call.getDecision().getDisplayId()));
     }
 
     private static Optional<Constraint> handleBooleanLiteralExpression(
@@ -88,18 +98,18 @@ public class ConditionHandlerImpl implements ConditionHandler {
     }
 
     @Override
-    public Optional<Constraint> handleCondition(IExpression condition) {
+    public Optional<Constraint> handleCondition(DecisionFeatures features, IExpression condition) {
         //TODO: A lot of cases a missing here.
         return switch (condition) {
-            case NOT not -> handleNot(not);
+            case NOT not -> handleNot(features, not);
             case BooleanLiteralExpression booleanLiteralExpression ->
                     handleBooleanLiteralExpression(booleanLiteralExpression);
-            case Equals equals -> handleEquals(equals);
+            case Equals equals -> handleEquals(features, equals);
             // Covers: 'someDecision', the short form of 'getValue(someDecision) = true'
             case DecisionValueCallExpression call ->
-                    Optional.of(TraVarTUtils.createLiteral(call.getDecision().getDisplayId()));
-            case AND and -> handleAnd(and);
-            case OR or -> handleOr(or);
+                    Optional.of(createLiteral(features, call));
+            case AND and -> handleAnd(features, and);
+            case OR or -> handleOr(features, or);
             case GreaterThan greatherThan -> handleGreaterThen(greatherThan);
             case null, default -> throw new UnexpectedTypeException(condition);
         };
@@ -116,9 +126,9 @@ public class ConditionHandlerImpl implements ConditionHandler {
         return Optional.empty();
     }
 
-    private Optional<Constraint> handleOr(OR or) {
-        Optional<Constraint> left = handleCondition(or.getLeftExpression());
-        Optional<Constraint> right = handleCondition(or.getRightExpression());
+    private Optional<Constraint> handleOr(DecisionFeatures features, OR or) {
+        Optional<Constraint> left = handleCondition(features, or.getLeftExpression());
+        Optional<Constraint> right = handleCondition(features, or.getRightExpression());
 
         if (right.isPresent() && left.isPresent()) {
             return Optional.of(new ParenthesisConstraint(new OrConstraint(left.get(), right.get())));
@@ -127,9 +137,9 @@ public class ConditionHandlerImpl implements ConditionHandler {
         return Optional.empty();
     }
 
-    private Optional<Constraint> handleAnd(AND and) {
-        Optional<Constraint> left = handleCondition(and.getLeftExpression());
-        Optional<Constraint> right = handleCondition(and.getRightExpression());
+    private Optional<Constraint> handleAnd(DecisionFeatures features, AND and) {
+        Optional<Constraint> left = handleCondition(features, and.getLeftExpression());
+        Optional<Constraint> right = handleCondition(features, and.getRightExpression());
 
         if (right.isPresent() && left.isPresent()) {
             return Optional.of(new ParenthesisConstraint(new AndConstraint(left.get(), right.get())));
@@ -138,7 +148,7 @@ public class ConditionHandlerImpl implements ConditionHandler {
         return Optional.empty();
     }
 
-    private Optional<Constraint> handleNot(NOT not) {
-        return handleCondition(not.getOperand()).map(NotConstraint::new);
+    private Optional<Constraint> handleNot(DecisionFeatures features, NOT not) {
+        return handleCondition(features, not.getOperand()).map(NotConstraint::new);
     }
 }

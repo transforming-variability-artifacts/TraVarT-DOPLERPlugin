@@ -30,8 +30,6 @@ import edu.kit.dopler.model.decisions.StringDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
-import edu.kit.travart.dopler.transformation.util.FeatureFinder;
-import edu.kit.travart.dopler.transformation.util.FeatureIndex;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -50,30 +48,30 @@ import static de.vill.model.Group.GroupType.OR;
 /** Implementation of {@link TreeBuilder} */
 public class TreeBuilderImpl implements TreeBuilder {
 
-    static final Pattern ATTRIBUTE_PATTERN = Pattern.compile(".+#.+#Attribute");
+    static final Pattern ATTRIBUTE_PATTERN = Pattern.compile("(.+)#(.+)#Attribute");
     private final ParentFinder parentFinder;
     private final AttributeCreator attributeHandler;
-    private final FeatureFinder featureFinder;
 
     /**
      * Constructor of {@link TreeBuilderImpl}
      *
      * @param parentFinder     {@link ParentFinderImpl}
      * @param attributeHandler {@link AttributeCreator}
-     * @param featureFinder    {@link FeatureFinder}
      */
-    public TreeBuilderImpl(ParentFinder parentFinder, AttributeCreator attributeHandler, FeatureFinder featureFinder) {
+    public TreeBuilderImpl(ParentFinder parentFinder, AttributeCreator attributeHandler) {
         this.parentFinder = parentFinder;
         this.attributeHandler = attributeHandler;
-        this.featureFinder = featureFinder;
     }
 
     @Override
-    public Feature buildTree(List<IDecision<?>> allDecisions, List<IAction> allActions,
-                             IModelTransformer.STRATEGY strategy) {
+    public FeatureTree buildTree(List<IDecision<?>> allDecisions, List<IAction> allActions,
+                                 IModelTransformer.STRATEGY strategy) {
         Feature rootFeature = new Feature(TreeBeautifier.STANDARD_MODEL_NAME);
 
         List<IDecision<?>> attributeDecisions = filterAttributeDecisions(allDecisions);
+
+        ValueNames valueNames = new ValueNames(allDecisions, strategy);
+        DecisionFeatures features = new DecisionFeatures();
 
         //Group the decisions by their type
         List<BooleanDecision> booleanDecisions = filterDecisions(allDecisions, BooleanDecision.class);
@@ -82,10 +80,10 @@ public class TreeBuilderImpl implements TreeBuilder {
         List<StringDecision> stringDecisions = filterDecisions(allDecisions, StringDecision.class);
 
         //Create features from the decisions
-        Map<Feature, IExpression> booleanFeatures = createBooleanFeatures(booleanDecisions);
-        Map<Feature, IExpression> enumFeatures = createEnumFeatures(enumerationDecisions);
-        Map<Feature, IExpression> numberFeatures = createNumberFeatures(numberDecisions);
-        Map<Feature, IExpression> stringFeatures = createStringFeatures(stringDecisions);
+        Map<Feature, IExpression> booleanFeatures = createBooleanFeatures(booleanDecisions, features);
+        Map<Feature, IExpression> enumFeatures = createEnumFeatures(enumerationDecisions, valueNames, features);
+        Map<Feature, IExpression> numberFeatures = createNumberFeatures(numberDecisions, features);
+        Map<Feature, IExpression> stringFeatures = createStringFeatures(stringDecisions, features);
 
         //The allFeatures map has the visibility of each feature
         Map<Feature, IExpression> allFeatures = new LinkedHashMap<>();
@@ -94,21 +92,18 @@ public class TreeBuilderImpl implements TreeBuilder {
         allFeatures.putAll(numberFeatures);
         allFeatures.putAll(stringFeatures);
 
-        //The index finds the parents. Linking only moves features, so the index stays correct
-        FeatureIndex index = featureFinder.createIndex(allFeatures.keySet());
-
         //Link the features together (only top to bottom)
-        linkBooleanFeatures(index, allFeatures, booleanFeatures.keySet(), rootFeature);
-        linkEnumFeatures(index, allFeatures, enumFeatures.keySet(), rootFeature, strategy);
-        linkTypeFeatures(index, allFeatures, numberFeatures.keySet(), rootFeature);
-        linkTypeFeatures(index, allFeatures, stringFeatures.keySet(), rootFeature);
+        linkBooleanFeatures(features, allFeatures, booleanFeatures.keySet(), rootFeature);
+        linkEnumFeatures(features, allFeatures, enumFeatures.keySet(), rootFeature, strategy);
+        linkTypeFeatures(features, allFeatures, numberFeatures.keySet(), rootFeature);
+        linkTypeFeatures(features, allFeatures, stringFeatures.keySet(), rootFeature);
 
         //set links from bottom to top
         setBottomToTopLinks(rootFeature);
 
         attributeHandler.handleAttributeDecisions(attributeDecisions, rootFeature, allActions);
 
-        return rootFeature;
+        return new FeatureTree(rootFeature, features);
     }
 
     /** Filter all attribute decisions out. */
@@ -143,21 +138,23 @@ public class TreeBuilderImpl implements TreeBuilder {
         }
     }
 
-    private void linkTypeFeatures(FeatureIndex index, Map<Feature, IExpression> allFeatures,
+    private void linkTypeFeatures(DecisionFeatures features, Map<Feature, IExpression> allFeatures,
                                   Set<Feature> typeFeatures, Feature rootFeature) {
         for (Feature feature : typeFeatures) {
             Group child = new Group(MANDATORY);
             child.getFeatures().add(feature);
-            Feature parent = parentFinder.getParentFromVisibility(index, allFeatures.get(feature)).orElse(rootFeature);
+            Feature parent = parentFinder.getParentFromVisibility(features, allFeatures.get(feature))
+                    .orElse(rootFeature);
             parent.addChildren(child);
         }
     }
 
-    private void linkEnumFeatures(FeatureIndex index, Map<Feature, IExpression> allFeatures,
+    private void linkEnumFeatures(DecisionFeatures features, Map<Feature, IExpression> allFeatures,
                                   Set<Feature> enumFeatures, Feature rootFeature,
                                   IModelTransformer.STRATEGY strategy) {
         for (Feature feature : enumFeatures) {
-            Feature parent = parentFinder.getParentFromVisibility(index, allFeatures.get(feature)).orElse(rootFeature);
+            Feature parent = parentFinder.getParentFromVisibility(features, allFeatures.get(feature))
+                    .orElse(rootFeature);
 
             switch (strategy) {
                 case ONE_WAY -> {
@@ -175,12 +172,13 @@ public class TreeBuilderImpl implements TreeBuilder {
         }
     }
 
-    private void linkBooleanFeatures(FeatureIndex index, Map<Feature, IExpression> allFeatures,
+    private void linkBooleanFeatures(DecisionFeatures features, Map<Feature, IExpression> allFeatures,
                                      Set<Feature> booleanFeatures, Feature rootFeature) {
         for (Feature feature : booleanFeatures) {
             Group optionalGroup = new Group(OPTIONAL);
             optionalGroup.getFeatures().add(feature);
-            Feature parent = parentFinder.getParentFromVisibility(index, allFeatures.get(feature)).orElse(rootFeature);
+            Feature parent = parentFinder.getParentFromVisibility(features, allFeatures.get(feature))
+                    .orElse(rootFeature);
             parent.addChildren(optionalGroup);
         }
     }
@@ -190,21 +188,25 @@ public class TreeBuilderImpl implements TreeBuilder {
      * decision. The parent of the group has the name of the given decision. The children of the group are the enum
      * values of the decision.
      */
-    private Map<Feature, IExpression> createEnumFeatures(List<EnumerationDecision> enumerationDecisions) {
-        Map<Feature, IExpression> features = new LinkedHashMap<>();
+    private Map<Feature, IExpression> createEnumFeatures(List<EnumerationDecision> enumerationDecisions,
+                                                         ValueNames valueNames, DecisionFeatures features) {
+        Map<Feature, IExpression> visibilities = new LinkedHashMap<>();
         for (EnumerationDecision decision : enumerationDecisions) {
             Feature feature = new Feature(decision.getDisplayId());
             Group group = createGroup(decision);
 
             for (EnumerationLiteral literal : decision.getEnumeration().getEnumerationLiterals()) {
-                group.getFeatures().add(new Feature(literal.getValue()));
+                Feature valueFeature = new Feature(valueNames.createName(decision, literal.getValue()));
+                group.getFeatures().add(valueFeature);
+                features.addValue(decision, literal.getValue(), valueFeature);
             }
 
             feature.addChildren(group);
-            features.put(feature, decision.getVisibilityCondition());
+            features.addDecision(decision, feature);
+            visibilities.put(feature, decision.getVisibilityCondition());
         }
 
-        return features;
+        return visibilities;
     }
 
     /** {@code 1:1} is an alternative group and {@code 1:n} an or group. All others are a group with a cardinality. */
@@ -226,34 +228,40 @@ public class TreeBuilderImpl implements TreeBuilder {
     }
 
     /** For each {@link BooleanDecision} a single {@link Feature} is created. */
-    private Map<Feature, IExpression> createBooleanFeatures(List<BooleanDecision> booleanDecisions) {
-        Map<Feature, IExpression> features = new LinkedHashMap<>();
+    private Map<Feature, IExpression> createBooleanFeatures(List<BooleanDecision> booleanDecisions,
+                                                            DecisionFeatures features) {
+        Map<Feature, IExpression> visibilities = new LinkedHashMap<>();
         for (IDecision<?> decision : booleanDecisions) {
             Feature feature = new Feature(decision.getDisplayId());
-            features.put(feature, decision.getVisibilityCondition());
+            features.addDecision(decision, feature);
+            visibilities.put(feature, decision.getVisibilityCondition());
         }
-        return features;
+        return visibilities;
     }
 
     /** For each given number-decision a single real {@link Feature} is created. */
-    private Map<Feature, IExpression> createNumberFeatures(List<NumberDecision> numberDecisions) {
-        Map<Feature, IExpression> features = new LinkedHashMap<>();
+    private Map<Feature, IExpression> createNumberFeatures(List<NumberDecision> numberDecisions,
+                                                           DecisionFeatures features) {
+        Map<Feature, IExpression> visibilities = new LinkedHashMap<>();
         for (IDecision<?> decision : numberDecisions) {
             Feature feature = new Feature(decision.getDisplayId());
             feature.setFeatureType(FeatureType.REAL);
-            features.put(feature, decision.getVisibilityCondition());
+            features.addDecision(decision, feature);
+            visibilities.put(feature, decision.getVisibilityCondition());
         }
-        return features;
+        return visibilities;
     }
 
     /** For each given string-decision a single string {@link Feature} is created. */
-    private Map<Feature, IExpression> createStringFeatures(List<StringDecision> stringDecisions) {
-        Map<Feature, IExpression> features = new LinkedHashMap<>();
+    private Map<Feature, IExpression> createStringFeatures(List<StringDecision> stringDecisions,
+                                                           DecisionFeatures features) {
+        Map<Feature, IExpression> visibilities = new LinkedHashMap<>();
         for (IDecision<?> decision : stringDecisions) {
             Feature feature = new Feature(decision.getDisplayId());
             feature.setFeatureType(FeatureType.STRING);
-            features.put(feature, decision.getVisibilityCondition());
+            features.addDecision(decision, feature);
+            visibilities.put(feature, decision.getVisibilityCondition());
         }
-        return features;
+        return visibilities;
     }
 }

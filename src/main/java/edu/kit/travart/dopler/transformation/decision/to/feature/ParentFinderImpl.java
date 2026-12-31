@@ -23,7 +23,6 @@ import edu.kit.dopler.model.expressions.EnumeratorLiteralExpression;
 import edu.kit.dopler.model.expressions.Equals;
 import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
-import edu.kit.travart.dopler.transformation.util.FeatureIndex;
 
 import java.util.Optional;
 
@@ -31,7 +30,7 @@ import java.util.Optional;
 public class ParentFinderImpl implements ParentFinder {
 
     @Override
-    public Optional<Feature> getParentFromVisibility(FeatureIndex allFeatures, IExpression visibility) {
+    public Optional<Feature> getParentFromVisibility(DecisionFeatures features, IExpression visibility) {
 
         //covers 'true'
         if (visibility instanceof BooleanLiteralExpression booleanLiteralExpression &&
@@ -41,8 +40,7 @@ public class ParentFinderImpl implements ParentFinder {
 
         //covers 'someDecision', the short form of 'getValue(someDecision) = true'
         if (visibility instanceof DecisionValueCallExpression decisionValueCallExpression) {
-            String name = decisionValueCallExpression.getDecision().getDisplayId();
-            return Optional.of(allFeatures.findFeatureByName(name).orElseThrow());
+            return Optional.of(features.findFeature(decisionValueCallExpression.getDecision()).orElseThrow());
         }
 
         //covers 'getValue(someDecision) = someValue'
@@ -54,10 +52,10 @@ public class ParentFinderImpl implements ParentFinder {
                 IDecision<?> decision = decisionValueCallExpression.getDecision();
 
                 if (right instanceof BooleanLiteralExpression) {
-                    return Optional.of(allFeatures.findFeatureByName(decision.getDisplayId()).orElseThrow());
+                    return Optional.of(features.findFeature(decision).orElseThrow());
                 } else if (right instanceof EnumeratorLiteralExpression enumeratorLiteralExpression) {
                     String value = enumeratorLiteralExpression.getEnumerationLiteral().getValue();
-                    return Optional.of(allFeatures.findFeatureByName(value).orElseThrow());
+                    return Optional.of(features.findFeature(decision, value).orElseThrow());
                 }
             }
         }

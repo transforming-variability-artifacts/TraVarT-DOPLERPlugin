@@ -102,14 +102,12 @@ public final class Injector extends AbstractInjector {
         install(TreeBeautifier.class, new TreeBeautifierImpl(getInstance(FeatureFinder.class)));
         install(AttributeCreator.class, new AttributeCreatorImpl(getInstance(FeatureFinder.class)));
         install(TreeBuilder.class,
-                new TreeBuilderImpl(getInstance(ParentFinder.class), getInstance(AttributeCreator.class),
-                        getInstance(FeatureFinder.class)));
+                new TreeBuilderImpl(getInstance(ParentFinder.class), getInstance(AttributeCreator.class)));
         install(ExpressionHandler.class, new ExpressionHandlerImpl());
         install(ConditionHandler.class, new ConditionHandlerImpl(getInstance(ExpressionHandler.class)));
         install(ActionHandler.class, new ActionHandlerImpl());
         install(RuleHandler.class,
-                new RuleHandlerImpl(getInstance(ConditionHandler.class), getInstance(ActionHandler.class),
-                        getInstance(FeatureFinder.class)));
+                new RuleHandlerImpl(getInstance(ConditionHandler.class), getInstance(ActionHandler.class)));
         install(DmToFmTransformer.class,
                 new DmToFmTransformerImpl(getInstance(TreeBuilder.class), getInstance(RuleHandler.class),
                         getInstance(TreeBeautifier.class)));

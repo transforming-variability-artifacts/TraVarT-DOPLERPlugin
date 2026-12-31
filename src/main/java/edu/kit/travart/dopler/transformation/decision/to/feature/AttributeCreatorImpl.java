@@ -21,6 +21,7 @@ import edu.kit.dopler.model.actions.Enforce;
 import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.values.IValue;
+import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 import edu.kit.travart.dopler.transformation.util.FeatureIndex;
 
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Matcher;
 
 /** Implementation of AttributeCreator. */
 public class AttributeCreatorImpl implements AttributeCreator {
@@ -51,9 +53,13 @@ public class AttributeCreatorImpl implements AttributeCreator {
 
         //Create one attribute for each attribute decision.
         for (IDecision<?> attributeDecision : attributeDecisions) {
-            String[] split = attributeDecision.getDisplayId().split("#");
-            String featureName = split[0];
-            String attributeName = split[1];
+            //The name of the feature can also contain '#', so the last '#' before the attribute counts
+            Matcher matcher = TreeBuilderImpl.ATTRIBUTE_PATTERN.matcher(attributeDecision.getDisplayId());
+            if (!matcher.matches()) {
+                throw new CanNotBeTranslatedException(attributeDecision);
+            }
+            String featureName = matcher.group(1);
+            String attributeName = matcher.group(2);
             IValue<?> attributeValue = findAttributeValue(allActions, featureName, attributeName).orElseThrow();
 
             Feature feature = features.findFeatureByName(featureName).orElseThrow();
@@ -73,13 +79,13 @@ public class AttributeCreatorImpl implements AttributeCreator {
 
             //displayId of the decision of the 'enforce' must match the pattern
             String displayId = enforce.getDecision().getDisplayId();
-            if (!TreeBuilderImpl.ATTRIBUTE_PATTERN.matcher(displayId).matches()) {
+            Matcher matcher = TreeBuilderImpl.ATTRIBUTE_PATTERN.matcher(displayId);
+            if (!matcher.matches()) {
                 continue;
             }
 
             //check if the action is really for the given feature and attribute
-            String[] split = displayId.split("#");
-            if (Objects.equals(split[0], featureName) && Objects.equals(split[1], attributeName)) {
+            if (Objects.equals(matcher.group(1), featureName) && Objects.equals(matcher.group(2), attributeName)) {
                 allActions.remove(action);
                 return Optional.ofNullable(enforce.getValue());
             }

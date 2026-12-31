@@ -20,7 +20,7 @@ import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.ImplicationConstraint;
 import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.basic.Rule;
-import edu.kit.travart.dopler.transformation.util.FeatureIndex;
+import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 
 import java.util.Set;
 
@@ -31,10 +31,11 @@ public interface ActionHandler {
      * Translates the given {@link IAction}s and creates a single {@link Constraint} with it. This {@link Constraint}
      * will be the right side of a {@link ImplicationConstraint}.
      *
-     * @param features {@link FeatureIndex} of the {@link FeatureModel}
-     * @param actions  {@link IAction}s from which the right side is generated
+     * @param featureModel {@link FeatureModel} to which the {@link Constraint} is added
+     * @param features     {@link DecisionFeatures} of the decisions and values
+     * @param actions      {@link IAction}s from which the right side is generated
      *
      * @return Translated {@link Constraint}
      */
-    Constraint createRight(FeatureIndex features, Set<IAction> actions);
+    Constraint createRight(FeatureModel featureModel, DecisionFeatures features, Set<IAction> actions);
 }

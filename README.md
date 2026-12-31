@@ -364,6 +364,35 @@ The rules for the transformations are the following:
 >         String d
 > ````
 
+> ### Rule 2.1.6 Values with the same Name
+> In a decision model, several decisions can have a value with the same name, or a value can have the name of a decision. In UVL, every feature needs its own name.\
+> Let $a$ be a value of the enumeration decision $d$.\
+> When another feature would have the same name, then the feature of $a$ gets the name $d\#a$. All other values keep their name.\
+> With one way, enumeration decisions do not become features, so a value can have the name of an enumeration decision.\
+> E.g., the decision model:
+> |ID|Question|Type|Range|Cardinality|Constraint/Rule|Visible/relevant if  
+> |  --------  |  -------  |  -------  |  -------  |  -------  |  -------  |  -------  | 
+> |Payment|Which payment?|Enumeration|Card \| None|1:1||true
+> |Delivery|Which delivery?|Enumeration|Post \| None|1:1||true
+> |Reason|Reason?|Boolean|true \| false|||Payment.None
+> 
+> is converted into:
+> ````
+> features  
+>     STANDARD_MODEL_NAME  
+>         alternative  
+>             "Delivery#None"  
+>             Post  
+>         alternative  
+>             Card  
+>             "Payment#None"  
+>                 optional  
+>                     Reason
+> ````
+>
+> The visibilities, conditions and actions use the new name too.\
+> UVL needs quotes for names with a `#`, all other names stay without quotes. The character is defined in the constant `ValueNames.DELIMITER`.
+
 > ### Rule 2.2.1 Visibility is $true$
 > Let $d$ be a decision.\
 > Let $v$ be the visibility of $d$.\
@@ -596,7 +625,7 @@ The rules for the transformations are the following:
 > This rule is the inverse of the rules 1.4.1 and 1.4.2.\
 > Let $D$ be a decision.\
 > When the name of $D$ matches the regex `.+#.+#Attribute` and the visibility is $false$, then the decision is used to create an attribute.\
-> The name of $D$ is split at the `#`. The first region is the name of the feature $f$, that gets the attribute $a$. The second region is the name of the attribute $a$.\
+> The name of $D$ is split at the last two `#`, because the name of a feature can also contain a `#`. The first region is the name of the feature $f$, that gets the attribute $a$. The second region is the name of the attribute $a$.\
 > According to rule 1.4.2 there should be a rule at the decision with the name of $f$ that contains the value of $a$.\
 > We can just search for this rule and extract the value of $a$.\
 > With the value of $a$ and the name of $a$, we can create the attribute and add it to the target feature $f$.\

@@ -17,6 +17,7 @@ package edu.kit.travart.dopler.transformation.decision.to.feature.rules;
 
 import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.Feature;
+import de.vill.model.FeatureModel;
 import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.LiteralConstraint;
@@ -26,9 +27,9 @@ import edu.kit.dopler.model.actions.DisAllows;
 import edu.kit.dopler.model.actions.EnumEnforce;
 import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.values.BooleanValue;
+import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 import edu.kit.travart.dopler.transformation.exceptions.FeatureNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
-import edu.kit.travart.dopler.transformation.util.FeatureIndex;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -41,65 +42,59 @@ public class ActionHandlerImpl implements ActionHandler {
 
     /** Create a constraint from the actions. */
     @Override
-    public Constraint createRight(FeatureIndex features, Set<IAction> actions) {
+    public Constraint createRight(FeatureModel featureModel, DecisionFeatures features, Set<IAction> actions) {
         List<IAction> sortedActions = new ArrayList<>(actions);
         sortedActions.sort(Comparator.comparing(Object::toString));
 
         if (1 == sortedActions.size()) {
-            return createRightLiteral(features, sortedActions.getFirst());
+            return createRightLiteral(featureModel, features, sortedActions.getFirst());
         }
 
         return new AndConstraint(
-                sortedActions.stream().map(action -> createRightLiteral(features, action)).toArray(Constraint[]::new));
+                sortedActions.stream().map(action -> createRightLiteral(featureModel, features, action))
+                        .toArray(Constraint[]::new));
     }
 
     /** Create a single constraint from the given {@link IAction}. */
-    private Constraint createRightLiteral(FeatureIndex features, IAction action) {
+    private Constraint createRightLiteral(FeatureModel featureModel, DecisionFeatures features, IAction action) {
         //TODO: Probably some cases are missing here
         return switch (action) {
-            case BooleanEnforce booleanEnforce -> handleBooleanEnforce(features, booleanEnforce);
-            case EnumEnforce enumEnforce -> handleEnumEnforce(features, enumEnforce);
-            case DisAllows disAllows -> handleDisAllows(features, disAllows);
+            case BooleanEnforce booleanEnforce -> handleBooleanEnforce(featureModel, features, booleanEnforce);
+            case EnumEnforce enumEnforce -> handleEnumEnforce(featureModel, features, enumEnforce);
+            case DisAllows disAllows -> handleDisAllows(featureModel, features, disAllows);
             case null, default -> throw new UnexpectedTypeException(action);
         };
     }
 
-    private NotConstraint handleDisAllows(FeatureIndex features, DisAllows disAllows) {
-        String displayId = disAllows.getDisAllowValue().getValue().toString();
-        Optional<Feature> feature = features.findFeatureByName(displayId);
-
-        if (feature.isEmpty()) {
-            throw new FeatureNotPresentException(displayId);
-        }
-
-        return new NotConstraint(TraVarTUtils.createLiteral(feature.get().getFeatureName()));
+    private NotConstraint handleDisAllows(FeatureModel featureModel, DecisionFeatures features, DisAllows disAllows) {
+        String value = disAllows.getDisAllowValue().getValue().toString();
+        return new NotConstraint(
+                createLiteral(featureModel, features.findFeature(disAllows.getDecision(), value), value));
     }
 
-    private LiteralConstraint handleEnumEnforce(FeatureIndex features, EnumEnforce enumEnforce) {
+    private LiteralConstraint handleEnumEnforce(FeatureModel featureModel, DecisionFeatures features,
+                                                EnumEnforce enumEnforce) {
         String value = enumEnforce.getValue().toString();
-        Optional<Feature> feature = features.findFeatureByName(value);
-
-        if (feature.isEmpty()) {
-            throw new FeatureNotPresentException(value);
-        }
-
-        return TraVarTUtils.createLiteral(feature.get().getFeatureName());
+        return createLiteral(featureModel, features.findFeature(enumEnforce.getDecision(), value), value);
     }
 
-    private Constraint handleBooleanEnforce(FeatureIndex features, BooleanEnforce booleanEnforce) {
-        String displayId = booleanEnforce.getDecision().getDisplayId();
-        Optional<Feature> feature = features.findFeatureByName(displayId);
-
-        if (feature.isEmpty()) {
-            throw new FeatureNotPresentException(displayId);
-        }
+    private Constraint handleBooleanEnforce(FeatureModel featureModel, DecisionFeatures features,
+                                            BooleanEnforce booleanEnforce) {
+        LiteralConstraint literal = createLiteral(featureModel, features.findFeature(booleanEnforce.getDecision()),
+                booleanEnforce.getDecision().getDisplayId());
 
         if (booleanEnforce.getValue() instanceof BooleanValue booleanValue && booleanValue.getValue()) {
             //decision = true
-            return TraVarTUtils.createLiteral(feature.get().getFeatureName());
+            return literal;
         } else {
             //decision = false
-            return new NotConstraint(TraVarTUtils.createLiteral(feature.get().getFeatureName()));
+            return new NotConstraint(literal);
         }
+    }
+
+    /** The feature must still be in the model, because not all features stay in the tree. */
+    private LiteralConstraint createLiteral(FeatureModel featureModel, Optional<Feature> feature, String name) {
+        return feature.map(Feature::getFeatureName).filter(featureModel.getFeatureMap()::containsKey)
+                .map(TraVarTUtils::createLiteral).orElseThrow(() -> new FeatureNotPresentException(name));
     }
 }

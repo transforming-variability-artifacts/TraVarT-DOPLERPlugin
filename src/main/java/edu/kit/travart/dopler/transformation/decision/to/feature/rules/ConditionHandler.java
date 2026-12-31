@@ -17,8 +17,10 @@ package edu.kit.travart.dopler.transformation.decision.to.feature.rules;
 
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.ImplicationConstraint;
+import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.basic.Rule;
 import edu.kit.dopler.model.expressions.IExpression;
+import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 
 import java.util.Optional;
 
@@ -29,10 +31,11 @@ public interface ConditionHandler {
      * Translates the given condition from the left side of a rule and creates a {@link Constraint} with it. This
      * {@link Constraint} will be the left side of a {@link ImplicationConstraint}.
      *
+     * @param features  {@link DecisionFeatures} of the {@link Dopler} model
      * @param condition Condition to translate.
      *
      * @return {@link Optional} of the translated {@link Constraint}. An empty {@link Optional} means, that the
      * condition is always true.
      */
-    Optional<Constraint> handleCondition(IExpression condition);
+    Optional<Constraint> handleCondition(DecisionFeatures features, IExpression condition);
 }

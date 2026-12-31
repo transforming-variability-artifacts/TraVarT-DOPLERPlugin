@@ -1,23 +1,23 @@
 features
-        "ASEJ1#"
+        "ASEJ1#" {doplerVisibility 'true', doplerRange 'ASEJ1', doplerCardinality '1:1', doplerQuestion 'Which ASEJ1?'}
                 alternative
                         ASEJ1
                                 mandatory
-                                        "Modes#"
+                                        "Modes#" {doplerVisibility '(getValue(ASEJ1#) = ASEJ1)', doplerRange 'Modes', doplerCardinality '1:1', doplerQuestion 'Which Modes?'}
                                                 alternative
                                                         Modes
                                                                 mandatory
-                                                                        "Modes*"
+                                                                        "Modes*" {doplerVisibility '(getValue(Modes#) = Modes)', doplerRange 'top | horizontal | bottom | vertical', doplerCardinality '1:4', doplerQuestion 'Which Modes*?'}
                                                                                 or
                                                                                         bottom
                                                                                         horizontal
                                                                                         top
                                                                                         vertical
-                                        "Strands#"
+                                        "Strands#" {doplerVisibility '(getValue(ASEJ1#) = ASEJ1)', doplerRange 'Strands', doplerCardinality '1:1', doplerQuestion 'Which Strands?'}
                                                 alternative
                                                         Strands
                                 optional
-                                        Thermal3D
-                                        TopFeeding3D
-                                        UI
+                                        Thermal3D {doplerVisibility '(getValue(ASEJ1#) = ASEJ1)', doplerQuestion 'Thermal3D?'}
+                                        TopFeeding3D {doplerVisibility '(getValue(ASEJ1#) = ASEJ1)', doplerQuestion 'TopFeeding3D?'}
+                                        UI {doplerVisibility '(getValue(ASEJ1#) = ASEJ1)', doplerQuestion 'UI?'}
 

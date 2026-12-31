@@ -1,61 +1,61 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "APL#"
+                        "APL#" {doplerVisibility 'true', doplerRange 'APL', doplerCardinality '1:1', doplerQuestion 'Which APL?'}
                                 alternative
                                         APL
                                                 mandatory
-                                                        "mainAPL#"
+                                                        "mainAPL#" {doplerVisibility '(getValue(APL#) = APL)', doplerRange 'mainAPL', doplerCardinality '1:1', doplerQuestion 'Which mainAPL?'}
                                                                 alternative
                                                                         mainAPL
                                                                                 mandatory
-                                                                                        "Java#"
+                                                                                        "Java#" {doplerVisibility '(getValue(mainAPL#) = mainAPL)', doplerRange 'Java', doplerCardinality '1:1', doplerQuestion 'Which Java?'}
                                                                                                 alternative
                                                                                                         Java
                                                                                                                 mandatory
-                                                                                                                        "mainJava#"
+                                                                                                                        "mainJava#" {doplerVisibility '(getValue(Java#) = Java)', doplerRange 'mainJava', doplerCardinality '1:1', doplerQuestion 'Which mainJava?'}
                                                                                                                                 alternative
                                                                                                                                         mainJava
                                                                                                                                                 mandatory
-                                                                                                                                                        "bali#"
+                                                                                                                                                        "bali#" {doplerVisibility '(getValue(mainJava#) = mainJava)', doplerRange 'bali', doplerCardinality '1:1', doplerQuestion 'Which bali?'}
                                                                                                                                                                 alternative
                                                                                                                                                                         bali
-                                                                                                                                                        "jak2java#"
+                                                                                                                                                        "jak2java#" {doplerVisibility '(getValue(mainJava#) = mainJava)', doplerRange 'jak2java', doplerCardinality '1:1', doplerQuestion 'Which jak2java?'}
                                                                                                                                                                 alternative
                                                                                                                                                                         jak2java
                                                                                                                                                 optional
-                                                                                                                                                        jedi
-                                                                                                                                                        reform
+                                                                                                                                                        jedi {doplerVisibility '(getValue(mainJava#) = mainJava)', doplerQuestion 'jedi?'}
+                                                                                                                                                        reform {doplerVisibility '(getValue(mainJava#) = mainJava)', doplerQuestion 'reform?'}
                                                                                 optional
-                                                                                        Gui
+                                                                                        Gui {doplerVisibility '(getValue(mainAPL#) = mainAPL)', doplerQuestion 'Gui?'}
                                                                                                 mandatory
-                                                                                                        "mainGUI#"
+                                                                                                        "mainGUI#" {doplerVisibility 'getValue(Gui)', doplerRange 'mainGUI', doplerCardinality '1:1', doplerQuestion 'Which mainGUI?'}
                                                                                                                 alternative
                                                                                                                         mainGUI
                                                                                                                                 optional
-                                                                                                                                        guidsl
-                                                                                                                                        me
-                                                                                                                                        web
-                                                                                        Xml
+                                                                                                                                        guidsl {doplerVisibility '(getValue(mainGUI#) = mainGUI)', doplerQuestion 'guidsl?'}
+                                                                                                                                        me {doplerVisibility '(getValue(mainGUI#) = mainGUI)', doplerQuestion 'me?'}
+                                                                                                                                        web {doplerVisibility '(getValue(mainGUI#) = mainGUI)', doplerQuestion 'web?'}
+                                                                                        Xml {doplerVisibility '(getValue(mainAPL#) = mainAPL)', doplerQuestion 'Xml?'}
                                                                                                 mandatory
-                                                                                                        "Xml*"
+                                                                                                        "Xml*" {doplerVisibility 'getValue(Xml)', doplerRange 'xc | xak', doplerCardinality '1:1', doplerQuestion 'Which Xml*?'}
                                                                                                                 alternative
                                                                                                                         xak
                                                                                                                         xc
-                                                                                        aj
+                                                                                        aj {doplerVisibility '(getValue(mainAPL#) = mainAPL)', doplerQuestion 'aj?'}
                                                                                                 mandatory
-                                                                                                        "jak2aj#"
+                                                                                                        "jak2aj#" {doplerVisibility 'getValue(aj)', doplerRange 'jak2aj', doplerCardinality '1:1', doplerQuestion 'Which jak2aj?'}
                                                                                                                 alternative
                                                                                                                         jak2aj
-                                                                                        bc
+                                                                                        bc {doplerVisibility '(getValue(mainAPL#) = mainAPL)', doplerQuestion 'bc?'}
                                                                                                 mandatory
-                                                                                                        "bcjak2java#"
+                                                                                                        "bcjak2java#" {doplerVisibility 'getValue(bc)', doplerRange 'bcjak2java', doplerCardinality '1:1', doplerQuestion 'Which bcjak2java?'}
                                                                                                                 alternative
                                                                                                                         bcjak2java
-                                                                                        cpp
-                                                                                        drc
+                                                                                        cpp {doplerVisibility '(getValue(mainAPL#) = mainAPL)', doplerQuestion 'cpp?'}
+                                                                                        drc {doplerVisibility '(getValue(mainAPL#) = mainAPL)', doplerQuestion 'drc?'}
                 optional
-                        mmatrix
+                        mmatrix {doplerVisibility '(getValue(mainGUI#) = mainGUI)', doplerRules 'if (getValue(bc)) {mmatrix = true;}if (getValue(me)) {mmatrix = true;}', doplerQuestion 'mmatrix?'}
 
 constraints
         (mainGUI & bc) => mmatrix

@@ -1,20 +1,20 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "dm_VaMoS#"
+                        "dm_VaMoS#" {doplerVisibility 'true', doplerRange 'dm_VaMoS', doplerCardinality '1:1', doplerQuestion 'Which dm_VaMoS?'}
                                 alternative
                                         dm_VaMoS
                                                 mandatory
-                                                        "dm_VaMoS*"
+                                                        "dm_VaMoS*" {doplerVisibility '(getValue(dm_VaMoS#) = dm_VaMoS)', doplerRange 'GSM_Protocol_1900 | MP3_Recording | Camera | Audio_Formats', doplerCardinality '1:4', doplerQuestion 'Which dm_VaMoS*?'}
                                                                 or
                                                                         Audio_Formats
                                                                         Camera
                                                                                 mandatory
-                                                                                        "Camera_Resolution#"
+                                                                                        "Camera_Resolution#" {doplerVisibility '(getValue(dm_VaMoS*) = Camera)', doplerRange 'Camera_Resolution', doplerCardinality '1:1', doplerQuestion 'Which Camera_Resolution?'}
                                                                                                 alternative
                                                                                                         Camera_Resolution
                                                                                                                 mandatory
-                                                                                                                        "Camera_Resolution*"
+                                                                                                                        "Camera_Resolution*" {doplerVisibility '(getValue(Camera_Resolution#) = Camera_Resolution)', doplerRange 'T21MP | T5MP | T31MP', doplerCardinality '1:1', doplerQuestion 'Which Camera_Resolution*?'}
                                                                                                                                 alternative
                                                                                                                                         T21MP
                                                                                                                                         T31MP
@@ -22,7 +22,7 @@ features
                                                                         GSM_Protocol_1900
                                                                         MP3_Recording
                 optional
-                        "Audio_Formats*"
+                        "Audio_Formats*" {doplerVisibility '(getValue(dm_VaMoS*) = Audio_Formats)', doplerRange 'WAV | MP3', doplerRules 'if ((getValue(dm_VaMoS*) = MP3_Recording)) {Audio_Formats* = MP3;}', doplerCardinality '1:2', doplerQuestion 'Which Audio_Formats*?'}
                                 or
                                         MP3
                                         WAV

@@ -1,16 +1,16 @@
 features
-        "Sandwich#"
+        "Sandwich#" {doplerVisibility 'true', doplerRange 'Sandwich', doplerCardinality '1:1', doplerQuestion 'Which Sandwich?'}
                 alternative
                         Sandwich
                                 mandatory
-                                        "Bread#"
+                                        "Bread#" {doplerVisibility '(getValue(Sandwich#) = Sandwich)', doplerRange 'Bread', doplerCardinality '1:1', doplerQuestion 'Which Bread?'}
                                                 alternative
                                                         Bread
                                 optional
-                                        Cheese
-                                        Sauce
+                                        Cheese {doplerVisibility '(getValue(Sandwich#) = Sandwich)', doplerQuestion 'Cheese?'}
+                                        Sauce {doplerVisibility '(getValue(Sandwich#) = Sandwich)', doplerQuestion 'Sauce?'}
                                                 mandatory
-                                                        "Sauce*"
+                                                        "Sauce*" {doplerVisibility 'getValue(Sauce)', doplerRange 'Ketchup | Mustard', doplerCardinality '1:1', doplerQuestion 'Which Sauce*?'}
                                                                 alternative
                                                                         Ketchup
                                                                         Mustard

@@ -1,57 +1,57 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "HICSSDM#"
+                        "HICSSDM#" {doplerVisibility 'true', doplerRange 'HICSSDM', doplerCardinality '1:1', doplerQuestion 'Which HICSSDM#?'}
                                 alternative
                                         HICSSDM
                                                 mandatory
-                                                        "SV#"
+                                                        "SV#" {doplerVisibility '(getValue(HICSSDM#) = HICSSDM)', doplerRange 'SV', doplerCardinality '1:1', doplerQuestion 'Which SV#?'}
                                                                 alternative
                                                                         SV
                                                                                 mandatory
-                                                                                        "SV*"
+                                                                                        "SV*" {doplerVisibility '(getValue(SV#) = SV)', doplerRange 'Particular_Packages | Solution', doplerRules 'if (getValue(CV)) {SV* = Particular_Packages;}if (getValue(SV_Particular_Package)) {SV* = Particular_Packages;}if (getValue(SV_Solution)) {SV* = Solution;}', doplerCardinality '1:1', doplerQuestion 'Which SV*?'}
                                                                                                 alternative
                                                                                                         Particular_Packages
                                                                                                         Solution
                                                 optional
-                                                        CV
-                                                        CV_Claims
+                                                        CV {doplerVisibility '(getValue(HICSSDM#) = HICSSDM)', doplerQuestion 'CV?'}
+                                                        CV_Claims {doplerVisibility '(getValue(HICSSDM#) = HICSSDM)', doplerRules 'if ((getValue(CV*) = Claims_Management)) {CV_Claims = true;}', doplerQuestion 'CV_Claims?'}
                                                                 mandatory
-                                                                        "CV_Claims*"
+                                                                        "CV_Claims*" {doplerVisibility 'getValue(CV_Claims)', doplerRange 'journal | task_manager', doplerCardinality '1:2', doplerQuestion 'Which CV_Claims*?'}
                                                                                 or
                                                                                         journal
                                                                                         task_manager
-                                                        CV_Customer
+                                                        CV_Customer {doplerVisibility '(getValue(HICSSDM#) = HICSSDM)', doplerRules 'if ((getValue(CV*) = Customer_Management)) {CV_Customer = true;}', doplerQuestion 'CV_Customer?'}
                                                                 mandatory
-                                                                        "CV_Customer*"
+                                                                        "CV_Customer*" {doplerVisibility 'getValue(CV_Customer)', doplerRange 'mail | phone', doplerCardinality '1:2', doplerQuestion 'Which CV_Customer*?'}
                                                                                 or
                                                                                         mail
                                                                                         phone
-                                                        CV_Documents
+                                                        CV_Documents {doplerVisibility '(getValue(HICSSDM#) = HICSSDM)', doplerRules 'if ((getValue(CV*) = Document_Management)) {CV_Documents = true;}', doplerQuestion 'CV_Documents?'}
                                                                 mandatory
-                                                                        "CV_Documents*"
+                                                                        "CV_Documents*" {doplerVisibility 'getValue(CV_Documents)', doplerRange 'archive | import_external | read_existing | scan_new', doplerCardinality '1:4', doplerQuestion 'Which CV_Documents*?'}
                                                                                 or
                                                                                         archive
                                                                                         import_external
                                                                                         read_existing
                                                                                         scan_new
-                                                        SV_Particular_Package
+                                                        SV_Particular_Package {doplerVisibility '(getValue(HICSSDM#) = HICSSDM)', doplerQuestion 'SV_Particular_Package?'}
                                                                 mandatory
-                                                                        "SV_Particular_Package*"
+                                                                        "SV_Particular_Package*" {doplerVisibility 'getValue(SV_Particular_Package)', doplerRange 'Docs | Else | Label_Printing | Organizer | Standard_Letter', doplerCardinality '1:5', doplerQuestion 'Which SV_Particular_Package*?'}
                                                                                 or
                                                                                         Docs
                                                                                         Else
                                                                                         Label_Printing
                                                                                         Organizer
                                                                                         Standard_Letter
-                                                        SV_Solution
+                                                        SV_Solution {doplerVisibility '(getValue(HICSSDM#) = HICSSDM)', doplerQuestion 'SV_Solution?'}
                                                                 mandatory
-                                                                        "SV_Solution*"
+                                                                        "SV_Solution*" {doplerVisibility 'getValue(SV_Solution)', doplerRange 'BMD | BMDCRM', doplerCardinality '1:1', doplerQuestion 'Which SV_Solution*?'}
                                                                                 alternative
                                                                                         BMD
                                                                                         BMDCRM
                 optional
-                        "CV*"
+                        "CV*" {doplerVisibility 'getValue(CV)', doplerRange 'Claims_Management | Customer_Management | Document_Management', doplerRules 'if (getValue(CV_Claims)) {CV* = Claims_Management;SV* = Particular_Packages;}if (getValue(CV_Customer)) {CV* = Customer_Management;SV* = Particular_Packages;}if (getValue(CV_Documents)) {CV* = Document_Management;SV* = Particular_Packages;}', doplerCardinality '1:3', doplerQuestion 'Which CV*?'}
                                 or
                                         Claims_Management
                                         Customer_Management

@@ -1,17 +1,17 @@
 features
-        "Accessibility#"
+        "Accessibility#" {doplerVisibility 'true', doplerRange 'Accessibility', doplerCardinality '1:1', doplerQuestion 'Which Accessibility?'}
                 alternative
                         Accessibility
                                 mandatory
-                                        "Accessibility*"
+                                        "Accessibility*" {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRange 'ConfigureVoiceRecognition | MakeTheKeyboardEasierToUse | Readability | MAkeTheMouseEasyToUse', doplerCardinality '1:4', doplerQuestion 'Which Accessibility*?'}
                                                 or
                                                         ConfigureVoiceRecognition
                                                                 mandatory
-                                                                        "ConfigureVoiceRecognition*"
+                                                                        "ConfigureVoiceRecognition*" {doplerVisibility '(getValue(Accessibility*) = ConfigureVoiceRecognition)', doplerRange 'RunTheLearningModuleOfYourVoice | StartVoiceRecognition | VoiceRecognitionTutorial | ConfigureTheMicrophone', doplerCardinality '1:4', doplerQuestion 'Which ConfigureVoiceRecognition*?'}
                                                                                 or
                                                                                         ConfigureTheMicrophone
                                                                                                 mandatory
-                                                                                                        "ConfigureTheMicrophone*"
+                                                                                                        "ConfigureTheMicrophone*" {doplerVisibility '(getValue(ConfigureVoiceRecognition*) = ConfigureTheMicrophone)', doplerRange 'Other_ | MicrophoneOnHeadphones_ | OfficeMicrophone_', doplerCardinality '1:1', doplerQuestion 'Which ConfigureTheMicrophone*?'}
                                                                                                                 alternative
                                                                                                                         MicrophoneOnHeadphones_
                                                                                                                         OfficeMicrophone_
@@ -19,7 +19,7 @@ features
                                                                                         RunTheLearningModuleOfYourVoice
                                                                                         StartVoiceRecognition
                                                                                                 mandatory
-                                                                                                        "StartVoiceRecognition*"
+                                                                                                        "StartVoiceRecognition*" {doplerVisibility '(getValue(ConfigureVoiceRecognition*) = StartVoiceRecognition)', doplerRange 'OfficeMicrophone | MicrophoneOnHeadphones | Other', doplerCardinality '1:1', doplerQuestion 'Which StartVoiceRecognition*?'}
                                                                                                                 alternative
                                                                                                                         MicrophoneOnHeadphones
                                                                                                                         OfficeMicrophone
@@ -28,61 +28,61 @@ features
                                                         MAkeTheMouseEasyToUse
                                                         MakeTheKeyboardEasierToUse
                                                                 mandatory
-                                                                        "MakeTheKeyboardEasierToUse*"
+                                                                        "MakeTheKeyboardEasierToUse*" {doplerVisibility '(getValue(Accessibility*) = MakeTheKeyboardEasierToUse)', doplerRange 'ControlTheMouseWithTheKeyboard_ | MakeEntryEasier', doplerCardinality '1:2', doplerQuestion 'Which MakeTheKeyboardEasierToUse*?'}
                                                                                 or
                                                                                         ControlTheMouseWithTheKeyboard_
                                                                                                 mandatory
-                                                                                                        "ActivateMouseKeys#"
+                                                                                                        "ActivateMouseKeys#" {doplerVisibility '(getValue(MakeTheKeyboardEasierToUse*) = ControlTheMouseWithTheKeyboard_)', doplerRange 'ActivateMouseKeys', doplerCardinality '1:1', doplerQuestion 'Which ActivateMouseKeys?'}
                                                                                                                 alternative
                                                                                                                         ActivateMouseKeys
                                                                                         MakeEntryEasier
                                                                                                 mandatory
-                                                                                                        "MakeEntryEasier*"
+                                                                                                        "MakeEntryEasier*" {doplerVisibility '(getValue(MakeTheKeyboardEasierToUse*) = MakeEntryEasier)', doplerRange 'ActivateTheToggleButtons | ActivateRetentiveKeys | ActivateTheFilterKeys', doplerCardinality '1:3', doplerQuestion 'Which MakeEntryEasier*?'}
                                                                                                                 or
                                                                                                                         ActivateRetentiveKeys
                                                                                                                         ActivateTheFilterKeys
                                                                                                                         ActivateTheToggleButtons
                                                         Readability
                                                                 mandatory
-                                                                        "Readability*"
+                                                                        "Readability*" {doplerVisibility '(getValue(Accessibility*) = Readability)', doplerRange 'HearTextAndDescriptionReadAloud | EnlargeTheItemDisplayedOnTheScreen | EasyOnScreenPlayback | HighContrast', doplerCardinality '1:4', doplerQuestion 'Which Readability*?'}
                                                                                 or
                                                                                         EasyOnScreenPlayback
                                                                                                 mandatory
-                                                                                                        "EasyOnScreenPlayback_1#"
+                                                                                                        "EasyOnScreenPlayback_1#" {doplerVisibility '(getValue(Readability*) = EasyOnScreenPlayback)', doplerRange 'EasyOnScreenPlayback_1', doplerCardinality '1:1', doplerQuestion 'Which EasyOnScreenPlayback_1?'}
                                                                                                                 alternative
                                                                                                                         EasyOnScreenPlayback_1
                                                                                                                                 mandatory
-                                                                                                                                        "EasyOnScreenPlayback_1*"
+                                                                                                                                        "EasyOnScreenPlayback_1*" {doplerVisibility '(getValue(EasyOnScreenPlayback_1#) = EasyOnScreenPlayback_1)', doplerRange 'AverageOneHundredAndTwentyFivePerCent | SmallOneHundredPerCent', doplerCardinality '1:1', doplerQuestion 'Which EasyOnScreenPlayback_1*?'}
                                                                                                                                                 alternative
                                                                                                                                                         AverageOneHundredAndTwentyFivePerCent
                                                                                                                                                         SmallOneHundredPerCent
                                                                                                 optional
-                                                                                                        MagnifyingGlass
+                                                                                                        MagnifyingGlass {doplerVisibility '(getValue(Readability*) = EasyOnScreenPlayback)', doplerQuestion 'MagnifyingGlass?'}
                                                                                                                 mandatory
-                                                                                                                        "MagnifyingGlass_1#"
+                                                                                                                        "MagnifyingGlass_1#" {doplerVisibility 'getValue(MagnifyingGlass)', doplerRange 'MagnifyingGlass_1', doplerCardinality '1:1', doplerQuestion 'Which MagnifyingGlass_1?'}
                                                                                                                                 alternative
                                                                                                                                         MagnifyingGlass_1
                                                                                                                                                 mandatory
-                                                                                                                                                        "MagnifyingGlass_1*"
+                                                                                                                                                        "MagnifyingGlass_1*" {doplerVisibility '(getValue(MagnifyingGlass_1#) = MagnifyingGlass_1)', doplerRange 'ZoomOutOneHundredPercent | ZoomInOneThousandSixHundredPerCent', doplerCardinality '1:1', doplerQuestion 'Which MagnifyingGlass_1*?'}
                                                                                                                                                                 alternative
                                                                                                                                                                         ZoomInOneThousandSixHundredPerCent
                                                                                                                                                                         ZoomOutOneHundredPercent
                                                                                                                 optional
-                                                                                                                        Display_
+                                                                                                                        Display_ {doplerVisibility 'getValue(MagnifyingGlass)', doplerQuestion 'Display_?'}
                                                                                                                                 mandatory
-                                                                                                                                        "Display_*"
+                                                                                                                                        "Display_*" {doplerVisibility 'getValue(Display_)', doplerRange 'FullScreenPreview | FullScreen | MagnifyingGlass_ | Anchor', doplerCardinality '1:1', doplerQuestion 'Which Display_*?'}
                                                                                                                                                 alternative
                                                                                                                                                         Anchor
                                                                                                                                                         FullScreen
                                                                                                                                                         FullScreenPreview
                                                                                                                                                         MagnifyingGlass_
-                                                                                                                        Parameter
+                                                                                                                        Parameter {doplerVisibility 'getValue(MagnifyingGlass)', doplerQuestion 'Parameter?'}
                                                                                                                                 mandatory
-                                                                                                                                        "Parameter*"
+                                                                                                                                        "Parameter*" {doplerVisibility 'getValue(Parameter)', doplerRange 'TheMagnifyingGlassMustFollowTheInsertionPointOfTheText | FollowTheMousePointer | TrackSelectedItemThroughKeyboard | DisplayorFactorWhenZooming | EnableColorInversion', doplerCardinality '1:5', doplerQuestion 'Which Parameter*?'}
                                                                                                                                                 or
                                                                                                                                                         DisplayorFactorWhenZooming
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "DisplayorFactorWhenZooming*"
+                                                                                                                                                                        "DisplayorFactorWhenZooming*" {doplerVisibility '(getValue(Parameter*) = DisplayorFactorWhenZooming)', doplerRange 'LessTwentyFivePerCent | MoreFourHundredPerCent', doplerCardinality '1:1', doplerQuestion 'Which DisplayorFactorWhenZooming*?'}
                                                                                                                                                                                 alternative
                                                                                                                                                                                         LessTwentyFivePerCent
                                                                                                                                                                                         MoreFourHundredPerCent
@@ -92,21 +92,21 @@ features
                                                                                                                                                         TrackSelectedItemThroughKeyboard
                                                                                         EnlargeTheItemDisplayedOnTheScreen
                                                                                                 mandatory
-                                                                                                        "EnlargeTheItemDisplayedOnTheScreen*"
+                                                                                                        "EnlargeTheItemDisplayedOnTheScreen*" {doplerVisibility '(getValue(Readability*) = EnlargeTheItemDisplayedOnTheScreen)', doplerRange 'AdjustTextCleartype | SetCustomTextSize | ColorCalibration | AdjustTheResolution', doplerCardinality '1:4', doplerQuestion 'Which EnlargeTheItemDisplayedOnTheScreen*?'}
                                                                                                                 or
                                                                                                                         AdjustTextCleartype
                                                                                                                         AdjustTheResolution
                                                                                                                                 mandatory
-                                                                                                                                        "AdjustTheResolution*"
+                                                                                                                                        "AdjustTheResolution*" {doplerVisibility '(getValue(EnlargeTheItemDisplayedOnTheScreen*) = AdjustTheResolution)', doplerRange 'Display | Resolution', doplerCardinality '1:2', doplerQuestion 'Which AdjustTheResolution*?'}
                                                                                                                                                 or
                                                                                                                                                         Display
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "GenericPlugAndPlayMonitorOnStandardVGAGraphicsCard#"
+                                                                                                                                                                        "GenericPlugAndPlayMonitorOnStandardVGAGraphicsCard#" {doplerVisibility '(getValue(AdjustTheResolution*) = Display)', doplerRange 'GenericPlugAndPlayMonitorOnStandardVGAGraphicsCard', doplerCardinality '1:1', doplerQuestion 'Which GenericPlugAndPlayMonitorOnStandardVGAGraphicsCard?'}
                                                                                                                                                                                 alternative
                                                                                                                                                                                         GenericPlugAndPlayMonitorOnStandardVGAGraphicsCard
                                                                                                                                                         Resolution
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "Resolution*"
+                                                                                                                                                                        "Resolution*" {doplerVisibility '(getValue(AdjustTheResolution*) = Resolution)', doplerRange 'R800x600 | R1366x768 | R1024x768', doplerCardinality '1:1', doplerQuestion 'Which Resolution*?'}
                                                                                                                                                                                 alternative
                                                                                                                                                                                         R1024x768
                                                                                                                                                                                         R1366x768
@@ -115,17 +115,17 @@ features
                                                                                                                         SetCustomTextSize
                                                                                         HearTextAndDescriptionReadAloud
                                                                                                 mandatory
-                                                                                                        "HearTextAndDescriptionReadAloud*"
+                                                                                                        "HearTextAndDescriptionReadAloud*" {doplerVisibility '(getValue(Readability*) = HearTextAndDescriptionReadAloud)', doplerRange 'EnableAudioDescription | ActivateTheNarrator', doplerCardinality '1:2', doplerQuestion 'Which HearTextAndDescriptionReadAloud*?'}
                                                                                                                 or
                                                                                                                         ActivateTheNarrator
                                                                                                                         EnableAudioDescription
                                                                                         HighContrast
                                                                                                 mandatory
-                                                                                                        "HighContrast*"
+                                                                                                        "HighContrast*" {doplerVisibility '(getValue(Readability*) = HighContrast)', doplerRange 'AeroTheme | BasicThemeAndContrast', doplerCardinality '1:1', doplerQuestion 'Which HighContrast*?'}
                                                                                                                 alternative
                                                                                                                         AeroTheme
                                                                                                                                 mandatory
-                                                                                                                                        "AeroTheme*"
+                                                                                                                                        "AeroTheme*" {doplerVisibility '(getValue(HighContrast*) = AeroTheme)', doplerRange 'Architecture | Characters | Nature | Landscape | Windows7 | Scene', doplerCardinality '1:1', doplerQuestion 'Which AeroTheme*?'}
                                                                                                                                                 alternative
                                                                                                                                                         Architecture
                                                                                                                                                         Characters
@@ -135,7 +135,7 @@ features
                                                                                                                                                         Windows7
                                                                                                                         BasicThemeAndContrast
                                                                                                                                 mandatory
-                                                                                                                                        "BasicThemeAndContrast*"
+                                                                                                                                        "BasicThemeAndContrast*" {doplerVisibility '(getValue(HighContrast*) = BasicThemeAndContrast)', doplerRange 'HighWhiteContrast | HighBlackContrast | HighContrastNumber2 | HighContrastNumber1 | ClassicWindows', doplerCardinality '1:1', doplerQuestion 'Which BasicThemeAndContrast*?'}
                                                                                                                                                 alternative
                                                                                                                                                         ClassicWindows
                                                                                                                                                         HighBlackContrast

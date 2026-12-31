@@ -1,35 +1,35 @@
 features
-        "eshop#"
+        "eshop#" {doplerVisibility 'true', doplerRange 'eshop', doplerCardinality '1:1', doplerQuestion 'Which eshop?'}
                 alternative
                         eshop
                                 mandatory
-                                        "catalogo#"
+                                        "catalogo#" {doplerVisibility '(getValue(eshop#) = eshop)', doplerRange 'catalogo', doplerCardinality '1:1', doplerQuestion 'Which catalogo?'}
                                                 alternative
                                                         catalogo
-                                        "pago#"
+                                        "pago#" {doplerVisibility '(getValue(eshop#) = eshop)', doplerRange 'pago', doplerCardinality '1:1', doplerQuestion 'Which pago?'}
                                                 alternative
                                                         pago
                                                                 mandatory
-                                                                        "pago*"
+                                                                        "pago*" {doplerVisibility '(getValue(pago#) = pago)', doplerRange 'transferencias | tarjetacredito', doplerCardinality '1:2', doplerQuestion 'Which pago*?'}
                                                                                 or
                                                                                         tarjetacredito
                                                                                         transferencias
-                                        "seguridad#"
+                                        "seguridad#" {doplerVisibility '(getValue(eshop#) = eshop)', doplerRange 'seguridad', doplerCardinality '1:1', doplerQuestion 'Which seguridad?'}
                                                 alternative
                                                         seguridad
                                                                 mandatory
-                                                                        "seguridad*"
+                                                                        "seguridad*" {doplerVisibility '(getValue(seguridad#) = seguridad)', doplerRange 'alta | estandar', doplerRules 'if ((getValue(pago*) = tarjetacredito)) {seguridad* = alta;}', doplerCardinality '1:1', doplerQuestion 'Which seguridad*?'}
                                                                                 alternative
                                                                                         alta
                                                                                         estandar
                                 optional
-                                        buscador
+                                        buscador {doplerVisibility '(getValue(eshop#) = eshop)', doplerRules 'if (true) {buscador = true;}', doplerQuestion 'buscador?'}
                                                 mandatory
-                                                        "register#"
+                                                        "register#" {doplerVisibility 'getValue(buscador)', doplerRange 'register', doplerCardinality '1:1', doplerQuestion 'Which register?'}
                                                                 alternative
                                                                         register
                                                 optional
-                                                        reportepublico
+                                                        reportepublico {doplerVisibility 'getValue(buscador)', doplerRules 'if ((getValue(seguridad*) = alta)) {reportepublico = false;}', doplerQuestion 'reportepublico?'}
 
 constraints
         (buscador & alta) => !reportepublico

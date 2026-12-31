@@ -1,30 +1,30 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "VIRTUAL_ROOT#"
+                        "VIRTUAL_ROOT#" {doplerVisibility 'true', doplerRange 'VIRTUAL_ROOT', doplerCardinality '1:1', doplerQuestion 'Which VIRTUAL_ROOT?'}
                                 alternative
                                         VIRTUAL_ROOT
                                                 mandatory
-                                                        "VIRTUAL_ROOT*"
+                                                        "VIRTUAL_ROOT*" {doplerVisibility '(getValue(VIRTUAL_ROOT#) = VIRTUAL_ROOT)', doplerRange 'ALL | DK | DK_modelconverter | CW_resolution_height | ProprietaryTools | CW_resolution_width | SERVER | DK_sharepoint | CW | PK', doplerRules 'if ((getValue(VIRTUAL_ROOT*) = ALL)) {VIRTUAL_ROOT* = CW;}if ((getValue(VIRTUAL_ROOT*) = ALL)) {VIRTUAL_ROOT* = DK;}if ((getValue(VIRTUAL_ROOT*) = ALL)) {VIRTUAL_ROOT* = PK;}', doplerCardinality '1:10', doplerQuestion 'Which VIRTUAL_ROOT*?'}
                                                                 or
                                                                         ALL
                                                                         CW
                                                                                 optional
-                                                                                        CW_authentication
-                                                                                        CW_autogenerate
-                                                                                        CW_decisionboard
-                                                                                        CW_documenation
-                                                                                        CW_flatfilegenerator
-                                                                                        CW_guidance
+                                                                                        CW_authentication {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_authentication?'}
+                                                                                        CW_autogenerate {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_autogenerate?'}
+                                                                                        CW_decisionboard {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_decisionboard?'}
+                                                                                        CW_documenation {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_documenation?'}
+                                                                                        CW_flatfilegenerator {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_flatfilegenerator?'}
+                                                                                        CW_guidance {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_guidance?'}
                                                                                                 mandatory
-                                                                                                        "CW_guidance*"
+                                                                                                        "CW_guidance*" {doplerVisibility 'getValue(CW_guidance)', doplerRange 'After_first_selection | Always', doplerCardinality '1:1', doplerQuestion 'Which CW_guidance*?'}
                                                                                                                 alternative
                                                                                                                         After_first_selection
                                                                                                                         Always
-                                                                                        CW_requirementsView
-                                                                                        CW_resolution
+                                                                                        CW_requirementsView {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_requirementsView?'}
+                                                                                        CW_resolution {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_resolution?'}
                                                                                                 mandatory
-                                                                                                        "CW_resolution*"
+                                                                                                        "CW_resolution*" {doplerVisibility 'getValue(CW_resolution)', doplerRange 'p1400x1050 | p800x600 | p1280x1024 | p1900x1080 | p1024x768 | p1600x1200', doplerCardinality '1:1', doplerQuestion 'Which CW_resolution*?'}
                                                                                                                 alternative
                                                                                                                         p1024x768
                                                                                                                         p1280x1024
@@ -32,43 +32,43 @@ features
                                                                                                                         p1600x1200
                                                                                                                         p1900x1080
                                                                                                                         p800x600
-                                                                                        CW_sharepoint
-                                                                                        CW_views
+                                                                                        CW_sharepoint {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_sharepoint?'}
+                                                                                        CW_views {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_views?'}
                                                                                                 mandatory
-                                                                                                        "CW_views*"
+                                                                                                        "CW_views*" {doplerVisibility 'getValue(CW_views)', doplerRange 'Table_based | Tree_based | Graph_based', doplerCardinality '1:3', doplerQuestion 'Which CW_views*?'}
                                                                                                                 or
                                                                                                                         Graph_based
                                                                                                                         Table_based
                                                                                                                         Tree_based
-                                                                                        CW_wordgenerator
+                                                                                        CW_wordgenerator {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW)', doplerQuestion 'CW_wordgenerator?'}
                                                                                                 optional
-                                                                                                        CW_wordgenerator_wordAddIn
+                                                                                                        CW_wordgenerator_wordAddIn {doplerVisibility 'getValue(CW_wordgenerator)', doplerQuestion 'CW_wordgenerator_wordAddIn?'}
                                                                         CW_resolution_height
                                                                         CW_resolution_width
                                                                         DK
                                                                                 optional
-                                                                                        DK_builder
-                                                                                        DK_merger
-                                                                                        DK_metamodelling
-                                                                                        DK_rulelang_editor
+                                                                                        DK_builder {doplerVisibility '(getValue(VIRTUAL_ROOT*) = DK)', doplerQuestion 'DK_builder?'}
+                                                                                        DK_merger {doplerVisibility '(getValue(VIRTUAL_ROOT*) = DK)', doplerQuestion 'DK_merger?'}
+                                                                                        DK_metamodelling {doplerVisibility '(getValue(VIRTUAL_ROOT*) = DK)', doplerQuestion 'DK_metamodelling?'}
+                                                                                        DK_rulelang_editor {doplerVisibility '(getValue(VIRTUAL_ROOT*) = DK)', doplerQuestion 'DK_rulelang_editor?'}
                                                                         DK_modelconverter
                                                                         DK_sharepoint
                                                                         PK
                                                                         ProprietaryTools
                                                                         SERVER
                 optional
-                        CW_resolution_height_1024
-                        CW_resolution_height_1050
-                        CW_resolution_height_1080
-                        CW_resolution_height_1200
-                        CW_resolution_height_600
-                        CW_resolution_height_768
-                        CW_resolution_width_1024
-                        CW_resolution_width_1280
-                        CW_resolution_width_1400
-                        CW_resolution_width_1600
-                        CW_resolution_width_1900
-                        CW_resolution_width_800
+                        CW_resolution_height_1024 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_height)', doplerRules 'if ((getValue(CW_resolution*) = p1280x1024)) {CW_resolution_height_1024 = true;}', doplerQuestion 'CW_resolution_height_1024?'}
+                        CW_resolution_height_1050 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_height)', doplerRules 'if ((getValue(CW_resolution*) = p1400x1050)) {CW_resolution_height_1050 = true;}', doplerQuestion 'CW_resolution_height_1050?'}
+                        CW_resolution_height_1080 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_height)', doplerRules 'if ((getValue(CW_resolution*) = p1900x1080)) {CW_resolution_height_1080 = true;}', doplerQuestion 'CW_resolution_height_1080?'}
+                        CW_resolution_height_1200 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_height)', doplerRules 'if ((getValue(CW_resolution*) = p1600x1200)) {CW_resolution_height_1200 = true;}', doplerQuestion 'CW_resolution_height_1200?'}
+                        CW_resolution_height_600 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_height)', doplerRules 'if ((getValue(CW_resolution*) = p800x600)) {CW_resolution_height_600 = true;}', doplerQuestion 'CW_resolution_height_600?'}
+                        CW_resolution_height_768 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_height)', doplerRules 'if ((getValue(CW_resolution*) = p1024x768)) {CW_resolution_height_768 = true;}', doplerQuestion 'CW_resolution_height_768?'}
+                        CW_resolution_width_1024 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_width)', doplerRules 'if ((getValue(CW_resolution*) = p1024x768)) {CW_resolution_width_1024 = true;}', doplerQuestion 'CW_resolution_width_1024?'}
+                        CW_resolution_width_1280 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_width)', doplerRules 'if ((getValue(CW_resolution*) = p1280x1024)) {CW_resolution_width_1280 = true;}', doplerQuestion 'CW_resolution_width_1280?'}
+                        CW_resolution_width_1400 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_width)', doplerRules 'if ((getValue(CW_resolution*) = p1400x1050)) {CW_resolution_width_1400 = true;}', doplerQuestion 'CW_resolution_width_1400?'}
+                        CW_resolution_width_1600 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_width)', doplerRules 'if ((getValue(CW_resolution*) = p1600x1200)) {CW_resolution_width_1600 = true;}', doplerQuestion 'CW_resolution_width_1600?'}
+                        CW_resolution_width_1900 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_width)', doplerRules 'if ((getValue(CW_resolution*) = p1900x1080)) {CW_resolution_width_1900 = true;}', doplerQuestion 'CW_resolution_width_1900?'}
+                        CW_resolution_width_800 {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CW_resolution_width)', doplerRules 'if ((getValue(CW_resolution*) = p800x600)) {CW_resolution_width_800 = true;}', doplerQuestion 'CW_resolution_width_800?'}
 
 constraints
         (CW_resolution_height & p1024x768) => CW_resolution_height_768

@@ -1,19 +1,19 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "GPL#"
+                        "GPL#" {doplerVisibility 'true', doplerRange 'GPL', doplerCardinality '1:1', doplerQuestion 'Which GPL?'}
                                 alternative
                                         GPL
                                                 mandatory
-                                                        "MainGpl#"
+                                                        "MainGpl#" {doplerVisibility '(getValue(GPL#) = GPL)', doplerRange 'MainGpl', doplerCardinality '1:1', doplerQuestion 'Which MainGpl?'}
                                                                 alternative
                                                                         MainGpl
                                                                                 mandatory
-                                                                                        "Alg#"
+                                                                                        "Alg#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Alg', doplerCardinality '1:1', doplerQuestion 'Which Alg?'}
                                                                                                 alternative
                                                                                                         Alg
                                                                                                                 mandatory
-                                                                                                                        "Alg*"
+                                                                                                                        "Alg*" {doplerVisibility '(getValue(Alg#) = Alg)', doplerRange 'Number | Connected | StrongConnect | Cycle | MSTPrim | MSTKruskal | ShortestPath', doplerRules 'if ((getValue(Alg*) = MSTKruskal)) {disAllow(Alg*.MSTPrim);}', doplerCardinality '1:7', doplerQuestion 'Which Alg*?'}
                                                                                                                                 or
                                                                                                                                         Connected
                                                                                                                                         Cycle
@@ -23,46 +23,46 @@ features
                                                                                                                                         ShortestPath
                                                                                                                                         StrongConnect
                                                                                                                                                 mandatory
-                                                                                                                                                        "StronglyConnected#"
+                                                                                                                                                        "StronglyConnected#" {doplerVisibility '(getValue(Alg*) = StrongConnect)', doplerRange 'StronglyConnected', doplerCardinality '1:1', doplerQuestion 'Which StronglyConnected?'}
                                                                                                                                                                 alternative
                                                                                                                                                                         StronglyConnected
-                                                                                                                                                        "Transpose#"
+                                                                                                                                                        "Transpose#" {doplerVisibility '(getValue(Alg*) = StrongConnect)', doplerRange 'Transpose', doplerCardinality '1:1', doplerQuestion 'Which Transpose?'}
                                                                                                                                                                 alternative
                                                                                                                                                                         Transpose
-                                                                                        "Driver#"
+                                                                                        "Driver#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Driver', doplerCardinality '1:1', doplerQuestion 'Which Driver?'}
                                                                                                 alternative
                                                                                                         Driver
                                                                                                                 mandatory
-                                                                                                                        "DriverProg#"
+                                                                                                                        "DriverProg#" {doplerVisibility '(getValue(Driver#) = Driver)', doplerRange 'DriverProg', doplerCardinality '1:1', doplerQuestion 'Which DriverProg?'}
                                                                                                                                 alternative
                                                                                                                                         DriverProg
                                                                                                                                                 mandatory
-                                                                                                                                                        "Benchmark#"
+                                                                                                                                                        "Benchmark#" {doplerVisibility '(getValue(DriverProg#) = DriverProg)', doplerRange 'Benchmark', doplerCardinality '1:1', doplerQuestion 'Which Benchmark?'}
                                                                                                                                                                 alternative
                                                                                                                                                                         Benchmark
-                                                                                                                                                        "Prog#"
+                                                                                                                                                        "Prog#" {doplerVisibility '(getValue(DriverProg#) = DriverProg)', doplerRange 'Prog', doplerCardinality '1:1', doplerQuestion 'Which Prog?'}
                                                                                                                                                                 alternative
                                                                                                                                                                         Prog
-                                                                                        "Gtp#"
+                                                                                        "Gtp#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Gtp', doplerCardinality '1:1', doplerQuestion 'Which Gtp?'}
                                                                                                 alternative
                                                                                                         Gtp
                                                                                                                 mandatory
-                                                                                                                        "Gtp*"
+                                                                                                                        "Gtp*" {doplerVisibility '(getValue(Gtp#) = Gtp)', doplerRange 'Directed | Undirected', doplerRules 'if ((getValue(Alg*) = Connected)) {Gtp* = Undirected;Src = true;}if ((getValue(Alg*) = StrongConnect)) {Gtp* = Directed;Src* = DFS;}if (!(!(getValue(Alg*) = MSTKruskal) &amp;&amp; !(getValue(Alg*) = MSTPrim))) {Gtp* = Undirected;Wgt* = Weighted;}if ((getValue(Alg*) = ShortestPath)) {Gtp* = Directed;Wgt* = Weighted;}', doplerCardinality '1:1', doplerQuestion 'Which Gtp*?'}
                                                                                                                                 alternative
                                                                                                                                         Directed
                                                                                                                                         Undirected
-                                                                                        "Wgt#"
+                                                                                        "Wgt#" {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRange 'Wgt', doplerCardinality '1:1', doplerQuestion 'Which Wgt?'}
                                                                                                 alternative
                                                                                                         Wgt
                                                                                                                 mandatory
-                                                                                                                        "Wgt*"
+                                                                                                                        "Wgt*" {doplerVisibility '(getValue(Wgt#) = Wgt)', doplerRange 'Weighted | Unweighted', doplerCardinality '1:1', doplerQuestion 'Which Wgt*?'}
                                                                                                                                 alternative
                                                                                                                                         Unweighted
                                                                                                                                         Weighted
                                                                                 optional
-                                                                                        Src
+                                                                                        Src {doplerVisibility '(getValue(MainGpl#) = MainGpl)', doplerRules 'if ((getValue(Alg*) = Number)) {Src = true;}', doplerQuestion 'Src?'}
                 optional
-                        "Src*"
+                        "Src*" {doplerVisibility 'getValue(Src)', doplerRange 'BFS | DFS', doplerRules 'if ((getValue(Alg*) = Cycle)) {Src* = DFS;}', doplerCardinality '1:1', doplerQuestion 'Which Src*?'}
                                 alternative
                                         BFS
                                         DFS

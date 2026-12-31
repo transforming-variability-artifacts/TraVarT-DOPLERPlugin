@@ -1,20 +1,20 @@
 features
-        "GraphLibrary#"
+        "GraphLibrary#" {doplerVisibility 'true', doplerRange 'GraphLibrary', doplerCardinality '1:1', doplerQuestion 'Which GraphLibrary?'}
                 alternative
                         GraphLibrary
                                 mandatory
-                                        "Edges#"
+                                        "Edges#" {doplerVisibility '(getValue(GraphLibrary#) = GraphLibrary)', doplerRange 'Edges', doplerCardinality '1:1', doplerQuestion 'Which Edges?'}
                                                 alternative
                                                         Edges
                                                                 mandatory
-                                                                        "Edges*"
+                                                                        "Edges*" {doplerVisibility '(getValue(Edges#) = Edges)', doplerRange 'Directed | Undirected', doplerRules 'if ((getValue(Algorithms*) = Cycle)) {Edges* = Directed;}', doplerCardinality '1:1', doplerQuestion 'Which Edges*?'}
                                                                                 alternative
                                                                                         Directed
                                                                                         Undirected
                                 optional
-                                        Algorithms
+                                        Algorithms {doplerVisibility '(getValue(GraphLibrary#) = GraphLibrary)', doplerQuestion 'Algorithms?'}
                                                 mandatory
-                                                        "Algorithms*"
+                                                        "Algorithms*" {doplerVisibility 'getValue(Algorithms)', doplerRange 'Number | Cycle', doplerCardinality '1:2', doplerQuestion 'Which Algorithms*?'}
                                                                 or
                                                                         Cycle
                                                                         Number

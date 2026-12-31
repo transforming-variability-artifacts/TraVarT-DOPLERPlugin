@@ -805,6 +805,40 @@ The rules for the transformations are the following:
 >     A {key1 'Hello World!'}
 > ````
 
+> ### Rule 2.6.1 Metadata (roundtrip)
+> Let $d$ be a decision and $f$ its feature.\
+> With roundtrip, $f$ gets an attribute for each property of $d$, so that the original decision model is known:
+> |Attribute|Content|When
+> |  --------  |  -------  |  -------  |
+> |doplerVisibility|Visibility, e.g., `true` or `getValue(Radio)`|always. It also says that $f$ was created from a decision
+> |doplerQuestion|Question|if there is one
+> |doplerRange|Range|double decision with a range, enumeration decision
+> |doplerCardinality|Cardinality, e.g., `1:2`|enumeration decision
+> |doplerRules|All rules|if there are any
+>
+> The type is known from $f$: with `doplerCardinality` it is an enumeration, `Real` is a double, `String` is a string, and everything else is a boolean decision.\
+> The features of values have no metadata, and decisions for attributes are converted with rule 2.5.1.\
+> UVL has no single quotes in strings, so `'` is stored as `&apos;`, and `&` as `&amp;`. The library has no order for the decisions, so the order is not stored.\
+> E.g., the decision model:
+> |ID|Question|Type|Range|Cardinality|Constraint/Rule|Visible/relevant if  
+> |  --------  |  -------  |  -------  |  -------  |  -------  |  -------  |  -------  |
+> |Radio|Do you want a radio?|Boolean|true \| false|||true
+> |Color|Which color?|Enumeration|Red \| Blue|1 : 1||Radio
+> 
+> will be converted into:
+> ````
+> features
+>     STANDARD_MODEL_NAME
+>         optional
+>             Radio {doplerVisibility 'true', doplerQuestion 'Do you want a radio?'}
+>                 mandatory
+>                     Color {doplerVisibility 'getValue(Radio)', doplerQuestion 'Which color?', doplerRange 'Red | Blue', doplerCardinality '1:1'}
+>                         alternative
+>                             Blue
+>                             Red
+> ````
+> The transformation from UVL to Dopler does not create attribute decisions (rule 1.4.1) for the metadata. It does not use them yet to restore the original.
+
 ## Contributors
 
 Information about the contributors can be found [here](CONTRIBUTORS.md).

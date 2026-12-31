@@ -1,28 +1,28 @@
 features
-        "VncViewer#"
+        "VncViewer#" {doplerVisibility 'true', doplerRange 'VncViewer', doplerCardinality '1:1', doplerQuestion 'Which VncViewer?'}
                 alternative
                         VncViewer
                                 mandatory
-                                        "VncViewerMain#"
+                                        "VncViewerMain#" {doplerVisibility '(getValue(VncViewer#) = VncViewer)', doplerRange 'VncViewerMain', doplerCardinality '1:1', doplerQuestion 'Which VncViewerMain?'}
                                                 alternative
                                                         VncViewerMain
                                                                 mandatory
-                                                                        "Base#"
+                                                                        "Base#" {doplerVisibility '(getValue(VncViewerMain#) = VncViewerMain)', doplerRange 'Base', doplerCardinality '1:1', doplerQuestion 'Which Base?'}
                                                                                 alternative
                                                                                         Base
-                                                                        "Typee#"
+                                                                        "Typee#" {doplerVisibility '(getValue(VncViewerMain#) = VncViewerMain)', doplerRange 'Typee', doplerCardinality '1:1', doplerQuestion 'Which Typee?'}
                                                                                 alternative
                                                                                         Typee
                                                                                                 mandatory
-                                                                                                        "Opt#"
+                                                                                                        "Opt#" {doplerVisibility '(getValue(Typee#) = Typee)', doplerRange 'Opt', doplerCardinality '1:1', doplerQuestion 'Which Opt?'}
                                                                                                                 alternative
                                                                                                                         Opt
                                                                                                                                 mandatory
-                                                                                                                                        "Opt*"
+                                                                                                                                        "Opt*" {doplerVisibility '(getValue(Opt#) = Opt)', doplerRange 'OptionsMenuFeatures | BOpt | ClipboardFeat | RecordingFeat', doplerRules 'if ((getValue(BOpt*) = RecordButtonFeat)) {Opt* = RecordingFeat;}if ((getValue(BOpt*) = OptionsButtonFeat)) {Opt* = OptionsMenuFeatures;}if ((getValue(BOpt*) = ClipboardButtonFeat)) {Opt* = ClipboardFeat;}', doplerCardinality '1:4', doplerQuestion 'Which Opt*?'}
                                                                                                                                                 or
                                                                                                                                                         BOpt
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "BOpt*"
+                                                                                                                                                                        "BOpt*" {doplerVisibility '(getValue(Opt*) = BOpt)', doplerRange 'AboutButtonFeat | AltTabButtonFeat | RefreshButtonFeat | CtrlAltDelButtonFeat | RecordButtonFeat | ClipboardButtonFeat | OptionsButtonFeat | DisconnectButtonFeat', doplerCardinality '1:8', doplerQuestion 'Which BOpt*?'}
                                                                                                                                                                                 or
                                                                                                                                                                                         AboutButtonFeat
                                                                                                                                                                                         AltTabButtonFeat
@@ -35,13 +35,13 @@ features
                                                                                                                                                         ClipboardFeat
                                                                                                                                                         OptionsMenuFeatures
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "OptionsFeat#"
+                                                                                                                                                                        "OptionsFeat#" {doplerVisibility '(getValue(Opt*) = OptionsMenuFeatures)', doplerRange 'OptionsFeat', doplerCardinality '1:1', doplerQuestion 'Which OptionsFeat?'}
                                                                                                                                                                                 alternative
                                                                                                                                                                                         OptionsFeat
                                                                                                                                                                 optional
-                                                                                                                                                                        MOpt
+                                                                                                                                                                        MOpt {doplerVisibility '(getValue(Opt*) = OptionsMenuFeatures)', doplerQuestion 'MOpt?'}
                                                                                                                                                                                 mandatory
-                                                                                                                                                                                        "MOpt*"
+                                                                                                                                                                                        "MOpt*" {doplerVisibility 'getValue(MOpt)', doplerRange 'OpEncodingFeat | OpCompressionFeat | OpJPEGqualityFeat | OpCursorShapeFeat | OpCopyRectFeat | OpRestrictedColorsFeat | OpMouse23Feat | OpViewFeat | OpShareFeat', doplerCardinality '1:9', doplerQuestion 'Which MOpt*?'}
                                                                                                                                                                                                 or
                                                                                                                                                                                                         OpCompressionFeat
                                                                                                                                                                                                         OpCopyRectFeat

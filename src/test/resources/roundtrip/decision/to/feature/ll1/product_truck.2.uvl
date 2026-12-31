@@ -1,22 +1,22 @@
 features
-        "truck_product#"
+        "truck_product#" {doplerVisibility 'true', doplerRange 'truck_product', doplerCardinality '1:1', doplerQuestion 'Which truck_product?'}
                 alternative
                         truck_product
                                 mandatory
-                                        "Body#"
+                                        "Body#" {doplerVisibility '(getValue(truck_product#) = truck_product)', doplerRange 'Body', doplerCardinality '1:1', doplerQuestion 'Which Body?'}
                                                 alternative
                                                         Body
                                                                 mandatory
-                                                                        "Body*"
+                                                                        "Body*" {doplerVisibility '(getValue(Body#) = Body)', doplerRange 'Tank | OpenTop | Dumper | StakeBed', doplerCardinality '1:1', doplerQuestion 'Which Body*?'}
                                                                                 alternative
                                                                                         Dumper
                                                                                         OpenTop
                                                                                         StakeBed
                                                                                         Tank
-                                        "Cabin#"
+                                        "Cabin#" {doplerVisibility '(getValue(truck_product#) = truck_product)', doplerRange 'Cabin', doplerCardinality '1:1', doplerQuestion 'Which Cabin?'}
                                                 alternative
                                                         Cabin
-                                        "Chassis#"
+                                        "Chassis#" {doplerVisibility '(getValue(truck_product#) = truck_product)', doplerRange 'Chassis', doplerCardinality '1:1', doplerQuestion 'Which Chassis?'}
                                                 alternative
                                                         Chassis
 

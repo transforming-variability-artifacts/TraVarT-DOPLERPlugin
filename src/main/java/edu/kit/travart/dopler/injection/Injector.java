@@ -23,6 +23,8 @@ import edu.kit.travart.dopler.transformation.decision.to.feature.AttributeCreato
 import edu.kit.travart.dopler.transformation.decision.to.feature.AttributeCreatorImpl;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DmToFmTransformer;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DmToFmTransformerImpl;
+import edu.kit.travart.dopler.transformation.decision.to.feature.MetadataCreator;
+import edu.kit.travart.dopler.transformation.decision.to.feature.MetadataCreatorImpl;
 import edu.kit.travart.dopler.transformation.decision.to.feature.ParentFinder;
 import edu.kit.travart.dopler.transformation.decision.to.feature.ParentFinderImpl;
 import edu.kit.travart.dopler.transformation.decision.to.feature.TreeBeautifier;
@@ -110,9 +112,10 @@ public final class Injector extends AbstractInjector {
         install(RuleHandler.class,
                 new RuleHandlerImpl(getInstance(ConditionHandler.class), getInstance(ActionHandler.class),
                         getInstance(ComparisonHandler.class)));
+        install(MetadataCreator.class, new MetadataCreatorImpl());
         install(DmToFmTransformer.class,
                 new DmToFmTransformerImpl(getInstance(TreeBuilder.class), getInstance(RuleHandler.class),
-                        getInstance(TreeBeautifier.class)));
+                        getInstance(TreeBeautifier.class), getInstance(MetadataCreator.class)));
     }
 
     private void installFmToDm() {

@@ -1,62 +1,62 @@
 features
-        "DB#"
+        "DB#" {doplerVisibility 'true', doplerRange 'DB', doplerCardinality '1:1', doplerQuestion 'Which DB?'}
                 alternative
                         DB
                                 mandatory
-                                        "BufferMgr#"
+                                        "BufferMgr#" {doplerVisibility '(getValue(DB#) = DB)', doplerRange 'BufferMgr', doplerCardinality '1:1', doplerQuestion 'Which BufferMgr?'}
                                                 alternative
                                                         BufferMgr
                                                                 mandatory
-                                                                        "BufferMgr*"
+                                                                        "BufferMgr*" {doplerVisibility '(getValue(BufferMgr#) = BufferMgr)', doplerRange 'Persistent | InMemory', doplerCardinality '1:1', doplerQuestion 'Which BufferMgr*?'}
                                                                                 alternative
                                                                                         InMemory
                                                                                         Persistent
                                                                                                 mandatory
-                                                                                                        "MemAlloc#"
+                                                                                                        "MemAlloc#" {doplerVisibility '(getValue(BufferMgr*) = Persistent)', doplerRange 'MemAlloc', doplerCardinality '1:1', doplerQuestion 'Which MemAlloc?'}
                                                                                                                 alternative
                                                                                                                         MemAlloc
                                                                                                                                 mandatory
-                                                                                                                                        "MemAlloc*"
+                                                                                                                                        "MemAlloc*" {doplerVisibility '(getValue(MemAlloc#) = MemAlloc)', doplerRange 'Static | Dynamic', doplerCardinality '1:1', doplerQuestion 'Which MemAlloc*?'}
                                                                                                                                                 alternative
                                                                                                                                                         Dynamic
                                                                                                                                                         Static
-                                                                                                        "PageRepl#"
+                                                                                                        "PageRepl#" {doplerVisibility '(getValue(BufferMgr*) = Persistent)', doplerRange 'PageRepl', doplerCardinality '1:1', doplerQuestion 'Which PageRepl?'}
                                                                                                                 alternative
                                                                                                                         PageRepl
                                                                                                                                 mandatory
-                                                                                                                                        "PageRepl*"
+                                                                                                                                        "PageRepl*" {doplerVisibility '(getValue(PageRepl#) = PageRepl)', doplerRange 'LRU | LFU', doplerCardinality '1:1', doplerQuestion 'Which PageRepl*?'}
                                                                                                                                                 alternative
                                                                                                                                                         LFU
                                                                                                                                                         LRU
-                                        "OS#"
+                                        "OS#" {doplerVisibility '(getValue(DB#) = DB)', doplerRange 'OS', doplerCardinality '1:1', doplerQuestion 'Which OS?'}
                                                 alternative
                                                         OS
                                                                 mandatory
-                                                                        "OS*"
+                                                                        "OS*" {doplerVisibility '(getValue(OS#) = OS)', doplerRange 'NutOS | Win', doplerCardinality '1:1', doplerQuestion 'Which OS*?'}
                                                                                 alternative
                                                                                         NutOS
                                                                                         Win
-                                        "Storage#"
+                                        "Storage#" {doplerVisibility '(getValue(DB#) = DB)', doplerRange 'Storage', doplerCardinality '1:1', doplerQuestion 'Which Storage?'}
                                                 alternative
                                                         Storage
                                                                 mandatory
-                                                                        "API#"
+                                                                        "API#" {doplerVisibility '(getValue(Storage#) = Storage)', doplerRange 'API', doplerCardinality '1:1', doplerQuestion 'Which API?'}
                                                                                 alternative
                                                                                         API
                                                                                                 mandatory
-                                                                                                        "API*"
+                                                                                                        "API*" {doplerVisibility '(getValue(API#) = API)', doplerRange 'get | put | delete', doplerCardinality '1:3', doplerQuestion 'Which API*?'}
                                                                                                                 or
                                                                                                                         delete
                                                                                                                         get
                                                                                                                         put
-                                                                        "Index#"
+                                                                        "Index#" {doplerVisibility '(getValue(Storage#) = Storage)', doplerRange 'Index', doplerCardinality '1:1', doplerQuestion 'Which Index?'}
                                                                                 alternative
                                                                                         Index
                                                                                                 mandatory
-                                                                                                        "Index*"
+                                                                                                        "Index*" {doplerVisibility '(getValue(Index#) = Index)', doplerRange 'BTree | Unindexed', doplerCardinality '1:1', doplerQuestion 'Which Index*?'}
                                                                                                                 alternative
                                                                                                                         BTree
                                                                                                                         Unindexed
                                 optional
-                                        DebugLogging
+                                        DebugLogging {doplerVisibility '(getValue(DB#) = DB)', doplerQuestion 'DebugLogging?'}
 

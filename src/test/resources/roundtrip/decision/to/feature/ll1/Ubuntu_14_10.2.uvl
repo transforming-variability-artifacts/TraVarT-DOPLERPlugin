@@ -1,51 +1,51 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "Accessibility#"
+                        "Accessibility#" {doplerVisibility 'true', doplerRange 'Accessibility', doplerCardinality '1:1', doplerQuestion 'Which Accessibility?'}
                                 alternative
                                         Accessibility
                                                 optional
-                                                        AcceptanceDelay
-                                                        AllowDifferentLayoutsForIndividualWindows
-                                                        Alt_Super_plus
-                                                        Appearance
+                                                        AcceptanceDelay {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if (getValue(AcceptanceDelay2)) {AcceptanceDelay = true;}if (getValue(SlowKeys)) {AcceptanceDelay = true;}if (getValue(BounceKeys)) {AcceptanceDelay = true;}', doplerQuestion 'AcceptanceDelay?'}
+                                                        AllowDifferentLayoutsForIndividualWindows {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if (getValue(AllowDifferentLayoutsForIndividualWindows1)) {AllowDifferentLayoutsForIndividualWindows = true;}if ((getValue(LayoutSettings*) = AllowDifferentLayoutsForIndividualWindows2)) {AllowDifferentLayoutsForIndividualWindows = true;}', doplerQuestion 'AllowDifferentLayoutsForIndividualWindows?'}
+                                                        Alt_Super_plus {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(UniversalAccess2*) = TurnZoomOnOrOff)) {Alt_Super_plus = true;}if ((getValue(UniversalAccess2*) = TurnScreenReaderOnOrOff)) {Alt_Super_plus = true;}', doplerQuestion 'Alt_Super_plus?'}
+                                                        Appearance {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'Appearance?'}
                                                                 mandatory
-                                                                        "Behaviour#"
+                                                                        "Behaviour#" {doplerVisibility 'getValue(Appearance)', doplerRange 'Behaviour', doplerCardinality '1:1', doplerQuestion 'Which Behaviour?'}
                                                                                 alternative
                                                                                         Behaviour
                                                                                                 mandatory
-                                                                                                        "RevealLocation#"
+                                                                                                        "RevealLocation#" {doplerVisibility '(getValue(Behaviour#) = Behaviour)', doplerRange 'RevealLocation', doplerCardinality '1:1', doplerQuestion 'Which RevealLocation?'}
                                                                                                                 alternative
                                                                                                                         RevealLocation
-                                                                                                        "RevealSensitivity#"
+                                                                                                        "RevealSensitivity#" {doplerVisibility '(getValue(Behaviour#) = Behaviour)', doplerRange 'RevealSensitivity', doplerCardinality '1:1', doplerQuestion 'Which RevealSensitivity?'}
                                                                                                                 alternative
                                                                                                                         RevealSensitivity
                                                                                                                                 mandatory
-                                                                                                                                        "RevealSensitivity*"
+                                                                                                                                        "RevealSensitivity*" {doplerVisibility '(getValue(RevealSensitivity#) = RevealSensitivity)', doplerRange 'Low | High', doplerCardinality '1:1', doplerQuestion 'Which RevealSensitivity*?'}
                                                                                                                                                 alternative
                                                                                                                                                         High
                                                                                                                                                         Low
-                                                                                                        "ShowTheMenusForAWindow#"
+                                                                                                        "ShowTheMenusForAWindow#" {doplerVisibility '(getValue(Behaviour#) = Behaviour)', doplerRange 'ShowTheMenusForAWindow', doplerCardinality '1:1', doplerQuestion 'Which ShowTheMenusForAWindow?'}
                                                                                                                 alternative
                                                                                                                         ShowTheMenusForAWindow
                                                                                                                                 mandatory
-                                                                                                                                        "ShowTheMenusForAWindow*"
+                                                                                                                                        "ShowTheMenusForAWindow*" {doplerVisibility '(getValue(ShowTheMenusForAWindow#) = ShowTheMenusForAWindow)', doplerRange 'InTheMenuBar | InTheWindowsTitleBar', doplerCardinality '1:1', doplerQuestion 'Which ShowTheMenusForAWindow*?'}
                                                                                                                                                 alternative
                                                                                                                                                         InTheMenuBar
                                                                                                                                                         InTheWindowsTitleBar
                                                                                                 optional
-                                                                                                        AddShowDesktopIconToTheLauncher
-                                                                                                        AutoHideTheLauncher
-                                                                                                        EnableWorkspaces
-                                                                        "Look#"
+                                                                                                        AddShowDesktopIconToTheLauncher {doplerVisibility '(getValue(Behaviour#) = Behaviour)', doplerQuestion 'AddShowDesktopIconToTheLauncher?'}
+                                                                                                        AutoHideTheLauncher {doplerVisibility '(getValue(Behaviour#) = Behaviour)', doplerQuestion 'AutoHideTheLauncher?'}
+                                                                                                        EnableWorkspaces {doplerVisibility '(getValue(Behaviour#) = Behaviour)', doplerQuestion 'EnableWorkspaces?'}
+                                                                        "Look#" {doplerVisibility 'getValue(Appearance)', doplerRange 'Look', doplerCardinality '1:1', doplerQuestion 'Which Look?'}
                                                                                 alternative
                                                                                         Look
                                                                                                 mandatory
-                                                                                                        "Background#"
+                                                                                                        "Background#" {doplerVisibility '(getValue(Look#) = Look)', doplerRange 'Background', doplerCardinality '1:1', doplerQuestion 'Which Background?'}
                                                                                                                 alternative
                                                                                                                         Background
                                                                                                                                 mandatory
-                                                                                                                                        "Background*"
+                                                                                                                                        "Background*" {doplerVisibility '(getValue(Background#) = Background)', doplerRange 'TwillightFrost2560x1600 | EarlyBlossom2560x1600 | Ubuntu2560x1600 | MorningDew2560x1600 | PrecisePagolin2560x1600 | DelicatePetals2560x1600', doplerCardinality '1:1', doplerQuestion 'Which Background*?'}
                                                                                                                                                 alternative
                                                                                                                                                         DelicatePetals2560x1600
                                                                                                                                                         EarlyBlossom2560x1600
@@ -53,36 +53,36 @@ features
                                                                                                                                                         PrecisePagolin2560x1600
                                                                                                                                                         TwillightFrost2560x1600
                                                                                                                                                         Ubuntu2560x1600
-                                                                                                        "LauncherIconSize#"
+                                                                                                        "LauncherIconSize#" {doplerVisibility '(getValue(Look#) = Look)', doplerRange 'LauncherIconSize', doplerCardinality '1:1', doplerQuestion 'Which LauncherIconSize?'}
                                                                                                                 alternative
                                                                                                                         LauncherIconSize
                                                                                                                                 mandatory
-                                                                                                                                        "LauncherIconSize*"
+                                                                                                                                        "LauncherIconSize*" {doplerVisibility '(getValue(LauncherIconSize#) = LauncherIconSize)', doplerRange 'x_48 | x_32 | x_64', doplerCardinality '1:1', doplerQuestion 'Which LauncherIconSize*?'}
                                                                                                                                                 alternative
                                                                                                                                                         x_32
                                                                                                                                                         x_48
                                                                                                                                                         x_64
-                                                                                                        "Theme#"
+                                                                                                        "Theme#" {doplerVisibility '(getValue(Look#) = Look)', doplerRange 'Theme', doplerCardinality '1:1', doplerQuestion 'Which Theme?'}
                                                                                                                 alternative
                                                                                                                         Theme
                                                                                                                                 mandatory
-                                                                                                                                        "Theme*"
+                                                                                                                                        "Theme*" {doplerVisibility '(getValue(Theme#) = Theme)', doplerRange 'Adwaita | AmbianceDefault | Radiance | HighContrast1', doplerCardinality '1:1', doplerQuestion 'Which Theme*?'}
                                                                                                                                                 alternative
                                                                                                                                                         Adwaita
                                                                                                                                                         AmbianceDefault
                                                                                                                                                         HighContrast1
                                                                                                                                                         Radiance
-                                                        BrightnessAndLock
+                                                        BrightnessAndLock {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'BrightnessAndLock?'}
                                                                 mandatory
-                                                                        "Brightness#"
+                                                                        "Brightness#" {doplerVisibility 'getValue(BrightnessAndLock)', doplerRange 'Brightness', doplerCardinality '1:1', doplerQuestion 'Which Brightness?'}
                                                                                 alternative
                                                                                         Brightness
                                                                                                 mandatory
-                                                                                                        "TurnScreenOffWhenInactiveFor#"
+                                                                                                        "TurnScreenOffWhenInactiveFor#" {doplerVisibility '(getValue(Brightness#) = Brightness)', doplerRange 'TurnScreenOffWhenInactiveFor', doplerCardinality '1:1', doplerQuestion 'Which TurnScreenOffWhenInactiveFor?'}
                                                                                                                 alternative
                                                                                                                         TurnScreenOffWhenInactiveFor
                                                                                                                                 mandatory
-                                                                                                                                        "TurnScreenOffWhenInactiveFor*"
+                                                                                                                                        "TurnScreenOffWhenInactiveFor*" {doplerVisibility '(getValue(TurnScreenOffWhenInactiveFor#) = TurnScreenOffWhenInactiveFor)', doplerRange 'x_2Minutes | x_1Hour | x_10Minutes | x_30Minutes | x_1Minute | Never | x_3Minutes', doplerCardinality '1:1', doplerQuestion 'Which TurnScreenOffWhenInactiveFor*?'}
                                                                                                                                                 alternative
                                                                                                                                                         Never
                                                                                                                                                         x_10Minutes
@@ -92,15 +92,15 @@ features
                                                                                                                                                         x_30Minutes
                                                                                                                                                         x_3Minutes
                                                                                                 optional
-                                                                                                        DimSceenToSaveLeft
+                                                                                                        DimSceenToSaveLeft {doplerVisibility '(getValue(Brightness#) = Brightness)', doplerQuestion 'DimSceenToSaveLeft?'}
                                                                 optional
-                                                                        Lock1
+                                                                        Lock1 {doplerVisibility 'getValue(BrightnessAndLock)', doplerQuestion 'Lock1?'}
                                                                                 mandatory
-                                                                                        "LockScreenAfter#"
+                                                                                        "LockScreenAfter#" {doplerVisibility 'getValue(Lock1)', doplerRange 'LockScreenAfter', doplerCardinality '1:1', doplerQuestion 'Which LockScreenAfter?'}
                                                                                                 alternative
                                                                                                         LockScreenAfter
                                                                                                                 mandatory
-                                                                                                                        "LockScreenAfter*"
+                                                                                                                        "LockScreenAfter*" {doplerVisibility '(getValue(LockScreenAfter#) = LockScreenAfter)', doplerRange 'x_30Minutes_ | x_2Minutes_ | x_1Hour_ | x_10Minutes_ | ScreenTurnsOff | x_1Minute_ | x_30Seconds | x_5Minutes_', doplerCardinality '1:1', doplerQuestion 'Which LockScreenAfter*?'}
                                                                                                                                 alternative
                                                                                                                                         ScreenTurnsOff
                                                                                                                                         x_10Minutes_
@@ -110,469 +110,469 @@ features
                                                                                                                                         x_30Minutes_
                                                                                                                                         x_30Seconds
                                                                                                                                         x_5Minutes_
-                                                                        RequireMyPasswordWhenWakingFromSuspend
-                                                        BuiltInDisplay
-                                                        Ctrl_Alt_S
-                                                        Delay
-                                                        Disabled
-                                                        Displays
+                                                                        RequireMyPasswordWhenWakingFromSuspend {doplerVisibility 'getValue(BrightnessAndLock)', doplerQuestion 'RequireMyPasswordWhenWakingFromSuspend?'}
+                                                        BuiltInDisplay {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(LauncherPlacement*) = BuiltInDisplay1)) {BuiltInDisplay = true;}if ((getValue(ScaleAllWindowContentToMatch*) = BuiltInDisplay2)) {BuiltInDisplay = true;}', doplerQuestion 'BuiltInDisplay?'}
+                                                        Ctrl_Alt_S {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(Windows*) = ToggleShadedState)) {Ctrl_Alt_S = true;}if ((getValue(Windows*) = ToggleMaximisationState)) {Ctrl_Alt_S = true;}', doplerQuestion 'Ctrl_Alt_S?'}
+                                                        Delay {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if (getValue(Delay1)) {Delay = true;}if ((getValue(Typing1_1*) = RepeatKeys)) {Delay = true;}', doplerQuestion 'Delay?'}
+                                                        Disabled {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(UniversalAccess2*) = DecreaseTextSize)) {Disabled = true;}if ((getValue(Windows*) = LowerWindowBelowOtherWindows)) {Disabled = true;}if ((getValue(Typing2*) = ComposeKey)) {Disabled = true;}if (getValue(Navigation)) {Disabled = true;}if ((getValue(UniversalAccess2*) = TurnOnScreenKeyboardOnOrOff)) {Disabled = true;}if ((getValue(Windows*) = ToggleFullscreenMode)) {Disabled = true;}if ((getValue(Typing2*) = AlternativeCharactersKey)) {Disabled = true;}if ((getValue(Windows*) = RaiseWindowAboveOtherWindows)) {Disabled = true;}if ((getValue(UniversalAccess2*) = IncreaseTextSize)) {Disabled = true;}if ((getValue(UniversalAccess2*) = HighContrastOnOrOff)) {Disabled = true;}', doplerQuestion 'Disabled?'}
+                                                        Displays {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'Displays?'}
                                                                 mandatory
-                                                                        "LauncherPlacement#"
+                                                                        "LauncherPlacement#" {doplerVisibility 'getValue(Displays)', doplerRange 'LauncherPlacement', doplerCardinality '1:1', doplerQuestion 'Which LauncherPlacement?'}
                                                                                 alternative
                                                                                         LauncherPlacement
-                                                                        "Resolution#"
+                                                                        "Resolution#" {doplerVisibility 'getValue(Displays)', doplerRange 'Resolution', doplerCardinality '1:1', doplerQuestion 'Which Resolution?'}
                                                                                 alternative
                                                                                         Resolution
                                                                                                 mandatory
-                                                                                                        "Resolution*"
+                                                                                                        "Resolution*" {doplerVisibility '(getValue(Resolution#) = Resolution)', doplerRange 'Normal | Clockwise | Counterclockwise | x_180Degres', doplerCardinality '1:1', doplerQuestion 'Which Resolution*?'}
                                                                                                                 alternative
                                                                                                                         Clockwise
                                                                                                                         Counterclockwise
                                                                                                                         Normal
                                                                                                                         x_180Degres
-                                                                        "Rotation#"
+                                                                        "Rotation#" {doplerVisibility 'getValue(Displays)', doplerRange 'Rotation', doplerCardinality '1:1', doplerQuestion 'Which Rotation?'}
                                                                                 alternative
                                                                                         Rotation
-                                                                        "ScaleAllWindowContentToMatch#"
+                                                                        "ScaleAllWindowContentToMatch#" {doplerVisibility 'getValue(Displays)', doplerRange 'ScaleAllWindowContentToMatch', doplerCardinality '1:1', doplerQuestion 'Which ScaleAllWindowContentToMatch?'}
                                                                                 alternative
                                                                                         ScaleAllWindowContentToMatch
                                                                                                 mandatory
-                                                                                                        "ScaleAllWindowContentToMatch*"
+                                                                                                        "ScaleAllWindowContentToMatch*" {doplerVisibility '(getValue(ScaleAllWindowContentToMatch#) = ScaleAllWindowContentToMatch)', doplerRange 'DisplayWithSmallestControls | DisplayWithLargestControls | BuiltInDisplay2', doplerCardinality '1:1', doplerQuestion 'Which ScaleAllWindowContentToMatch*?'}
                                                                                                                 alternative
                                                                                                                         BuiltInDisplay2
                                                                                                                         DisplayWithLargestControls
                                                                                                                         DisplayWithSmallestControls
-                                                                        "ScaleForMenuAndTitleBars#"
+                                                                        "ScaleForMenuAndTitleBars#" {doplerVisibility 'getValue(Displays)', doplerRange 'ScaleForMenuAndTitleBars', doplerCardinality '1:1', doplerQuestion 'Which ScaleForMenuAndTitleBars?'}
                                                                                 alternative
                                                                                         ScaleForMenuAndTitleBars
                                                                 optional
-                                                                        StickyEdges
-                                                        Fast
-                                                        HighContrast
-                                                        Left
-                                                        Long
-                                                        New_Accelerator
-                                                        Shift_Super_Space
-                                                        Short
-                                                        Slow
-                                                        Speed
-                                                        Super_Space
-                                                        TextEntry
+                                                                        StickyEdges {doplerVisibility 'getValue(Displays)', doplerQuestion 'StickyEdges?'}
+                                                        Fast {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(Speed2*) = Fast2)) {Fast = true;}if ((getValue(DoubleClick*) = Fast3)) {Fast = true;}if ((getValue(Speed1*) = Fast1)) {Fast = true;}', doplerQuestion 'Fast?'}
+                                                        HighContrast {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'HighContrast?'}
+                                                        Left {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(RevealLocation*) = Left1)) {Left = true;}if ((getValue(PrimaryButton*) = Left2)) {Left = true;}', doplerQuestion 'Left?'}
+                                                        Long {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(Delay1*) = Long5)) {Long = true;}if ((getValue(AcceptanceDelay3*) = Long2)) {Long = true;}if ((getValue(Delay2*) = Long1)) {Long = true;}if ((getValue(AcceptanceDelay2*) = Long4)) {Long = true;}if ((getValue(AcceptanceDelay1*) = Long3)) {Long = true;}', doplerQuestion 'Long?'}
+                                                        New_Accelerator {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(SwitchToPreviousSourceUsing*) = New_Accelerator1)) {New_Accelerator = true;}if ((getValue(SwitchToNextSourceUsing*) = New_Accelerator2)) {New_Accelerator = true;}', doplerQuestion 'New_Accelerator?'}
+                                                        Shift_Super_Space {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(SwitchToPreviousSourceUsing*) = Shift_Super_Space1)) {Shift_Super_Space = true;}if ((getValue(Typing2*) = SwitchToPreviousSource)) {Shift_Super_Space = true;}', doplerQuestion 'Shift_Super_Space?'}
+                                                        Short {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(AcceptanceDelay2*) = Short2)) {Short = true;}if ((getValue(Delay2*) = Short4)) {Short = true;}if ((getValue(AcceptanceDelay1*) = Short1)) {Short = true;}if ((getValue(Delay1*) = Short3)) {Short = true;}if ((getValue(AcceptanceDelay3*) = Short5)) {Short = true;}', doplerQuestion 'Short?'}
+                                                        Slow {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(Speed2*) = Slow2)) {Slow = true;}if ((getValue(DoubleClick*) = Slow3)) {Slow = true;}if ((getValue(Speed1*) = Slow1)) {Slow = true;}', doplerQuestion 'Slow?'}
+                                                        Speed {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(Typing1_1*) = RepeatKeys)) {Speed = true;}if (getValue(Speed2)) {Speed = true;}', doplerQuestion 'Speed?'}
+                                                        Super_Space {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if ((getValue(Typing2*) = SwitchToNextSource)) {Super_Space = true;}if ((getValue(SwitchToNextSourceUsing*) = Super_Space1)) {Super_Space = true;}', doplerQuestion 'Super_Space?'}
+                                                        TextEntry {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'TextEntry?'}
                                                                 mandatory
-                                                                        "ShowInputCandidates#"
+                                                                        "ShowInputCandidates#" {doplerVisibility 'getValue(TextEntry)', doplerRange 'ShowInputCandidates', doplerCardinality '1:1', doplerQuestion 'Which ShowInputCandidates?'}
                                                                                 alternative
                                                                                         ShowInputCandidates
                                                                                                 mandatory
-                                                                                                        "ShowInputCandidates*"
+                                                                                                        "ShowInputCandidates*" {doplerVisibility '(getValue(ShowInputCandidates#) = ShowInputCandidates)', doplerRange 'Vertically | Horizontally', doplerCardinality '1:1', doplerQuestion 'Which ShowInputCandidates*?'}
                                                                                                                 alternative
                                                                                                                         Horizontally
                                                                                                                         Vertically
-                                                                        "SwitchToNextSourceUsing#"
+                                                                        "SwitchToNextSourceUsing#" {doplerVisibility 'getValue(TextEntry)', doplerRange 'SwitchToNextSourceUsing', doplerCardinality '1:1', doplerQuestion 'Which SwitchToNextSourceUsing?'}
                                                                                 alternative
                                                                                         SwitchToNextSourceUsing
-                                                                        "SwitchToPreviousSourceUsing#"
+                                                                        "SwitchToPreviousSourceUsing#" {doplerVisibility 'getValue(TextEntry)', doplerRange 'SwitchToPreviousSourceUsing', doplerCardinality '1:1', doplerQuestion 'Which SwitchToPreviousSourceUsing?'}
                                                                                 alternative
                                                                                         SwitchToPreviousSourceUsing
-                                                                        "TextEntry_4#"
+                                                                        "TextEntry_4#" {doplerVisibility 'getValue(TextEntry)', doplerRange 'TextEntry_4', doplerCardinality '1:1', doplerQuestion 'Which TextEntry_4?'}
                                                                                 alternative
                                                                                         TextEntry_4
                                                                                                 mandatory
-                                                                                                        "TextEntry_4*"
+                                                                                                        "TextEntry_4*" {doplerVisibility '(getValue(TextEntry_4#) = TextEntry_4)', doplerRange 'AllowDifferentSourcesForEachWindow | UseTheSameSourceForAllWindows', doplerCardinality '1:1', doplerQuestion 'Which TextEntry_4*?'}
                                                                                                                 alternative
                                                                                                                         AllowDifferentSourcesForEachWindow
                                                                                                                         UseTheSameSourceForAllWindows
                                                                 optional
-                                                                        UsingCustomFont
-                                                        Typing
-                                                        UniversalAccess
-                                                        UniversalAccess1
+                                                                        UsingCustomFont {doplerVisibility 'getValue(TextEntry)', doplerQuestion 'UsingCustomFont?'}
+                                                        Typing {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if (getValue(KeyboardSetting)) {Typing = true;}if (getValue(Typing3)) {Typing = true;}if (getValue(Typing2)) {Typing = true;}', doplerQuestion 'Typing?'}
+                                                        UniversalAccess {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if (getValue(UniversalAccess2)) {UniversalAccess = true;}if (getValue(UniversalAccess1)) {UniversalAccess = true;}', doplerQuestion 'UniversalAccess?'}
+                                                        UniversalAccess1 {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerRules 'if (!(getValue(UniversalAccess2) || !getValue(UniversalAccess))) {UniversalAccess1 = true;}', doplerQuestion 'UniversalAccess1?'}
                                                                 optional
-                                                                        Hearing
+                                                                        Hearing {doplerVisibility 'getValue(UniversalAccess1)', doplerQuestion 'Hearing?'}
                                                                                 optional
-                                                                                        VisualAlerts
+                                                                                        VisualAlerts {doplerVisibility 'getValue(Hearing)', doplerQuestion 'VisualAlerts?'}
                                                                                                 mandatory
-                                                                                                        "VisualAlerts*"
+                                                                                                        "VisualAlerts*" {doplerVisibility 'getValue(VisualAlerts)', doplerRange 'FlashTheWindowTitle | FlashTheEntireScreen', doplerCardinality '1:1', doplerQuestion 'Which VisualAlerts*?'}
                                                                                                                 alternative
                                                                                                                         FlashTheEntireScreen
                                                                                                                         FlashTheWindowTitle
-                                                                        PointingAndClicking
+                                                                        PointingAndClicking {doplerVisibility 'getValue(UniversalAccess1)', doplerQuestion 'PointingAndClicking?'}
                                                                                 optional
-                                                                                        HoverClick
+                                                                                        HoverClick {doplerVisibility 'getValue(PointingAndClicking)', doplerQuestion 'HoverClick?'}
                                                                                                 optional
-                                                                                                        MotionThreshold
+                                                                                                        MotionThreshold {doplerVisibility 'getValue(HoverClick)', doplerQuestion 'MotionThreshold?'}
                                                                                                                 mandatory
-                                                                                                                        "MotionThreshold*"
+                                                                                                                        "MotionThreshold*" {doplerVisibility 'getValue(MotionThreshold)', doplerRange 'Large | Small', doplerCardinality '1:1', doplerQuestion 'Which MotionThreshold*?'}
                                                                                                                                 alternative
                                                                                                                                         Large
                                                                                                                                         Small
-                                                                                        MouseKeys
-                                                                                        MouseSettings
+                                                                                        MouseKeys {doplerVisibility 'getValue(PointingAndClicking)', doplerQuestion 'MouseKeys?'}
+                                                                                        MouseSettings {doplerVisibility 'getValue(PointingAndClicking)', doplerQuestion 'MouseSettings?'}
                                                                                                 mandatory
-                                                                                                        "General#"
+                                                                                                        "General#" {doplerVisibility 'getValue(MouseSettings)', doplerRange 'General', doplerCardinality '1:1', doplerQuestion 'Which General?'}
                                                                                                                 alternative
                                                                                                                         General
                                                                                                                                 mandatory
-                                                                                                                                        "DoubleClick#"
+                                                                                                                                        "DoubleClick#" {doplerVisibility '(getValue(General#) = General)', doplerRange 'DoubleClick', doplerCardinality '1:1', doplerQuestion 'Which DoubleClick?'}
                                                                                                                                                 alternative
                                                                                                                                                         DoubleClick
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "DoubleClick*"
+                                                                                                                                                                        "DoubleClick*" {doplerVisibility '(getValue(DoubleClick#) = DoubleClick)', doplerRange 'Slow3 | Fast3', doplerCardinality '1:1', doplerQuestion 'Which DoubleClick*?'}
                                                                                                                                                                                 alternative
                                                                                                                                                                                         Fast3
                                                                                                                                                                                         Slow3
-                                                                                                                                        "PrimaryButton#"
+                                                                                                                                        "PrimaryButton#" {doplerVisibility '(getValue(General#) = General)', doplerRange 'PrimaryButton', doplerCardinality '1:1', doplerQuestion 'Which PrimaryButton?'}
                                                                                                                                                 alternative
                                                                                                                                                         PrimaryButton
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "PrimaryButton*"
+                                                                                                                                                                        "PrimaryButton*" {doplerVisibility '(getValue(PrimaryButton#) = PrimaryButton)', doplerRange 'Right | Left2', doplerCardinality '1:1', doplerQuestion 'Which PrimaryButton*?'}
                                                                                                                                                                                 alternative
                                                                                                                                                                                         Left2
                                                                                                                                                                                         Right
                                                                                                 optional
-                                                                                                        Touchpad
+                                                                                                        Touchpad {doplerVisibility 'getValue(MouseSettings)', doplerQuestion 'Touchpad?'}
                                                                                                                 mandatory
-                                                                                                                        "PointerSpeed#"
+                                                                                                                        "PointerSpeed#" {doplerVisibility 'getValue(Touchpad)', doplerRange 'PointerSpeed', doplerCardinality '1:1', doplerQuestion 'Which PointerSpeed?'}
                                                                                                                                 alternative
                                                                                                                                         PointerSpeed
                                                                                                                 optional
-                                                                                                                        DisableWhileTyping
-                                                                                                                        NaturalScrolling
-                                                                                                                        TapTopClick
-                                                                                                                        TwoFingerScroll
-                                                                                        SimulatedSecondaryCLick
+                                                                                                                        DisableWhileTyping {doplerVisibility 'getValue(Touchpad)', doplerQuestion 'DisableWhileTyping?'}
+                                                                                                                        NaturalScrolling {doplerVisibility 'getValue(Touchpad)', doplerQuestion 'NaturalScrolling?'}
+                                                                                                                        TapTopClick {doplerVisibility 'getValue(Touchpad)', doplerQuestion 'TapTopClick?'}
+                                                                                                                        TwoFingerScroll {doplerVisibility 'getValue(Touchpad)', doplerQuestion 'TwoFingerScroll?'}
+                                                                                        SimulatedSecondaryCLick {doplerVisibility 'getValue(PointingAndClicking)', doplerQuestion 'SimulatedSecondaryCLick?'}
                                                                                                 optional
-                                                                                                        AcceptanceDelay2
+                                                                                                        AcceptanceDelay2 {doplerVisibility 'getValue(SimulatedSecondaryCLick)', doplerQuestion 'AcceptanceDelay2?'}
                                                                                                                 mandatory
-                                                                                                                        "AcceptanceDelay2*"
+                                                                                                                        "AcceptanceDelay2*" {doplerVisibility 'getValue(AcceptanceDelay2)', doplerRange 'Long4 | Short2', doplerCardinality '1:1', doplerQuestion 'Which AcceptanceDelay2*?'}
                                                                                                                                 alternative
                                                                                                                                         Long4
                                                                                                                                         Short2
-                                                                        Seeing
+                                                                        Seeing {doplerVisibility 'getValue(UniversalAccess1)', doplerQuestion 'Seeing?'}
                                                                                 optional
-                                                                                        BeepOnCapsAndNumLock
-                                                                                        HighContrast2
-                                                                                        LargeText
-                                                                                        ScreenReader
-                                                                        Typing3
+                                                                                        BeepOnCapsAndNumLock {doplerVisibility 'getValue(Seeing)', doplerQuestion 'BeepOnCapsAndNumLock?'}
+                                                                                        HighContrast2 {doplerVisibility 'getValue(Seeing)', doplerQuestion 'HighContrast2?'}
+                                                                                        LargeText {doplerVisibility 'getValue(Seeing)', doplerQuestion 'LargeText?'}
+                                                                                        ScreenReader {doplerVisibility 'getValue(Seeing)', doplerQuestion 'ScreenReader?'}
+                                                                        Typing3 {doplerVisibility 'getValue(UniversalAccess1)', doplerQuestion 'Typing3?'}
                                                                                 optional
-                                                                                        EnableByKeyboard
-                                                                                        OnScreenKeyboard
-                                                                                        SlowKeys
+                                                                                        EnableByKeyboard {doplerVisibility 'getValue(Typing3)', doplerQuestion 'EnableByKeyboard?'}
+                                                                                        OnScreenKeyboard {doplerVisibility 'getValue(Typing3)', doplerQuestion 'OnScreenKeyboard?'}
+                                                                                        SlowKeys {doplerVisibility 'getValue(Typing3)', doplerQuestion 'SlowKeys?'}
                                                                                                 mandatory
-                                                                                                        "AcceptanceDelay3#"
+                                                                                                        "AcceptanceDelay3#" {doplerVisibility 'getValue(SlowKeys)', doplerRange 'AcceptanceDelay3', doplerCardinality '1:1', doplerQuestion 'Which AcceptanceDelay3?'}
                                                                                                                 alternative
                                                                                                                         AcceptanceDelay3
                                                                                                                                 mandatory
-                                                                                                                                        "AcceptanceDelay3*"
+                                                                                                                                        "AcceptanceDelay3*" {doplerVisibility '(getValue(AcceptanceDelay3#) = AcceptanceDelay3)', doplerRange 'Long2 | Short5', doplerCardinality '1:1', doplerQuestion 'Which AcceptanceDelay3*?'}
                                                                                                                                                 alternative
                                                                                                                                                         Long2
                                                                                                                                                         Short5
                                                                                                 optional
-                                                                                                        BeepWhenAKeysIs
+                                                                                                        BeepWhenAKeysIs {doplerVisibility 'getValue(SlowKeys)', doplerQuestion 'BeepWhenAKeysIs?'}
                                                                                                                 mandatory
-                                                                                                                        "BeepWhenAKeysIs*"
+                                                                                                                        "BeepWhenAKeysIs*" {doplerVisibility 'getValue(BeepWhenAKeysIs)', doplerRange 'Accepted | Rejected | Pressed', doplerCardinality '1:3', doplerQuestion 'Which BeepWhenAKeysIs*?'}
                                                                                                                                 or
                                                                                                                                         Accepted
                                                                                                                                         Pressed
                                                                                                                                         Rejected
-                                                                                        StickyKeys
+                                                                                        StickyKeys {doplerVisibility 'getValue(Typing3)', doplerQuestion 'StickyKeys?'}
                                                                                                 optional
-                                                                                                        BeepWhenAModifierKeysIsPressed
-                                                                                                        DisableIfTwoKeysArePressedTogether
+                                                                                                        BeepWhenAModifierKeysIsPressed {doplerVisibility 'getValue(StickyKeys)', doplerQuestion 'BeepWhenAModifierKeysIsPressed?'}
+                                                                                                        DisableIfTwoKeysArePressedTogether {doplerVisibility 'getValue(StickyKeys)', doplerQuestion 'DisableIfTwoKeysArePressedTogether?'}
                 optional
-                        "AcceptanceDelay1*"
+                        "AcceptanceDelay1*" {doplerVisibility '(getValue(AcceptanceDelay1#) = AcceptanceDelay1)', doplerRange 'Long3 | Short1', doplerRules 'if (!(((((getValue(AcceptanceDelay3*) = Short5) || (getValue(Delay2*) = Short4)) || (getValue(Delay1*) = Short3)) || (getValue(AcceptanceDelay2*) = Short2)) || !getValue(Short))) {AcceptanceDelay1* = Short1;}', doplerCardinality '1:1', doplerQuestion 'Which AcceptanceDelay1*?'}
                                 alternative
                                         Long3
                                         Short1
-                        AllowDifferentLayoutsForIndividualWindows1
+                        AllowDifferentLayoutsForIndividualWindows1 {doplerVisibility 'getValue(TextEntry)', doplerRules 'if (!((getValue(LayoutSettings*) = AllowDifferentLayoutsForIndividualWindows2) || !getValue(AllowDifferentLayoutsForIndividualWindows))) {AllowDifferentLayoutsForIndividualWindows1 = true;}', doplerQuestion 'AllowDifferentLayoutsForIndividualWindows1?'}
                                 mandatory
-                                        "AllowDifferentLayoutsForIndividualWindows1*"
+                                        "AllowDifferentLayoutsForIndividualWindows1*" {doplerVisibility 'getValue(AllowDifferentLayoutsForIndividualWindows1)', doplerRange 'NewWindowsUseTheCurrentSource | NewWindowsUseTheDefaultSource', doplerCardinality '1:1', doplerQuestion 'Which AllowDifferentLayoutsForIndividualWindows1*?'}
                                                 alternative
                                                         NewWindowsUseTheCurrentSource
                                                         NewWindowsUseTheDefaultSource
-                        BounceKeys
+                        BounceKeys {doplerVisibility 'getValue(Typing3)', doplerRules 'if (!((getValue(SlowKeys) || getValue(AcceptanceDelay2)) || !getValue(AcceptanceDelay))) {BounceKeys = true;}', doplerQuestion 'BounceKeys?'}
                                 mandatory
-                                        "AcceptanceDelay1#"
+                                        "AcceptanceDelay1#" {doplerVisibility 'getValue(BounceKeys)', doplerRange 'AcceptanceDelay1', doplerCardinality '1:1', doplerQuestion 'Which AcceptanceDelay1?'}
                                                 alternative
                                                         AcceptanceDelay1
                                 optional
-                                        BeepWhenAKeyIsRejected
-                        Delay1
+                                        BeepWhenAKeyIsRejected {doplerVisibility 'getValue(BounceKeys)', doplerQuestion 'BeepWhenAKeyIsRejected?'}
+                        Delay1 {doplerVisibility 'getValue(HoverClick)', doplerRules 'if (!((getValue(Typing1_1*) = RepeatKeys) || !getValue(Delay))) {Delay1 = true;}', doplerQuestion 'Delay1?'}
                                 mandatory
-                                        "Delay1*"
+                                        "Delay1*" {doplerVisibility 'getValue(Delay1)', doplerRange 'Long5 | Short3', doplerCardinality '1:1', doplerQuestion 'Which Delay1*?'}
                                                 alternative
                                                         Long5
                                                         Short3
-                        "Delay2*"
+                        "Delay2*" {doplerVisibility '(getValue(Delay2#) = Delay2)', doplerRange 'Short4 | Long1', doplerRules 'if (!(((((getValue(Delay1*) = Long5) || (getValue(AcceptanceDelay2*) = Long4)) || (getValue(AcceptanceDelay1*) = Long3)) || (getValue(AcceptanceDelay3*) = Long2)) || !getValue(Long))) {Delay2* = Long1;}', doplerCardinality '1:1', doplerQuestion 'Which Delay2*?'}
                                 alternative
                                         Long1
                                         Short4
-                        KeyboardSetting
+                        KeyboardSetting {doplerVisibility 'getValue(TextEntry)', doplerRules 'if (!((getValue(Typing3) || getValue(Typing2)) || !getValue(Typing))) {KeyboardSetting = true;}', doplerQuestion 'KeyboardSetting?'}
                                 mandatory
-                                        "Typing1#"
+                                        "Typing1#" {doplerVisibility 'getValue(KeyboardSetting)', doplerRange 'Typing1', doplerCardinality '1:1', doplerQuestion 'Which Typing1?'}
                                                 alternative
                                                         Typing1
                                                                 mandatory
-                                                                        "Typing1_1#"
+                                                                        "Typing1_1#" {doplerVisibility '(getValue(Typing1#) = Typing1)', doplerRange 'Typing1_1', doplerCardinality '1:1', doplerQuestion 'Which Typing1_1?'}
                                                                                 alternative
                                                                                         Typing1_1
                                                                 optional
-                                                                        LayoutSettings
+                                                                        LayoutSettings {doplerVisibility '(getValue(Typing1#) = Typing1)', doplerQuestion 'LayoutSettings?'}
                                                                                 mandatory
-                                                                                        "LayoutSettings*"
+                                                                                        "LayoutSettings*" {doplerVisibility 'getValue(LayoutSettings)', doplerRange 'AllowDifferentLayoutsForIndividualWindows2 | UseTheSameLayoutForAllWindows', doplerCardinality '1:1', doplerQuestion 'Which LayoutSettings*?'}
                                                                                                 alternative
                                                                                                         AllowDifferentLayoutsForIndividualWindows2
                                                                                                                 mandatory
-                                                                                                                        "AllowDifferentLayoutsForIndividualWindows2*"
+                                                                                                                        "AllowDifferentLayoutsForIndividualWindows2*" {doplerVisibility '(getValue(LayoutSettings*) = AllowDifferentLayoutsForIndividualWindows2)', doplerRange 'NewWindowsUseTheDefaultLayout | NewWindowsUseThePreviousWindowsLayout', doplerCardinality '1:1', doplerQuestion 'Which AllowDifferentLayoutsForIndividualWindows2*?'}
                                                                                                                                 alternative
                                                                                                                                         NewWindowsUseTheDefaultLayout
                                                                                                                                         NewWindowsUseThePreviousWindowsLayout
                                                                                                         UseTheSameLayoutForAllWindows
                                 optional
-                                        Shortcuts
+                                        Shortcuts {doplerVisibility 'getValue(KeyboardSetting)', doplerQuestion 'Shortcuts?'}
                                                 optional
-                                                        CustomShortcuts
-                                                        Launchers
+                                                        CustomShortcuts {doplerVisibility 'getValue(Shortcuts)', doplerQuestion 'CustomShortcuts?'}
+                                                        Launchers {doplerVisibility 'getValue(Shortcuts)', doplerQuestion 'Launchers?'}
                                                                 mandatory
-                                                                        "Launchers*"
+                                                                        "Launchers*" {doplerVisibility 'getValue(Launchers)', doplerRange 'KeyToShowTheHUD | LauncherTerminal', doplerCardinality '1:1', doplerQuestion 'Which Launchers*?'}
                                                                                 alternative
                                                                                         KeyToShowTheHUD
                                                                                                 mandatory
-                                                                                                        "Alt_T#"
+                                                                                                        "Alt_T#" {doplerVisibility '(getValue(Launchers*) = KeyToShowTheHUD)', doplerRange 'Alt_T', doplerCardinality '1:1', doplerQuestion 'Which Alt_T?'}
                                                                                                                 alternative
                                                                                                                         Alt_T
                                                                                         LauncherTerminal
                                                                                                 mandatory
-                                                                                                        "Ctrl_Alt_T#"
+                                                                                                        "Ctrl_Alt_T#" {doplerVisibility '(getValue(Launchers*) = LauncherTerminal)', doplerRange 'Ctrl_Alt_T', doplerCardinality '1:1', doplerQuestion 'Which Ctrl_Alt_T?'}
                                                                                                                 alternative
                                                                                                                         Ctrl_Alt_T
-                                                        Screenshots
+                                                        Screenshots {doplerVisibility 'getValue(Shortcuts)', doplerQuestion 'Screenshots?'}
                                                                 mandatory
-                                                                        "Screenshots*"
+                                                                        "Screenshots*" {doplerVisibility 'getValue(Screenshots)', doplerRange 'CopyAScreenhotOfAnAreaToClipboard | TakeAScreenshotOfAWindow | CopyAScreenshotOfAwindowToClipboard | TakeAScreenshot | CopyAScreenshotToClipboard | TakeAScreenshotOfAnArea', doplerCardinality '1:1', doplerQuestion 'Which Screenshots*?'}
                                                                                 alternative
                                                                                         CopyAScreenhotOfAnAreaToClipboard
                                                                                                 mandatory
-                                                                                                        "Shift_Ctrl_Print#"
+                                                                                                        "Shift_Ctrl_Print#" {doplerVisibility '(getValue(Screenshots*) = CopyAScreenhotOfAnAreaToClipboard)', doplerRange 'Shift_Ctrl_Print', doplerCardinality '1:1', doplerQuestion 'Which Shift_Ctrl_Print?'}
                                                                                                                 alternative
                                                                                                                         Shift_Ctrl_Print
                                                                                         CopyAScreenshotOfAwindowToClipboard
                                                                                                 mandatory
-                                                                                                        "Ctrl_Alt_Print#"
+                                                                                                        "Ctrl_Alt_Print#" {doplerVisibility '(getValue(Screenshots*) = CopyAScreenshotOfAwindowToClipboard)', doplerRange 'Ctrl_Alt_Print', doplerCardinality '1:1', doplerQuestion 'Which Ctrl_Alt_Print?'}
                                                                                                                 alternative
                                                                                                                         Ctrl_Alt_Print
                                                                                         CopyAScreenshotToClipboard
                                                                                                 mandatory
-                                                                                                        "Ctrl_Print#"
+                                                                                                        "Ctrl_Print#" {doplerVisibility '(getValue(Screenshots*) = CopyAScreenshotToClipboard)', doplerRange 'Ctrl_Print', doplerCardinality '1:1', doplerQuestion 'Which Ctrl_Print?'}
                                                                                                                 alternative
                                                                                                                         Ctrl_Print
                                                                                         TakeAScreenshot
                                                                                                 mandatory
-                                                                                                        "Print#"
+                                                                                                        "Print#" {doplerVisibility '(getValue(Screenshots*) = TakeAScreenshot)', doplerRange 'Print', doplerCardinality '1:1', doplerQuestion 'Which Print?'}
                                                                                                                 alternative
                                                                                                                         Print
                                                                                         TakeAScreenshotOfAWindow
                                                                                                 mandatory
-                                                                                                        "Alt_Print#"
+                                                                                                        "Alt_Print#" {doplerVisibility '(getValue(Screenshots*) = TakeAScreenshotOfAWindow)', doplerRange 'Alt_Print', doplerCardinality '1:1', doplerQuestion 'Which Alt_Print?'}
                                                                                                                 alternative
                                                                                                                         Alt_Print
                                                                                         TakeAScreenshotOfAnArea
                                                                                                 mandatory
-                                                                                                        "Shift_Print#"
+                                                                                                        "Shift_Print#" {doplerVisibility '(getValue(Screenshots*) = TakeAScreenshotOfAnArea)', doplerRange 'Shift_Print', doplerCardinality '1:1', doplerQuestion 'Which Shift_Print?'}
                                                                                                                 alternative
                                                                                                                         Shift_Print
-                                                        SoundAndMedia
-                                                        System
+                                                        SoundAndMedia {doplerVisibility 'getValue(Shortcuts)', doplerQuestion 'SoundAndMedia?'}
+                                                        System {doplerVisibility 'getValue(Shortcuts)', doplerQuestion 'System?'}
                                                                 mandatory
-                                                                        "System*"
+                                                                        "System*" {doplerVisibility 'getValue(System)', doplerRange 'LockScreen | LogOut', doplerCardinality '1:1', doplerQuestion 'Which System*?'}
                                                                                 alternative
                                                                                         LockScreen
                                                                                                 mandatory
-                                                                                                        "Ctrl_Alt_L#"
+                                                                                                        "Ctrl_Alt_L#" {doplerVisibility '(getValue(System*) = LockScreen)', doplerRange 'Ctrl_Alt_L', doplerCardinality '1:1', doplerQuestion 'Which Ctrl_Alt_L?'}
                                                                                                                 alternative
                                                                                                                         Ctrl_Alt_L
                                                                                         LogOut
                                                                                                 mandatory
-                                                                                                        "Ctr_Alt_Delete#"
+                                                                                                        "Ctr_Alt_Delete#" {doplerVisibility '(getValue(System*) = LogOut)', doplerRange 'Ctr_Alt_Delete', doplerCardinality '1:1', doplerQuestion 'Which Ctr_Alt_Delete?'}
                                                                                                                 alternative
                                                                                                                         Ctr_Alt_Delete
-                                                        Typing2
+                                                        Typing2 {doplerVisibility 'getValue(Shortcuts)', doplerQuestion 'Typing2?'}
                                                                 mandatory
-                                                                        "Typing2*"
+                                                                        "Typing2*" {doplerVisibility 'getValue(Typing2)', doplerRange 'SwitchToNextSource | ComposeKey | AlternativeCharactersKey | SwitchToPreviousSource', doplerCardinality '1:1', doplerQuestion 'Which Typing2*?'}
                                                                                 alternative
                                                                                         AlternativeCharactersKey
                                                                                                 mandatory
-                                                                                                        "Disabled3#"
+                                                                                                        "Disabled3#" {doplerVisibility '(getValue(Typing2*) = AlternativeCharactersKey)', doplerRange 'Disabled3', doplerCardinality '1:1', doplerQuestion 'Which Disabled3?'}
                                                                                                                 alternative
                                                                                                                         Disabled3
                                                                                         ComposeKey
                                                                                                 mandatory
-                                                                                                        "Disabled2#"
+                                                                                                        "Disabled2#" {doplerVisibility '(getValue(Typing2*) = ComposeKey)', doplerRange 'Disabled2', doplerCardinality '1:1', doplerQuestion 'Which Disabled2?'}
                                                                                                                 alternative
                                                                                                                         Disabled2
                                                                                         SwitchToNextSource
                                                                                                 mandatory
-                                                                                                        "Super_Space2#"
+                                                                                                        "Super_Space2#" {doplerVisibility '(getValue(Typing2*) = SwitchToNextSource)', doplerRange 'Super_Space2', doplerCardinality '1:1', doplerQuestion 'Which Super_Space2?'}
                                                                                                                 alternative
                                                                                                                         Super_Space2
                                                                                         SwitchToPreviousSource
                                                                                                 mandatory
-                                                                                                        "Shift_Super_Space2#"
+                                                                                                        "Shift_Super_Space2#" {doplerVisibility '(getValue(Typing2*) = SwitchToPreviousSource)', doplerRange 'Shift_Super_Space2', doplerCardinality '1:1', doplerQuestion 'Which Shift_Super_Space2?'}
                                                                                                                 alternative
                                                                                                                         Shift_Super_Space2
-                                                        UniversalAccess2
-                                                        Windows
-                        "LauncherPlacement*"
+                                                        UniversalAccess2 {doplerVisibility 'getValue(Shortcuts)', doplerQuestion 'UniversalAccess2?'}
+                                                        Windows {doplerVisibility 'getValue(Shortcuts)', doplerQuestion 'Windows?'}
+                        "LauncherPlacement*" {doplerVisibility '(getValue(LauncherPlacement#) = LauncherPlacement)', doplerRange 'AllDisplays | BuiltInDisplay1', doplerRules 'if (!((getValue(ScaleAllWindowContentToMatch*) = BuiltInDisplay2) || !getValue(BuiltInDisplay))) {LauncherPlacement* = BuiltInDisplay1;}', doplerCardinality '1:1', doplerQuestion 'Which LauncherPlacement*?'}
                                 alternative
                                         AllDisplays
                                         BuiltInDisplay1
-                        Navigation
+                        Navigation {doplerVisibility 'getValue(Shortcuts)', doplerRules 'if (!((((((((((getValue(Windows*) = LowerWindowBelowOtherWindows) || (getValue(Windows*) = RaiseWindowAboveOtherWindows)) || (getValue(Windows*) = ToggleFullscreenMode)) || (getValue(UniversalAccess2*) = HighContrastOnOrOff)) || (getValue(UniversalAccess2*) = DecreaseTextSize)) || (getValue(UniversalAccess2*) = IncreaseTextSize)) || (getValue(UniversalAccess2*) = TurnOnScreenKeyboardOnOrOff)) || (getValue(Typing2*) = AlternativeCharactersKey)) || (getValue(Typing2*) = ComposeKey)) || !getValue(Disabled))) {Navigation = true;}', doplerQuestion 'Navigation?'}
                                 mandatory
-                                        "MoveWindowToWorkspace#"
+                                        "MoveWindowToWorkspace#" {doplerVisibility 'getValue(Navigation)', doplerRange 'MoveWindowToWorkspace', doplerCardinality '1:1', doplerQuestion 'Which MoveWindowToWorkspace?'}
                                                 alternative
                                                         MoveWindowToWorkspace
                                                                 mandatory
-                                                                        "Disabled1#"
+                                                                        "Disabled1#" {doplerVisibility '(getValue(MoveWindowToWorkspace#) = MoveWindowToWorkspace)', doplerRange 'Disabled1', doplerCardinality '1:1', doplerQuestion 'Which Disabled1?'}
                                                                                 alternative
                                                                                         Disabled1
-                        "RevealLocation*"
+                        "RevealLocation*" {doplerVisibility '(getValue(RevealLocation#) = RevealLocation)', doplerRange 'Left1 | TopLeftCorner', doplerRules 'if (!((getValue(PrimaryButton*) = Left2) || !getValue(Left))) {RevealLocation* = Left1;}', doplerCardinality '1:1', doplerQuestion 'Which RevealLocation*?'}
                                 alternative
                                         Left1
                                         TopLeftCorner
-                        "Speed1*"
+                        "Speed1*" {doplerVisibility '(getValue(Speed1#) = Speed1)', doplerRange 'Fast1 | Slow1', doplerRules 'if (!(((getValue(DoubleClick*) = Fast3) || (getValue(Speed2*) = Fast2)) || !getValue(Fast))) {Speed1* = Fast1;}if (!(((getValue(DoubleClick*) = Slow3) || (getValue(Speed2*) = Slow2)) || !getValue(Slow))) {Speed1* = Slow1;}', doplerCardinality '1:1', doplerQuestion 'Which Speed1*?'}
                                 alternative
                                         Fast1
                                         Slow1
-                        "SwitchToNextSourceUsing*"
+                        "SwitchToNextSourceUsing*" {doplerVisibility '(getValue(SwitchToNextSourceUsing#) = SwitchToNextSourceUsing)', doplerRange 'Super_Space1 | New_Accelerator2', doplerRules 'if (!((getValue(Typing2*) = SwitchToNextSource) || !getValue(Super_Space))) {SwitchToNextSourceUsing* = Super_Space1;}', doplerCardinality '1:1', doplerQuestion 'Which SwitchToNextSourceUsing*?'}
                                 alternative
                                         New_Accelerator2
                                         Super_Space1
-                        "SwitchToPreviousSourceUsing*"
+                        "SwitchToPreviousSourceUsing*" {doplerVisibility '(getValue(SwitchToPreviousSourceUsing#) = SwitchToPreviousSourceUsing)', doplerRange 'New_Accelerator1 | Shift_Super_Space1', doplerRules 'if (!((getValue(Typing2*) = SwitchToPreviousSource) || !getValue(Shift_Super_Space))) {SwitchToPreviousSourceUsing* = Shift_Super_Space1;}if (!((getValue(SwitchToNextSourceUsing*) = New_Accelerator2) || !getValue(New_Accelerator))) {SwitchToPreviousSourceUsing* = New_Accelerator1;}', doplerCardinality '1:1', doplerQuestion 'Which SwitchToPreviousSourceUsing*?'}
                                 alternative
                                         New_Accelerator1
                                         Shift_Super_Space1
-                        "Typing1_1*"
+                        "Typing1_1*" {doplerVisibility '(getValue(Typing1_1#) = Typing1_1)', doplerRange 'CursorBlinking | RepeatKeys', doplerRules 'if (!(getValue(Speed2) || !getValue(Speed))) {Typing1_1* = RepeatKeys;}', doplerCardinality '1:1', doplerQuestion 'Which Typing1_1*?'}
                                 alternative
                                         CursorBlinking
                                                 optional
-                                                        CursorBlinksInTextFields
-                                                        Speed2
+                                                        CursorBlinksInTextFields {doplerVisibility '(getValue(Typing1_1*) = CursorBlinking)', doplerQuestion 'CursorBlinksInTextFields?'}
+                                                        Speed2 {doplerVisibility '(getValue(Typing1_1*) = CursorBlinking)', doplerQuestion 'Speed2?'}
                                                                 mandatory
-                                                                        "Speed2*"
+                                                                        "Speed2*" {doplerVisibility 'getValue(Speed2)', doplerRange 'Fast2 | Slow2', doplerCardinality '1:1', doplerQuestion 'Which Speed2*?'}
                                                                                 alternative
                                                                                         Fast2
                                                                                         Slow2
                                         RepeatKeys
                                                 mandatory
-                                                        "Delay2#"
+                                                        "Delay2#" {doplerVisibility '(getValue(Typing1_1*) = RepeatKeys)', doplerRange 'Delay2', doplerCardinality '1:1', doplerQuestion 'Which Delay2?'}
                                                                 alternative
                                                                         Delay2
-                                                        "Speed1#"
+                                                        "Speed1#" {doplerVisibility '(getValue(Typing1_1*) = RepeatKeys)', doplerRange 'Speed1', doplerCardinality '1:1', doplerQuestion 'Which Speed1?'}
                                                                 alternative
                                                                         Speed1
                                                 optional
-                                                        KeyPressesRepeatWhenKeyIsHeldDown
-                        "UniversalAccess2*"
+                                                        KeyPressesRepeatWhenKeyIsHeldDown {doplerVisibility '(getValue(Typing1_1*) = RepeatKeys)', doplerQuestion 'KeyPressesRepeatWhenKeyIsHeldDown?'}
+                        "UniversalAccess2*" {doplerVisibility 'getValue(UniversalAccess2)', doplerRange 'TurnOnScreenKeyboardOnOrOff | DecreaseTextSize | IncreaseTextSize | ZoomIn | TurnZoomOnOrOff | TurnScreenReaderOnOrOff | ZoomOut | HighContrastOnOrOff', doplerRules 'if (!((getValue(UniversalAccess2*) = TurnScreenReaderOnOrOff) || !getValue(Alt_Super_plus))) {UniversalAccess2* = TurnZoomOnOrOff;}', doplerCardinality '1:1', doplerQuestion 'Which UniversalAccess2*?'}
                                 alternative
                                         DecreaseTextSize
                                                 mandatory
-                                                        "Disabled6#"
+                                                        "Disabled6#" {doplerVisibility '(getValue(UniversalAccess2*) = DecreaseTextSize)', doplerRange 'Disabled6', doplerCardinality '1:1', doplerQuestion 'Which Disabled6?'}
                                                                 alternative
                                                                         Disabled6
                                         HighContrastOnOrOff
                                                 mandatory
-                                                        "Disabled7#"
+                                                        "Disabled7#" {doplerVisibility '(getValue(UniversalAccess2*) = HighContrastOnOrOff)', doplerRange 'Disabled7', doplerCardinality '1:1', doplerQuestion 'Which Disabled7?'}
                                                                 alternative
                                                                         Disabled7
                                         IncreaseTextSize
                                                 mandatory
-                                                        "Disabled5#"
+                                                        "Disabled5#" {doplerVisibility '(getValue(UniversalAccess2*) = IncreaseTextSize)', doplerRange 'Disabled5', doplerCardinality '1:1', doplerQuestion 'Which Disabled5?'}
                                                                 alternative
                                                                         Disabled5
                                         TurnOnScreenKeyboardOnOrOff
                                                 mandatory
-                                                        "Disabled4#"
+                                                        "Disabled4#" {doplerVisibility '(getValue(UniversalAccess2*) = TurnOnScreenKeyboardOnOrOff)', doplerRange 'Disabled4', doplerCardinality '1:1', doplerQuestion 'Which Disabled4?'}
                                                                 alternative
                                                                         Disabled4
                                         TurnScreenReaderOnOrOff
                                                 mandatory
-                                                        "Alt_Super_plus2#"
+                                                        "Alt_Super_plus2#" {doplerVisibility '(getValue(UniversalAccess2*) = TurnScreenReaderOnOrOff)', doplerRange 'Alt_Super_plus2', doplerCardinality '1:1', doplerQuestion 'Which Alt_Super_plus2?'}
                                                                 alternative
                                                                         Alt_Super_plus2
                                         TurnZoomOnOrOff
                                                 mandatory
-                                                        "Alt_Super_plus1#"
+                                                        "Alt_Super_plus1#" {doplerVisibility '(getValue(UniversalAccess2*) = TurnZoomOnOrOff)', doplerRange 'Alt_Super_plus1', doplerCardinality '1:1', doplerQuestion 'Which Alt_Super_plus1?'}
                                                                 alternative
                                                                         Alt_Super_plus1
                                         ZoomIn
                                                 mandatory
-                                                        "Alt_Super_plusEqual#"
+                                                        "Alt_Super_plusEqual#" {doplerVisibility '(getValue(UniversalAccess2*) = ZoomIn)', doplerRange 'Alt_Super_plusEqual', doplerCardinality '1:1', doplerQuestion 'Which Alt_Super_plusEqual?'}
                                                                 alternative
                                                                         Alt_Super_plusEqual
                                         ZoomOut
                                                 mandatory
-                                                        "Alt_Super_plusMinus#"
+                                                        "Alt_Super_plusMinus#" {doplerVisibility '(getValue(UniversalAccess2*) = ZoomOut)', doplerRange 'Alt_Super_plusMinus', doplerCardinality '1:1', doplerQuestion 'Which Alt_Super_plusMinus?'}
                                                                 alternative
                                                                         Alt_Super_plusMinus
-                        "Windows*"
+                        "Windows*" {doplerVisibility 'getValue(Windows)', doplerRange 'ToggleMaximisationState | ToggleShadedState | MaximiseWindow | MoveWindow | MinimizeWindow | ActivateTheWindowMenu | ResizeWindow | RaiseWindowAboveOtherWindows | ToggleFullscreenMode | RestoreWindow | CloseWindow | LowerWindowBelowOtherWindows', doplerRules 'if (!((getValue(Windows*) = ToggleShadedState) || !getValue(Ctrl_Alt_S))) {Windows* = ToggleMaximisationState;}', doplerCardinality '1:1', doplerQuestion 'Which Windows*?'}
                                 alternative
                                         ActivateTheWindowMenu
                                                 mandatory
-                                                        "Alt_Space#"
+                                                        "Alt_Space#" {doplerVisibility '(getValue(Windows*) = ActivateTheWindowMenu)', doplerRange 'Alt_Space', doplerCardinality '1:1', doplerQuestion 'Which Alt_Space?'}
                                                                 alternative
                                                                         Alt_Space
                                         CloseWindow
                                                 mandatory
-                                                        "Alt_F4#"
+                                                        "Alt_F4#" {doplerVisibility '(getValue(Windows*) = CloseWindow)', doplerRange 'Alt_F4', doplerCardinality '1:1', doplerQuestion 'Which Alt_F4?'}
                                                                 alternative
                                                                         Alt_F4
                                         LowerWindowBelowOtherWindows
                                                 mandatory
-                                                        "Disabled10#"
+                                                        "Disabled10#" {doplerVisibility '(getValue(Windows*) = LowerWindowBelowOtherWindows)', doplerRange 'Disabled10', doplerCardinality '1:1', doplerQuestion 'Which Disabled10?'}
                                                                 alternative
                                                                         Disabled10
                                         MaximiseWindow
                                                 mandatory
-                                                        "Ctrl_Super_Up#"
+                                                        "Ctrl_Super_Up#" {doplerVisibility '(getValue(Windows*) = MaximiseWindow)', doplerRange 'Ctrl_Super_Up', doplerCardinality '1:1', doplerQuestion 'Which Ctrl_Super_Up?'}
                                                                 alternative
                                                                         Ctrl_Super_Up
                                         MinimizeWindow
                                                 mandatory
-                                                        "Ctrl_Alt_0#"
+                                                        "Ctrl_Alt_0#" {doplerVisibility '(getValue(Windows*) = MinimizeWindow)', doplerRange 'Ctrl_Alt_0', doplerCardinality '1:1', doplerQuestion 'Which Ctrl_Alt_0?'}
                                                                 alternative
                                                                         Ctrl_Alt_0
                                         MoveWindow
                                                 mandatory
-                                                        "Alt_F7#"
+                                                        "Alt_F7#" {doplerVisibility '(getValue(Windows*) = MoveWindow)', doplerRange 'Alt_F7', doplerCardinality '1:1', doplerQuestion 'Which Alt_F7?'}
                                                                 alternative
                                                                         Alt_F7
                                         RaiseWindowAboveOtherWindows
                                                 mandatory
-                                                        "Disabled9#"
+                                                        "Disabled9#" {doplerVisibility '(getValue(Windows*) = RaiseWindowAboveOtherWindows)', doplerRange 'Disabled9', doplerCardinality '1:1', doplerQuestion 'Which Disabled9?'}
                                                                 alternative
                                                                         Disabled9
                                         ResizeWindow
                                                 mandatory
-                                                        "Alt_F8#"
+                                                        "Alt_F8#" {doplerVisibility '(getValue(Windows*) = ResizeWindow)', doplerRange 'Alt_F8', doplerCardinality '1:1', doplerQuestion 'Which Alt_F8?'}
                                                                 alternative
                                                                         Alt_F8
                                         RestoreWindow
                                                 mandatory
-                                                        "Ctrl_Super_Down#"
+                                                        "Ctrl_Super_Down#" {doplerVisibility '(getValue(Windows*) = RestoreWindow)', doplerRange 'Ctrl_Super_Down', doplerCardinality '1:1', doplerQuestion 'Which Ctrl_Super_Down?'}
                                                                 alternative
                                                                         Ctrl_Super_Down
                                         ToggleFullscreenMode
                                                 mandatory
-                                                        "Disabled8#"
+                                                        "Disabled8#" {doplerVisibility '(getValue(Windows*) = ToggleFullscreenMode)', doplerRange 'Disabled8', doplerCardinality '1:1', doplerQuestion 'Which Disabled8?'}
                                                                 alternative
                                                                         Disabled8
                                         ToggleMaximisationState
                                                 mandatory
-                                                        "Ctrl_Alt_S1#"
+                                                        "Ctrl_Alt_S1#" {doplerVisibility '(getValue(Windows*) = ToggleMaximisationState)', doplerRange 'Ctrl_Alt_S1', doplerCardinality '1:1', doplerQuestion 'Which Ctrl_Alt_S1?'}
                                                                 alternative
                                                                         Ctrl_Alt_S1
                                         ToggleShadedState
                                                 mandatory
-                                                        "Ctrl_Alt_S2#"
+                                                        "Ctrl_Alt_S2#" {doplerVisibility '(getValue(Windows*) = ToggleShadedState)', doplerRange 'Ctrl_Alt_S2', doplerCardinality '1:1', doplerQuestion 'Which Ctrl_Alt_S2?'}
                                                                 alternative
                                                                         Ctrl_Alt_S2
 

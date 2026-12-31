@@ -1,95 +1,95 @@
 features
-        "RootFeature#"
+        "RootFeature#" {doplerVisibility 'true', doplerRange 'RootFeature', doplerCardinality '1:1', doplerQuestion 'Which RootFeature?'}
                 alternative
                         RootFeature
                                 mandatory
-                                        "C#"
+                                        "C#" {doplerVisibility '(getValue(RootFeature#) = RootFeature)', doplerRange 'C', doplerCardinality '1:1', doplerQuestion 'Which C?'}
                                                 alternative
                                                         C
                                                                 mandatory
-                                                                        "C*"
+                                                                        "C*" {doplerVisibility '(getValue(C#) = C)', doplerRange 'C5 | C6', doplerCardinality '1:1', doplerQuestion 'Which C*?'}
                                                                                 alternative
                                                                                         C5
                                                                                         C6
-                                                                        "C**"
+                                                                        "C**" {doplerVisibility '(getValue(C#) = C)', doplerRange 'C7 | C8', doplerCardinality '1:2', doplerQuestion 'Which C**?'}
                                                                                 or
                                                                                         C7
                                                                                         C8
-                                                                        "C3#"
+                                                                        "C3#" {doplerVisibility '(getValue(C#) = C)', doplerRange 'C3', doplerCardinality '1:1', doplerQuestion 'Which C3?'}
                                                                                 alternative
                                                                                         C3
-                                                                        "C4#"
+                                                                        "C4#" {doplerVisibility '(getValue(C#) = C)', doplerRange 'C4', doplerCardinality '1:1', doplerQuestion 'Which C4?'}
                                                                                 alternative
                                                                                         C4
                                                                 optional
-                                                                        C1
-                                                                        C2
-                                        "D#"
+                                                                        C1 {doplerVisibility '(getValue(C#) = C)', doplerQuestion 'C1?'}
+                                                                        C2 {doplerVisibility '(getValue(C#) = C)', doplerQuestion 'C2?'}
+                                        "D#" {doplerVisibility '(getValue(RootFeature#) = RootFeature)', doplerRange 'D', doplerCardinality '1:1', doplerQuestion 'Which D?'}
                                                 alternative
                                                         D
-                                        "RootFeature*"
+                                        "RootFeature*" {doplerVisibility '(getValue(RootFeature#) = RootFeature)', doplerRange 'E | F', doplerCardinality '1:1', doplerQuestion 'Which RootFeature*?'}
                                                 alternative
                                                         E
                                                                 mandatory
-                                                                        "E*"
+                                                                        "E*" {doplerVisibility '(getValue(RootFeature*) = E)', doplerRange 'E5 | E6', doplerCardinality '1:1', doplerQuestion 'Which E*?'}
                                                                                 alternative
                                                                                         E5
                                                                                         E6
-                                                                        "E**"
+                                                                        "E**" {doplerVisibility '(getValue(RootFeature*) = E)', doplerRange 'E7 | E8', doplerCardinality '1:2', doplerQuestion 'Which E**?'}
                                                                                 or
                                                                                         E7
                                                                                         E8
-                                                                        "E3#"
+                                                                        "E3#" {doplerVisibility '(getValue(RootFeature*) = E)', doplerRange 'E3', doplerCardinality '1:1', doplerQuestion 'Which E3?'}
                                                                                 alternative
                                                                                         E3
-                                                                        "E4#"
+                                                                        "E4#" {doplerVisibility '(getValue(RootFeature*) = E)', doplerRange 'E4', doplerCardinality '1:1', doplerQuestion 'Which E4?'}
                                                                                 alternative
                                                                                         E4
                                                                 optional
-                                                                        E1
-                                                                        E2
+                                                                        E1 {doplerVisibility '(getValue(RootFeature*) = E)', doplerQuestion 'E1?'}
+                                                                        E2 {doplerVisibility '(getValue(RootFeature*) = E)', doplerQuestion 'E2?'}
                                                         F
-                                        "RootFeature**"
+                                        "RootFeature**" {doplerVisibility '(getValue(RootFeature#) = RootFeature)', doplerRange 'G | H', doplerCardinality '1:2', doplerQuestion 'Which RootFeature**?'}
                                                 or
                                                         G
                                                                 mandatory
-                                                                        "G*"
+                                                                        "G*" {doplerVisibility '(getValue(RootFeature**) = G)', doplerRange 'G5 | G6', doplerCardinality '1:1', doplerQuestion 'Which G*?'}
                                                                                 alternative
                                                                                         G5
                                                                                         G6
-                                                                        "G**"
+                                                                        "G**" {doplerVisibility '(getValue(RootFeature**) = G)', doplerRange 'G7 | G8', doplerCardinality '1:2', doplerQuestion 'Which G**?'}
                                                                                 or
                                                                                         G7
                                                                                         G8
-                                                                        "G3#"
+                                                                        "G3#" {doplerVisibility '(getValue(RootFeature**) = G)', doplerRange 'G3', doplerCardinality '1:1', doplerQuestion 'Which G3?'}
                                                                                 alternative
                                                                                         G3
-                                                                        "G4#"
+                                                                        "G4#" {doplerVisibility '(getValue(RootFeature**) = G)', doplerRange 'G4', doplerCardinality '1:1', doplerQuestion 'Which G4?'}
                                                                                 alternative
                                                                                         G4
                                                                 optional
-                                                                        G1
-                                                                        G2
+                                                                        G1 {doplerVisibility '(getValue(RootFeature**) = G)', doplerQuestion 'G1?'}
+                                                                        G2 {doplerVisibility '(getValue(RootFeature**) = G)', doplerQuestion 'G2?'}
                                                         H
                                 optional
-                                        A
+                                        A {doplerVisibility '(getValue(RootFeature#) = RootFeature)', doplerQuestion 'A?'}
                                                 mandatory
-                                                        "A*"
+                                                        "A*" {doplerVisibility 'getValue(A)', doplerRange 'A5 | A6', doplerCardinality '1:1', doplerQuestion 'Which A*?'}
                                                                 alternative
                                                                         A5
                                                                         A6
-                                                        "A**"
+                                                        "A**" {doplerVisibility 'getValue(A)', doplerRange 'A7 | A8', doplerCardinality '1:2', doplerQuestion 'Which A**?'}
                                                                 or
                                                                         A7
                                                                         A8
-                                                        "A3#"
+                                                        "A3#" {doplerVisibility 'getValue(A)', doplerRange 'A3', doplerCardinality '1:1', doplerQuestion 'Which A3?'}
                                                                 alternative
                                                                         A3
-                                                        "A4#"
+                                                        "A4#" {doplerVisibility 'getValue(A)', doplerRange 'A4', doplerCardinality '1:1', doplerQuestion 'Which A4?'}
                                                                 alternative
                                                                         A4
                                                 optional
-                                                        A1
-                                                        A2
-                                        B
+                                                        A1 {doplerVisibility 'getValue(A)', doplerQuestion 'A1?'}
+                                                        A2 {doplerVisibility 'getValue(A)', doplerQuestion 'A2?'}
+                                        B {doplerVisibility '(getValue(RootFeature#) = RootFeature)', doplerQuestion 'B?'}
 

@@ -1,28 +1,28 @@
 features
-        "Server#"
+        "Server#" {doplerVisibility 'true', doplerRange 'Server', doplerCardinality '1:1', doplerQuestion 'Which Server?'}
                 alternative
                         Server
                                 mandatory
-                                        "FileSystem#"
+                                        "FileSystem#" {doplerVisibility '(getValue(Server#) = Server)', doplerRange 'FileSystem', doplerCardinality '1:1', doplerQuestion 'Which FileSystem?'}
                                                 alternative
                                                         FileSystem
                                                                 mandatory
-                                                                        "FileSystem*"
+                                                                        "FileSystem*" {doplerVisibility '(getValue(FileSystem#) = FileSystem)', doplerRange 'NTFS | APFS | EXT4', doplerRules 'if ((getValue(OperatingSystem*) = Windows)) {FileSystem* = NTFS;}if ((getValue(OperatingSystem*) = macOS)) {FileSystem* = APFS;}', doplerCardinality '1:3', doplerQuestion 'Which FileSystem*?'}
                                                                                 or
                                                                                         APFS
                                                                                         EXT4
                                                                                         NTFS
-                                        "OperatingSystem#"
+                                        "OperatingSystem#" {doplerVisibility '(getValue(Server#) = Server)', doplerRange 'OperatingSystem', doplerCardinality '1:1', doplerQuestion 'Which OperatingSystem?'}
                                                 alternative
                                                         OperatingSystem
                                                                 mandatory
-                                                                        "OperatingSystem*"
+                                                                        "OperatingSystem*" {doplerVisibility '(getValue(OperatingSystem#) = OperatingSystem)', doplerRange 'Windows | macOS | Debian', doplerCardinality '1:1', doplerQuestion 'Which OperatingSystem*?'}
                                                                                 alternative
                                                                                         Debian
                                                                                         Windows
                                                                                         macOS
                                 optional
-                                        Logging
+                                        Logging {doplerVisibility '(getValue(Server#) = Server)', doplerQuestion 'Logging?'}
 
 constraints
         Windows => NTFS

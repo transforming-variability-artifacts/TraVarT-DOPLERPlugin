@@ -1,26 +1,26 @@
 features
-        "VIRTUAL_ROOT#"
+        "VIRTUAL_ROOT#" {doplerVisibility 'true', doplerRange 'VIRTUAL_ROOT', doplerCardinality '1:1', doplerQuestion 'Which VIRTUAL_ROOT?'}
                 alternative
                         VIRTUAL_ROOT
                                 mandatory
-                                        "VIRTUAL_ROOT*"
+                                        "VIRTUAL_ROOT*" {doplerVisibility '(getValue(VIRTUAL_ROOT#) = VIRTUAL_ROOT)', doplerRange 'Messaging | UtilityFeatures | OS', doplerCardinality '1:3', doplerQuestion 'Which VIRTUAL_ROOT*?'}
                                                 or
                                                         Messaging
                                                                 mandatory
-                                                                        "Messaging*"
+                                                                        "Messaging*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = Messaging)', doplerRange 'SMS | MMS', doplerCardinality '1:2', doplerQuestion 'Which Messaging*?'}
                                                                                 or
                                                                                         MMS
                                                                                         SMS
                                                         OS
                                                                 mandatory
-                                                                        "OS*"
+                                                                        "OS*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = OS)', doplerRange 'Symbian | WinCE', doplerCardinality '1:1', doplerQuestion 'Which OS*?'}
                                                                                 alternative
                                                                                         Symbian
                                                                                         WinCE
                                                         UtilityFeatures
                                                                 optional
-                                                                        Calculator
-                                                                        CurrencyExchange
+                                                                        Calculator {doplerVisibility '(getValue(VIRTUAL_ROOT*) = UtilityFeatures)', doplerRules 'if (getValue(CurrencyExchange)) {Calculator = true;}', doplerQuestion 'Calculator?'}
+                                                                        CurrencyExchange {doplerVisibility '(getValue(VIRTUAL_ROOT*) = UtilityFeatures)', doplerQuestion 'CurrencyExchange?'}
 
 constraints
         CurrencyExchange => Calculator

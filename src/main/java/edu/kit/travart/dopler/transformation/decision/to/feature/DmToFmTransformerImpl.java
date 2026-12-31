@@ -36,18 +36,22 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
     private final TreeBuilder treeBuilder;
     private final RuleHandler ruleHandler;
     private final TreeBeautifier treeBeautifier;
+    private final MetadataCreator metadataCreator;
 
     /**
      * Constructor of {@link DmToFmTransformerImpl}.
      *
-     * @param treeBuilder    {@link TreeBuilder}
-     * @param ruleHandler    {@link RuleHandler}
-     * @param treeBeautifier {@link TreeBeautifier}
+     * @param treeBuilder     {@link TreeBuilder}
+     * @param ruleHandler     {@link RuleHandler}
+     * @param treeBeautifier  {@link TreeBeautifier}
+     * @param metadataCreator {@link MetadataCreator}
      */
-    public DmToFmTransformerImpl(TreeBuilder treeBuilder, RuleHandler ruleHandler, TreeBeautifier treeBeautifier) {
+    public DmToFmTransformerImpl(TreeBuilder treeBuilder, RuleHandler ruleHandler, TreeBeautifier treeBeautifier,
+                                 MetadataCreator metadataCreator) {
         this.treeBuilder = treeBuilder;
         this.ruleHandler = ruleHandler;
         this.treeBeautifier = treeBeautifier;
+        this.metadataCreator = metadataCreator;
     }
 
     @Override
@@ -74,6 +78,10 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
                 .filter(rule -> new HashSet<>(allActions).containsAll(rule.rule().getActions())).toList();
 
         ruleHandler.handleRules(featureModel, tree.features(), filteredRules);
+
+        if (IModelTransformer.STRATEGY.ROUNDTRIP == level) {
+            metadataCreator.addMetadata(List.copyOf(decisionModel.getDecisions()), tree.features());
+        }
 
         return featureModel;
     }

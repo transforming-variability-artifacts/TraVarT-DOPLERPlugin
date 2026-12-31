@@ -1,152 +1,152 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "BerkeleyDb#"
+                        "BerkeleyDb#" {doplerVisibility 'true', doplerRange 'BerkeleyDb', doplerCardinality '1:1', doplerQuestion 'Which BerkeleyDb#?'}
                                 alternative
                                         BerkeleyDb
                                                 mandatory
-                                                        "BerkeleyDB#"
+                                                        "BerkeleyDB#" {doplerVisibility '(getValue(BerkeleyDb#) = BerkeleyDb)', doplerRange 'BerkeleyDB', doplerCardinality '1:1', doplerQuestion 'Which BerkeleyDB#?'}
                                                                 alternative
                                                                         BerkeleyDB
                                                                                 mandatory
-                                                                                        "BASE#"
+                                                                                        "BASE#" {doplerVisibility '(getValue(BerkeleyDB#) = BerkeleyDB)', doplerRange 'BASE', doplerCardinality '1:1', doplerQuestion 'Which BASE#?'}
                                                                                                 alternative
                                                                                                         BASE
-                                                                                        "FBtree#"
+                                                                                        "FBtree#" {doplerVisibility '(getValue(BerkeleyDB#) = BerkeleyDB)', doplerRange 'FBtree', doplerCardinality '1:1', doplerQuestion 'Which FBtree#?'}
                                                                                                 alternative
                                                                                                         FBtree
                                                                                                                 mandatory
-                                                                                                                        "BTree#"
+                                                                                                                        "BTree#" {doplerVisibility '(getValue(FBtree#) = FBtree)', doplerRange 'BTree', doplerCardinality '1:1', doplerQuestion 'Which BTree#?'}
                                                                                                                                 alternative
                                                                                                                                         BTree
                                                                                                                                                 optional
-                                                                                                                                                        FEvictor
+                                                                                                                                                        FEvictor {doplerVisibility '(getValue(BTree#) = BTree)', doplerRules 'if (getValue(featureStatisticsEnvEvictor)) {FEvictor = true;}', doplerQuestion 'FEvictor?'}
                                                                                                                                                                 mandatory
-                                                                                                                                                                        "Evictor#"
+                                                                                                                                                                        "Evictor#" {doplerVisibility 'getValue(FEvictor)', doplerRange 'Evictor', doplerCardinality '1:1', doplerQuestion 'Which Evictor#?'}
                                                                                                                                                                                 alternative
                                                                                                                                                                                         Evictor
                                                                                                                                                                                                 mandatory
-                                                                                                                                                                                                        "featureEvictor#"
+                                                                                                                                                                                                        "featureEvictor#" {doplerVisibility '(getValue(Evictor#) = Evictor)', doplerRange 'featureEvictor', doplerCardinality '1:1', doplerQuestion 'Which featureEvictor#?'}
                                                                                                                                                                                                                 alternative
                                                                                                                                                                                                                         featureEvictor
                                                                                                                                                                                                 optional
-                                                                                                                                                                                                        featureCriticalEviction
-                                                                                                                                                                                                        featureEvictorDaemon
-                                                                                                                                                        featureINCompressor
-                                                                                                                                                        featureTreeVisitor
-                                                                                                                                                        featureVerifier
-                                                                                        "FPersistency#"
+                                                                                                                                                                                                        featureCriticalEviction {doplerVisibility '(getValue(Evictor#) = Evictor)', doplerQuestion 'featureCriticalEviction?'}
+                                                                                                                                                                                                        featureEvictorDaemon {doplerVisibility '(getValue(Evictor#) = Evictor)', doplerQuestion 'featureEvictorDaemon?'}
+                                                                                                                                                        featureINCompressor {doplerVisibility '(getValue(BTree#) = BTree)', doplerRules 'if (getValue(featureCriticalEviction)) {featureINCompressor = true;}if (getValue(featureStatisticsEnvINCompressor)) {featureINCompressor = true;}if (getValue(featureVerifier)) {featureINCompressor = true;featureTreeVisitor = true;}', doplerQuestion 'featureINCompressor?'}
+                                                                                                                                                        featureTreeVisitor {doplerVisibility '(getValue(BTree#) = BTree)', doplerRules 'if ((getValue(FStatisticsFeatures*) = featureStatisticsDatabase)) {featureTreeVisitor = true;}', doplerQuestion 'featureTreeVisitor?'}
+                                                                                                                                                        featureVerifier {doplerVisibility '(getValue(BTree#) = BTree)', doplerQuestion 'featureVerifier?'}
+                                                                                        "FPersistency#" {doplerVisibility '(getValue(BerkeleyDB#) = BerkeleyDB)', doplerRange 'FPersistency', doplerCardinality '1:1', doplerQuestion 'Which FPersistency#?'}
                                                                                                 alternative
                                                                                                         FPersistency
                                                                                                                 mandatory
-                                                                                                                        "Persistency#"
+                                                                                                                        "Persistency#" {doplerVisibility '(getValue(FPersistency#) = FPersistency)', doplerRange 'Persistency', doplerCardinality '1:1', doplerQuestion 'Which Persistency#?'}
                                                                                                                                 alternative
                                                                                                                                         Persistency
                                                                                                                                                 mandatory
-                                                                                                                                                        "FIOFeature#"
+                                                                                                                                                        "FIOFeature#" {doplerVisibility '(getValue(Persistency#) = Persistency)', doplerRange 'FIOFeature', doplerCardinality '1:1', doplerQuestion 'Which FIOFeature#?'}
                                                                                                                                                                 alternative
                                                                                                                                                                         FIOFeature
                                                                                                                                                                                 mandatory
-                                                                                                                                                                                        "FIOFeature*"
+                                                                                                                                                                                        "FIOFeature*" {doplerVisibility '(getValue(FIOFeature#) = FIOFeature)', doplerRange 'IO | NIO', doplerCardinality '1:1', doplerQuestion 'Which FIOFeature*?'}
                                                                                                                                                                                                 alternative
                                                                                                                                                                                                         IO
                                                                                                                                                                                                                 mandatory
-                                                                                                                                                                                                                        "featureIO#"
+                                                                                                                                                                                                                        "featureIO#" {doplerVisibility '(getValue(FIOFeature*) = IO)', doplerRange 'featureIO', doplerCardinality '1:1', doplerQuestion 'Which featureIO#?'}
                                                                                                                                                                                                                                 alternative
                                                                                                                                                                                                                                         featureIO
                                                                                                                                                                                                                 optional
-                                                                                                                                                                                                                        featureSynchronizedIO
+                                                                                                                                                                                                                        featureSynchronizedIO {doplerVisibility '(getValue(FIOFeature*) = IO)', doplerQuestion 'featureSynchronizedIO?'}
                                                                                                                                                                                                         NIO
                                                                                                                                                                                                                 mandatory
-                                                                                                                                                                                                                        "FNIOType#"
+                                                                                                                                                                                                                        "FNIOType#" {doplerVisibility '(getValue(FIOFeature*) = NIO)', doplerRange 'FNIOType', doplerCardinality '1:1', doplerQuestion 'Which FNIOType#?'}
                                                                                                                                                                                                                                 alternative
                                                                                                                                                                                                                                         FNIOType
                                                                                                                                                                                                                                                 mandatory
-                                                                                                                                                                                                                                                        "FNIOType*"
+                                                                                                                                                                                                                                                        "FNIOType*" {doplerVisibility '(getValue(FNIOType#) = FNIOType)', doplerRange 'featureChunkedNIO | featureNIO', doplerCardinality '1:1', doplerQuestion 'Which FNIOType*?'}
                                                                                                                                                                                                                                                                 alternative
                                                                                                                                                                                                                                                                         featureChunkedNIO
                                                                                                                                                                                                                                                                         featureNIO
                                                                                                                                                                                                                 optional
-                                                                                                                                                                                                                        featureDirectNIO
+                                                                                                                                                                                                                        featureDirectNIO {doplerVisibility '(getValue(FIOFeature*) = NIO)', doplerQuestion 'featureDirectNIO?'}
                                                                                                                                                 optional
-                                                                                                                                                        FPersistencyFeatures
+                                                                                                                                                        FPersistencyFeatures {doplerVisibility '(getValue(Persistency#) = Persistency)', doplerQuestion 'FPersistencyFeatures?'}
                                                                                 optional
-                                                                                        FConcurrency
-                                                                                        FDbOperation
-                                                                                        FLogging
+                                                                                        FConcurrency {doplerVisibility '(getValue(BerkeleyDB#) = BerkeleyDB)', doplerQuestion 'FConcurrency?'}
+                                                                                        FDbOperation {doplerVisibility '(getValue(BerkeleyDB#) = BerkeleyDB)', doplerQuestion 'FDbOperation?'}
+                                                                                        FLogging {doplerVisibility '(getValue(BerkeleyDB#) = BerkeleyDB)', doplerQuestion 'FLogging?'}
                                                                                                 mandatory
-                                                                                                        "Logging#"
+                                                                                                        "Logging#" {doplerVisibility 'getValue(FLogging)', doplerRange 'Logging', doplerCardinality '1:1', doplerQuestion 'Which Logging#?'}
                                                                                                                 alternative
                                                                                                                         Logging
                                                                                                                                 mandatory
-                                                                                                                                        "featureLoggingBase#"
+                                                                                                                                        "featureLoggingBase#" {doplerVisibility '(getValue(Logging#) = Logging)', doplerRange 'featureLoggingBase', doplerCardinality '1:1', doplerQuestion 'Which featureLoggingBase#?'}
                                                                                                                                                 alternative
                                                                                                                                                         featureLoggingBase
                                                                                                                                 optional
-                                                                                                                                        featureLoggingConfig
-                                                                                                                                        featureLoggingConsole
-                                                                                                                                        featureLoggingDbLog
-                                                                                                                                        featureLoggingFile
-                                                                                                                                        featureLoggingFine
-                                                                                                                                        featureLoggingFiner
-                                                                                                                                        featureLoggingFinest
-                                                                                                                                        featureLoggingInfo
-                                                                                                                                        featureLoggingSevere
-                                                                                        FStatistics
+                                                                                                                                        featureLoggingConfig {doplerVisibility '(getValue(Logging#) = Logging)', doplerQuestion 'featureLoggingConfig?'}
+                                                                                                                                        featureLoggingConsole {doplerVisibility '(getValue(Logging#) = Logging)', doplerQuestion 'featureLoggingConsole?'}
+                                                                                                                                        featureLoggingDbLog {doplerVisibility '(getValue(Logging#) = Logging)', doplerQuestion 'featureLoggingDbLog?'}
+                                                                                                                                        featureLoggingFile {doplerVisibility '(getValue(Logging#) = Logging)', doplerQuestion 'featureLoggingFile?'}
+                                                                                                                                        featureLoggingFine {doplerVisibility '(getValue(Logging#) = Logging)', doplerQuestion 'featureLoggingFine?'}
+                                                                                                                                        featureLoggingFiner {doplerVisibility '(getValue(Logging#) = Logging)', doplerQuestion 'featureLoggingFiner?'}
+                                                                                                                                        featureLoggingFinest {doplerVisibility '(getValue(Logging#) = Logging)', doplerQuestion 'featureLoggingFinest?'}
+                                                                                                                                        featureLoggingInfo {doplerVisibility '(getValue(Logging#) = Logging)', doplerQuestion 'featureLoggingInfo?'}
+                                                                                                                                        featureLoggingSevere {doplerVisibility '(getValue(Logging#) = Logging)', doplerQuestion 'featureLoggingSevere?'}
+                                                                                        FStatistics {doplerVisibility '(getValue(BerkeleyDB#) = BerkeleyDB)', doplerQuestion 'FStatistics?'}
                                                                                                 mandatory
-                                                                                                        "Statistics#"
+                                                                                                        "Statistics#" {doplerVisibility 'getValue(FStatistics)', doplerRange 'Statistics', doplerCardinality '1:1', doplerQuestion 'Which Statistics#?'}
                                                                                                                 alternative
                                                                                                                         Statistics
                                                                                                                                 mandatory
-                                                                                                                                        "FStatisticsFeatures#"
+                                                                                                                                        "FStatisticsFeatures#" {doplerVisibility '(getValue(Statistics#) = Statistics)', doplerRange 'FStatisticsFeatures', doplerCardinality '1:1', doplerQuestion 'Which FStatisticsFeatures#?'}
                                                                                                                                                 alternative
                                                                                                                                                         FStatisticsFeatures
-                                                                                                                                        "featureStatisticsBase#"
+                                                                                                                                        "featureStatisticsBase#" {doplerVisibility '(getValue(Statistics#) = Statistics)', doplerRange 'featureStatisticsBase', doplerCardinality '1:1', doplerQuestion 'Which featureStatisticsBase#?'}
                                                                                                                                                 alternative
                                                                                                                                                         featureStatisticsBase
-                                                                                        featureMemoryBudget
+                                                                                        featureMemoryBudget {doplerVisibility '(getValue(BerkeleyDB#) = BerkeleyDB)', doplerRules 'if (!(((!getValue(FEvictor) &amp;&amp; !getValue(featureEvictorDaemon)) &amp;&amp; !getValue(featureLookAheadCache)) &amp;&amp; !getValue(featureStatisticsEnvCaching))) {featureMemoryBudget = true;}', doplerQuestion 'featureMemoryBudget?'}
                 optional
-                        "FConcurrency*"
+                        "FConcurrency*" {doplerVisibility 'getValue(FConcurrency)', doplerRange 'dummyFeatureLocking | featureCheckLeaks | featureFSync | featureLatch | featureTransaction', doplerRules 'if (!(!getValue(FLogging) &amp;&amp; !getValue(featureLoggingFinest))) {FConcurrency* = featureTransaction;}if (!(!(getValue(FStatisticsFeatures*) = featureStatisticsLock) &amp;&amp; !(getValue(FStatisticsFeatures*) = featureStatisticsTransaction))) {FConcurrency* = dummyFeatureLocking;}if ((getValue(FDbOperation*) = featureDeleteDb)) {featureMemoryBudget = true;featureINCompressor = true;FConcurrency* = dummyFeatureLocking;FEvictor = true;}if ((getValue(FConcurrency*) = featureLatch)) {featureVerifier = true;featureTreeVisitor = true;featureMemoryBudget = true;featureINCompressor = true;FStatisticsFeatures* = featureStatisticsLock;FPersistencyFeatures* = featureFileHandleCache;FEvictor = true;FDbOperation* = featureTruncateDb;FDbOperation* = featureDeleteDb;FConcurrency* = featureFSync;FConcurrency* = dummyFeatureLocking;FConcurrency* = featureCheckLeaks;}if (getValue(featureLoggingFine)) {featureINCompressor = true;FConcurrency* = dummyFeatureLocking;FEvictor = true;}if (getValue(featureMemoryBudget)) {FConcurrency* = featureLatch;FEvictor = true;}if (getValue(featureStatisticsEnvFSync)) {FConcurrency* = featureFSync;}if ((getValue(FStatisticsFeatures*) = featureStatisticsTransaction)) {FConcurrency* = featureTransaction;}if ((getValue(FConcurrency*) = featureTransaction)) {FDbOperation* = featureTruncateDb;FConcurrency* = dummyFeatureLocking;FDbOperation* = featureDeleteDb;}', doplerCardinality '1:5', doplerQuestion 'Which FConcurrency*?'}
                                 or
                                         dummyFeatureLocking
                                         featureCheckLeaks
                                         featureFSync
                                         featureLatch
                                         featureTransaction
-                        "FDbOperation*"
+                        "FDbOperation*" {doplerVisibility 'getValue(FDbOperation)', doplerRange 'featureDeleteDb | featureTruncateDb', doplerRules 'if ((getValue(FDbOperation*) = featureTruncateDb)) {FDbOperation* = featureDeleteDb;}', doplerCardinality '1:2', doplerQuestion 'Which FDbOperation*?'}
                                 or
                                         featureDeleteDb
                                         featureTruncateDb
-                        "FPersistencyFeatures*"
+                        "FPersistencyFeatures*" {doplerVisibility 'getValue(FPersistencyFeatures)', doplerRange 'Checkpointer | Cleaner | featureChecksum | featureEnvironmentLock | featureFileHandleCache | featureHandleFullDiscError', doplerRules 'if (getValue(featureLoggingInfo)) {FPersistencyFeatures* = featureChecksum;featureMemoryBudget = true;}if (getValue(featureLoggingSevere)) {FPersistencyFeatures* = featureEnvironmentLock;}', doplerCardinality '1:6', doplerQuestion 'Which FPersistencyFeatures*?'}
                                 or
                                         Checkpointer
                                                 optional
-                                                        featureCheckpointerDaemon
-                                                        featureCustomizableCheckpointerBytes
-                                                        featureCustomizableCheckpointerTime
+                                                        featureCheckpointerDaemon {doplerVisibility '(getValue(FPersistencyFeatures*) = Checkpointer)', doplerQuestion 'featureCheckpointerDaemon?'}
+                                                        featureCustomizableCheckpointerBytes {doplerVisibility '(getValue(FPersistencyFeatures*) = Checkpointer)', doplerQuestion 'featureCustomizableCheckpointerBytes?'}
+                                                        featureCustomizableCheckpointerTime {doplerVisibility '(getValue(FPersistencyFeatures*) = Checkpointer)', doplerRules 'if (getValue(featureCustomizableCheckpointerBytes)) {featureCustomizableCheckpointerTime = true;}', doplerQuestion 'featureCustomizableCheckpointerTime?'}
                                         Cleaner
                                                 optional
-                                                        featureCleanerDaemon
-                                                        featureLookAheadCache
+                                                        featureCleanerDaemon {doplerVisibility '(getValue(FPersistencyFeatures*) = Cleaner)', doplerQuestion 'featureCleanerDaemon?'}
+                                                        featureLookAheadCache {doplerVisibility '(getValue(FPersistencyFeatures*) = Cleaner)', doplerQuestion 'featureLookAheadCache?'}
                                         featureChecksum
                                         featureEnvironmentLock
                                         featureFileHandleCache
                                         featureHandleFullDiscError
-                        "FStatisticsFeatures*"
+                        "FStatisticsFeatures*" {doplerVisibility '(getValue(FStatisticsFeatures#) = FStatisticsFeatures)', doplerRange 'EnvStats | featureStatisticsDatabase | featureStatisticsLock | featureStatisticsPreload | featureStatisticsSequence | featureStatisticsTransaction', doplerRules 'if ((getValue(FConcurrency*) = featureCheckLeaks)) {FStatisticsFeatures* = featureStatisticsLock;}', doplerCardinality '1:6', doplerQuestion 'Which FStatisticsFeatures*?'}
                                 or
                                         EnvStats
                                                 mandatory
-                                                        "featureStatisticsEnvBase#"
+                                                        "featureStatisticsEnvBase#" {doplerVisibility '(getValue(FStatisticsFeatures*) = EnvStats)', doplerRange 'featureStatisticsEnvBase', doplerCardinality '1:1', doplerQuestion 'Which featureStatisticsEnvBase#?'}
                                                                 alternative
                                                                         featureStatisticsEnvBase
                                                 optional
-                                                        featureStatisticsEnvCaching
-                                                        featureStatisticsEnvCheckpointer
-                                                        featureStatisticsEnvCleaner
-                                                        featureStatisticsEnvEvictor
-                                                        featureStatisticsEnvFSync
-                                                        featureStatisticsEnvINCompressor
-                                                        featureStatisticsEnvLog
+                                                        featureStatisticsEnvCaching {doplerVisibility '(getValue(FStatisticsFeatures*) = EnvStats)', doplerQuestion 'featureStatisticsEnvCaching?'}
+                                                        featureStatisticsEnvCheckpointer {doplerVisibility '(getValue(FStatisticsFeatures*) = EnvStats)', doplerQuestion 'featureStatisticsEnvCheckpointer?'}
+                                                        featureStatisticsEnvCleaner {doplerVisibility '(getValue(FStatisticsFeatures*) = EnvStats)', doplerQuestion 'featureStatisticsEnvCleaner?'}
+                                                        featureStatisticsEnvEvictor {doplerVisibility '(getValue(FStatisticsFeatures*) = EnvStats)', doplerQuestion 'featureStatisticsEnvEvictor?'}
+                                                        featureStatisticsEnvFSync {doplerVisibility '(getValue(FStatisticsFeatures*) = EnvStats)', doplerQuestion 'featureStatisticsEnvFSync?'}
+                                                        featureStatisticsEnvINCompressor {doplerVisibility '(getValue(FStatisticsFeatures*) = EnvStats)', doplerQuestion 'featureStatisticsEnvINCompressor?'}
+                                                        featureStatisticsEnvLog {doplerVisibility '(getValue(FStatisticsFeatures*) = EnvStats)', doplerQuestion 'featureStatisticsEnvLog?'}
                                         featureStatisticsDatabase
                                         featureStatisticsLock
                                         featureStatisticsPreload

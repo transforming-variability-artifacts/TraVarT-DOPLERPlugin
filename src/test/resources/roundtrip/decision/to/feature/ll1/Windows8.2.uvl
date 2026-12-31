@@ -1,51 +1,51 @@
 features
-        "Accessibility#"
+        "Accessibility#" {doplerVisibility 'true', doplerRange 'Accessibility', doplerCardinality '1:1', doplerQuestion 'Which Accessibility?'}
                 alternative
                         Accessibility
                                 optional
-                                        ImproveTheReadabilityOfTheComputer
+                                        ImproveTheReadabilityOfTheComputer {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'ImproveTheReadabilityOfTheComputer?'}
                                                 mandatory
-                                                        "ImproveTheReadabilityOfTheComputer*"
+                                                        "ImproveTheReadabilityOfTheComputer*" {doplerVisibility 'getValue(ImproveTheReadabilityOfTheComputer)', doplerRange 'MakeTheElementOnTheScreenEasierToSee | EnchargeTheItemsDisplayOnTheScreen | HighContrast', doplerCardinality '1:3', doplerQuestion 'Which ImproveTheReadabilityOfTheComputer*?'}
                                                                 or
                                                                         EnchargeTheItemsDisplayOnTheScreen
                                                                                 mandatory
-                                                                                        "EnchargeTheItemsDisplayOnTheScreen*"
+                                                                                        "EnchargeTheItemsDisplayOnTheScreen*" {doplerVisibility '(getValue(ImproveTheReadabilityOfTheComputer*) = EnchargeTheItemsDisplayOnTheScreen)', doplerRange 'ChangeTheSizeOfTextAndIcons | ActivateMagnifyingGlass', doplerCardinality '1:2', doplerQuestion 'Which EnchargeTheItemsDisplayOnTheScreen*?'}
                                                                                                 or
                                                                                                         ActivateMagnifyingGlass
                                                                                                         ChangeTheSizeOfTextAndIcons
                                                                         HighContrast
                                                                                 mandatory
-                                                                                        "HighContrast*"
+                                                                                        "HighContrast*" {doplerVisibility '(getValue(ImproveTheReadabilityOfTheComputer*) = HighContrast)', doplerRange 'ChooseAHighContrastSet | EnableOrDisableHighContrast', doplerCardinality '1:2', doplerQuestion 'Which HighContrast*?'}
                                                                                                 or
                                                                                                         ChooseAHighContrastSet
                                                                                                         EnableOrDisableHighContrast
                                                                         MakeTheElementOnTheScreenEasierToSee
                                                                                 mandatory
-                                                                                        "MakeTheElementOnTheScreenEasierToSee*"
+                                                                                        "MakeTheElementOnTheScreenEasierToSee*" {doplerVisibility '(getValue(ImproveTheReadabilityOfTheComputer*) = MakeTheElementOnTheScreenEasierToSee)', doplerRange 'MakeTheFocusRectangleThicker | DisableAllUnnecessaryAnimations_ | RemoveBackgroundImages | AdjustTheColorAndTransparencyOfWindowsBorders | AdjustTheDisplayEffect', doplerCardinality '1:5', doplerQuestion 'Which MakeTheElementOnTheScreenEasierToSee*?'}
                                                                                                 or
                                                                                                         AdjustTheColorAndTransparencyOfWindowsBorders
                                                                                                         AdjustTheDisplayEffect
                                                                                                         DisableAllUnnecessaryAnimations_
                                                                                                         MakeTheFocusRectangleThicker
                                                                                                         RemoveBackgroundImages
-                                        MakeTheKeyboardEasierToUse
+                                        MakeTheKeyboardEasierToUse {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'MakeTheKeyboardEasierToUse?'}
                                                 mandatory
-                                                        "MakeTheKeyboardEasierToUse*"
+                                                        "MakeTheKeyboardEasierToUse*" {doplerVisibility 'getValue(MakeTheKeyboardEasierToUse)', doplerRange 'ControlTheMouseWithTheKeyboard_ | SeeAsWell_ | MakeUsingKeyboardShortcutsEasier | MakeEntryEasier | EasyToManageWindows_', doplerCardinality '1:5', doplerQuestion 'Which MakeTheKeyboardEasierToUse*?'}
                                                                 or
                                                                         ControlTheMouseWithTheKeyboard_
                                                                                 mandatory
-                                                                                        "ControlTheMouseWithTheKeyboard_*"
+                                                                                        "ControlTheMouseWithTheKeyboard_*" {doplerVisibility '(getValue(MakeTheKeyboardEasierToUse*) = ControlTheMouseWithTheKeyboard_)', doplerRange 'ActivateMouseKey_ | ConfigureMouseKeys_', doplerCardinality '1:2', doplerQuestion 'Which ControlTheMouseWithTheKeyboard_*?'}
                                                                                                 or
                                                                                                         ActivateMouseKey_
                                                                                                         ConfigureMouseKeys_
                                                                         EasyToManageWindows_
                                                                                 mandatory
-                                                                                        "PreventWindowsFromBeingAutomaticallyReorganized__#"
+                                                                                        "PreventWindowsFromBeingAutomaticallyReorganized__#" {doplerVisibility '(getValue(MakeTheKeyboardEasierToUse*) = EasyToManageWindows_)', doplerRange 'PreventWindowsFromBeingAutomaticallyReorganized__', doplerCardinality '1:1', doplerQuestion 'Which PreventWindowsFromBeingAutomaticallyReorganized__?'}
                                                                                                 alternative
                                                                                                         PreventWindowsFromBeingAutomaticallyReorganized__
                                                                         MakeEntryEasier
                                                                                 mandatory
-                                                                                        "MakeEntryEasier*"
+                                                                                        "MakeEntryEasier*" {doplerVisibility '(getValue(MakeTheKeyboardEasierToUse*) = MakeEntryEasier)', doplerRange 'ActivateTheFilterKeys | ConfigureTheFilterKeys | ConfigureTheRetentiveKeys | ActivateTheRetentiveKeys | ActivateTheToggleKeys', doplerCardinality '1:5', doplerQuestion 'Which MakeEntryEasier*?'}
                                                                                                 or
                                                                                                         ActivateTheFilterKeys
                                                                                                         ActivateTheRetentiveKeys
@@ -54,32 +54,32 @@ features
                                                                                                         ConfigureTheRetentiveKeys
                                                                         MakeUsingKeyboardShortcutsEasier
                                                                                 mandatory
-                                                                                        "HighlightKeyboardShortcutsAndHotkeys#"
+                                                                                        "HighlightKeyboardShortcutsAndHotkeys#" {doplerVisibility '(getValue(MakeTheKeyboardEasierToUse*) = MakeUsingKeyboardShortcutsEasier)', doplerRange 'HighlightKeyboardShortcutsAndHotkeys', doplerCardinality '1:1', doplerQuestion 'Which HighlightKeyboardShortcutsAndHotkeys?'}
                                                                                                 alternative
                                                                                                         HighlightKeyboardShortcutsAndHotkeys
                                                                         SeeAsWell_
                                                                                 mandatory
-                                                                                        "SeeAsWell_*"
+                                                                                        "SeeAsWell_*" {doplerVisibility '(getValue(MakeTheKeyboardEasierToUse*) = SeeAsWell_)', doplerRange 'AddADvorakKeyboard | KeyboardSetting', doplerCardinality '1:2', doplerQuestion 'Which SeeAsWell_*?'}
                                                                                                 or
                                                                                                         AddADvorakKeyboard
                                                                                                         KeyboardSetting
-                                        MakeTheMouseEasierToUse
+                                        MakeTheMouseEasierToUse {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'MakeTheMouseEasierToUse?'}
                                                 optional
-                                                        ControlTheMouseWithTheKeyboard
+                                                        ControlTheMouseWithTheKeyboard {doplerVisibility 'getValue(MakeTheMouseEasierToUse)', doplerQuestion 'ControlTheMouseWithTheKeyboard?'}
                                                                 mandatory
-                                                                        "ControlTheMouseWithTheKeyboard*"
+                                                                        "ControlTheMouseWithTheKeyboard*" {doplerVisibility 'getValue(ControlTheMouseWithTheKeyboard)', doplerRange 'ConfigureMouseKeys | ActivateMouseKey', doplerCardinality '1:2', doplerQuestion 'Which ControlTheMouseWithTheKeyboard*?'}
                                                                                 or
                                                                                         ActivateMouseKey
                                                                                         ConfigureMouseKeys
-                                                        EasyToManageWindows
+                                                        EasyToManageWindows {doplerVisibility 'getValue(MakeTheMouseEasierToUse)', doplerQuestion 'EasyToManageWindows?'}
                                                                 mandatory
-                                                                        "EasyToManageWindows*"
+                                                                        "EasyToManageWindows*" {doplerVisibility 'getValue(EasyToManageWindows)', doplerRange 'PreventWindowsFromBeingAutomaticallyReorganized_ | ActivateAWindowsByClickingOnItWithTheMouse_', doplerCardinality '1:2', doplerQuestion 'Which EasyToManageWindows*?'}
                                                                                 or
                                                                                         ActivateAWindowsByClickingOnItWithTheMouse_
                                                                                         PreventWindowsFromBeingAutomaticallyReorganized_
-                                                        MousePointer
+                                                        MousePointer {doplerVisibility 'getValue(MakeTheMouseEasierToUse)', doplerQuestion 'MousePointer?'}
                                                                 mandatory
-                                                                        "MousePointer*"
+                                                                        "MousePointer*" {doplerVisibility 'getValue(MousePointer)', doplerRange 'StandardWhite | StandardBlack | StandardInverted | LargeBlack | LargeWhite | LargerWhite | LargerBlack | LargeInverted | LargerInverted', doplerCardinality '1:1', doplerQuestion 'Which MousePointer*?'}
                                                                                 alternative
                                                                                         LargeBlack
                                                                                         LargeInverted
@@ -90,64 +90,64 @@ features
                                                                                         StandardBlack
                                                                                         StandardInverted
                                                                                         StandardWhite
-                                                        MouseSetting
-                                        MakingTasksEasierToAccomplish
-                                        ReplaceSoundByOtherWrittenOrVisualMethods
+                                                        MouseSetting {doplerVisibility 'getValue(MakeTheMouseEasierToUse)', doplerQuestion 'MouseSetting?'}
+                                        MakingTasksEasierToAccomplish {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'MakingTasksEasierToAccomplish?'}
+                                        ReplaceSoundByOtherWrittenOrVisualMethods {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'ReplaceSoundByOtherWrittenOrVisualMethods?'}
                                                 mandatory
-                                                        "ReplaceSoundByOtherWrittenOrVisualMethods*"
+                                                        "ReplaceSoundByOtherWrittenOrVisualMethods*" {doplerVisibility 'getValue(ReplaceSoundByOtherWrittenOrVisualMethods)', doplerRange 'ChooseAVisualWarning | ActivateSubtilesForSpokenDialogue | AudioDevicesAndSoundThemes_', doplerCardinality '1:3', doplerQuestion 'Which ReplaceSoundByOtherWrittenOrVisualMethods*?'}
                                                                 or
                                                                         ActivateSubtilesForSpokenDialogue
                                                                         AudioDevicesAndSoundThemes_
                                                                         ChooseAVisualWarning
                                                                                 mandatory
-                                                                                        "ChooseAVisualWarning*"
+                                                                                        "ChooseAVisualWarning*" {doplerVisibility '(getValue(ReplaceSoundByOtherWrittenOrVisualMethods*) = ChooseAVisualWarning)', doplerRange 'Nothing | FlashTheActiveLegendeBar | MakeTheDesktopBlink | FlashTheActiveWindows', doplerCardinality '1:1', doplerQuestion 'Which ChooseAVisualWarning*?'}
                                                                                                 alternative
                                                                                                         FlashTheActiveLegendeBar
                                                                                                         FlashTheActiveWindows
                                                                                                         MakeTheDesktopBlink
                                                                                                         Nothing
-                                        UseTheComputerWithoutAMouseOrKeyboard
+                                        UseTheComputerWithoutAMouseOrKeyboard {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'UseTheComputerWithoutAMouseOrKeyboard?'}
                                                 mandatory
-                                                        "UseTheComputerWithoutAMouseOrKeyboard*"
+                                                        "UseTheComputerWithoutAMouseOrKeyboard*" {doplerVisibility 'getValue(UseTheComputerWithoutAMouseOrKeyboard)', doplerRange 'GrabUsingAPointingDevice | AvoidUsingMouseAndKeyboard', doplerCardinality '1:2', doplerQuestion 'Which UseTheComputerWithoutAMouseOrKeyboard*?'}
                                                                 or
                                                                         AvoidUsingMouseAndKeyboard
                                                                                 mandatory
-                                                                                        "AvoidUsingMouseAndKeyboard*"
+                                                                                        "AvoidUsingMouseAndKeyboard*" {doplerVisibility '(getValue(UseTheComputerWithoutAMouseOrKeyboard*) = AvoidUsingMouseAndKeyboard)', doplerRange 'UseVoiceRecognition | SpeakIntoAMicrophoneToControlComputer', doplerCardinality '1:2', doplerQuestion 'Which AvoidUsingMouseAndKeyboard*?'}
                                                                                                 or
                                                                                                         SpeakIntoAMicrophoneToControlComputer
                                                                                                         UseVoiceRecognition
                                                                         GrabUsingAPointingDevice
                                                                                 mandatory
-                                                                                        "UseVisualKeyboard#"
+                                                                                        "UseVisualKeyboard#" {doplerVisibility '(getValue(UseTheComputerWithoutAMouseOrKeyboard*) = GrabUsingAPointingDevice)', doplerRange 'UseVisualKeyboard', doplerCardinality '1:1', doplerQuestion 'Which UseVisualKeyboard?'}
                                                                                                 alternative
                                                                                                         UseVisualKeyboard
-                                        UseTheComputerWithoutAScreen
+                                        UseTheComputerWithoutAScreen {doplerVisibility '(getValue(Accessibility#) = Accessibility)', doplerQuestion 'UseTheComputerWithoutAScreen?'}
                                                 optional
-                                                        AdjustSchedulingLimitAndFlashingVisual
+                                                        AdjustSchedulingLimitAndFlashingVisual {doplerVisibility 'getValue(UseTheComputerWithoutAScreen)', doplerQuestion 'AdjustSchedulingLimitAndFlashingVisual?'}
                                                                 mandatory
-                                                                        "AdjustSchedulingLimitAndFlashingVisual*"
+                                                                        "AdjustSchedulingLimitAndFlashingVisual*" {doplerVisibility 'getValue(AdjustSchedulingLimitAndFlashingVisual)', doplerRange 'HowLongTheNotificationBoxesShouldRemainOpen | DisableAllUnnecessaryAnimations', doplerCardinality '1:2', doplerQuestion 'Which AdjustSchedulingLimitAndFlashingVisual*?'}
                                                                                 or
                                                                                         DisableAllUnnecessaryAnimations
                                                                                         HowLongTheNotificationBoxesShouldRemainOpen
-                                                        HearTheTextReadAloud
+                                                        HearTheTextReadAloud {doplerVisibility 'getValue(UseTheComputerWithoutAScreen)', doplerQuestion 'HearTheTextReadAloud?'}
                                                                 mandatory
-                                                                        "HearTheTextReadAloud_1#"
+                                                                        "HearTheTextReadAloud_1#" {doplerVisibility 'getValue(HearTheTextReadAloud)', doplerRange 'HearTheTextReadAloud_1', doplerCardinality '1:1', doplerQuestion 'Which HearTheTextReadAloud_1?'}
                                                                                 alternative
                                                                                         HearTheTextReadAloud_1
                                                                                                 mandatory
-                                                                                                        "HearTheTextReadAloud_1*"
+                                                                                                        "HearTheTextReadAloud_1*" {doplerVisibility '(getValue(HearTheTextReadAloud_1#) = HearTheTextReadAloud_1)', doplerRange 'EnableAudioDescription | ActivateTheNarrator', doplerCardinality '1:2', doplerQuestion 'Which HearTheTextReadAloud_1*?'}
                                                                                                                 or
                                                                                                                         ActivateTheNarrator
                                                                                                                         EnableAudioDescription
                                                                 optional
-                                                                        ConfigureVoiceSynthesis
-                                                        OthersPrograms
+                                                                        ConfigureVoiceSynthesis {doplerVisibility 'getValue(HearTheTextReadAloud)', doplerQuestion 'ConfigureVoiceSynthesis?'}
+                                                        OthersPrograms {doplerVisibility 'getValue(UseTheComputerWithoutAScreen)', doplerQuestion 'OthersPrograms?'}
                                                                 mandatory
-                                                                        "ActivateJavaAccessBridge#"
+                                                                        "ActivateJavaAccessBridge#" {doplerVisibility 'getValue(OthersPrograms)', doplerRange 'ActivateJavaAccessBridge', doplerCardinality '1:1', doplerQuestion 'Which ActivateJavaAccessBridge?'}
                                                                                 alternative
                                                                                         ActivateJavaAccessBridge
-                                                        SeeAsWell
+                                                        SeeAsWell {doplerVisibility 'getValue(UseTheComputerWithoutAScreen)', doplerQuestion 'SeeAsWell?'}
                                                                 optional
-                                                                        AudioDevicesAndSoundThemes
-                                                                        OnlineSupportTechnologies
+                                                                        AudioDevicesAndSoundThemes {doplerVisibility 'getValue(SeeAsWell)', doplerQuestion 'AudioDevicesAndSoundThemes?'}
+                                                                        OnlineSupportTechnologies {doplerVisibility 'getValue(SeeAsWell)', doplerQuestion 'OnlineSupportTechnologies?'}
 

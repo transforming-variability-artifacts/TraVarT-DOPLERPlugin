@@ -1,17 +1,17 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "VIRTUAL_ROOT#"
+                        "VIRTUAL_ROOT#" {doplerVisibility 'true', doplerRange 'VIRTUAL_ROOT', doplerCardinality '1:1', doplerQuestion 'Which VIRTUAL_ROOT?'}
                                 alternative
                                         VIRTUAL_ROOT
                                                 mandatory
-                                                        "VIRTUAL_ROOT*"
+                                                        "VIRTUAL_ROOT*" {doplerVisibility '(getValue(VIRTUAL_ROOT#) = VIRTUAL_ROOT)', doplerRange 'OnlineShop | Categories | Payment | Search | UserManagement | Sort', doplerRules 'if (!(getValue(VIRTUAL_ROOT*) = Search)) {VIRTUAL_ROOT* = Sort;}', doplerCardinality '1:6', doplerQuestion 'Which VIRTUAL_ROOT*?'}
                                                                 or
                                                                         Categories
                                                                         OnlineShop
                                                                         Payment
                                                                                 mandatory
-                                                                                        "Payment*"
+                                                                                        "Payment*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = Payment)', doplerRange 'DebitCard | CreditCard', doplerCardinality '1:1', doplerQuestion 'Which Payment*?'}
                                                                                                 alternative
                                                                                                         CreditCard
                                                                                                         DebitCard
@@ -19,7 +19,7 @@ features
                                                                         Sort
                                                                         UserManagement
                 optional
-                        "UserManagement*"
+                        "UserManagement*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = UserManagement)', doplerRange 'Orders | Security | Payments | Wishlist', doplerRules 'if ((getValue(VIRTUAL_ROOT*) = Search)) {UserManagement* = Security;}if ((getValue(UserManagement*) = Security)) {disAllow(UserManagement*.Payments);}if ((getValue(UserManagement*) = Payments)) {disAllow(UserManagement*.Security);}', doplerCardinality '1:4', doplerQuestion 'Which UserManagement*?'}
                                 or
                                         Orders
                                         Payments

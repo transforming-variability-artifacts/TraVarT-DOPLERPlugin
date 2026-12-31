@@ -5,6 +5,7 @@ import at.jku.cps.travart.core.common.IPlugin;
 import de.vill.main.UVLModelFactory;
 import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
+import edu.kit.travart.dopler.TestUtils;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
 import org.junit.jupiter.api.Assertions;
@@ -67,6 +68,6 @@ class StandardRootTest {
     }
 
     private static String toText(FeatureModel model) {
-        return model.toString().replaceAll("\\s+", " ").trim();
+        return TestUtils.toLineWithoutMetadata(model);
     }
 }

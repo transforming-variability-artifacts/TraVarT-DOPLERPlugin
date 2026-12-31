@@ -1,41 +1,41 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "WikiMatrix#"
+                        "WikiMatrix#" {doplerVisibility 'true', doplerRange 'WikiMatrix', doplerCardinality '1:1', doplerQuestion 'Which WikiMatrix#?'}
                                 alternative
                                         WikiMatrix
                                                 mandatory
-                                                        "License#"
+                                                        "License#" {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRange 'License', doplerCardinality '1:1', doplerQuestion 'Which License#?'}
                                                                 alternative
                                                                         License
                                                                                 mandatory
-                                                                                        "License*"
+                                                                                        "License*" {doplerVisibility '(getValue(License#) = License)', doplerRange 'Commercial | GPL | GPL2 | NoLimit', doplerRules 'if ((getValue(LicenseCostFee*) = DifferentLicenses)) {disAllow(License*.GPL);}if ((getValue(LicenseCostFee*) = US)) {License* = Commercial;}if (getValue(Unicode)) {disAllow(License*.NoLimit);}', doplerCardinality '1:1', doplerQuestion 'Which License*?'}
                                                                                                 alternative
                                                                                                         Commercial
                                                                                                         GPL
                                                                                                         GPL2
                                                                                                         NoLimit
-                                                        "RSS#"
+                                                        "RSS#" {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRange 'RSS', doplerCardinality '1:1', doplerQuestion 'Which RSS#?'}
                                                                 alternative
                                                                         RSS
                                                 optional
-                                                        Language
-                                                        LicenseCostFee
-                                                        Storage
-                                                        Unicode
+                                                        Language {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRules 'if (getValue(Unicode)) {Language = true;}', doplerQuestion 'Language?'}
+                                                        LicenseCostFee {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerQuestion 'LicenseCostFee?'}
+                                                        Storage {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRules 'if (!getValue(LicenseCostFee)) {Storage = true;}if ((getValue(License*) = GPL)) {Storage = true;}if (getValue(Unicode)) {Storage = true;}', doplerQuestion 'Storage?'}
+                                                        Unicode {doplerVisibility '(getValue(WikiMatrix#) = WikiMatrix)', doplerRules 'if (getValue(Language)) {Unicode = true;}if (getValue(Storage)) {Unicode = true;}', doplerQuestion 'Unicode?'}
                 optional
-                        "Language*"
+                        "Language*" {doplerVisibility 'getValue(Language)', doplerRange 'Java | PHP | Perl | Python', doplerRules 'if ((getValue(Storage*) = Database)) {disAllow(Language*.Python);}if ((getValue(Storage*) = FileRCS)) {Language* = Perl;}if ((getValue(License*) = GPL2)) {Language* = PHP;}if ((getValue(LicenseCostFee*) = US)) {Language* = Java;}', doplerCardinality '1:1', doplerQuestion 'Which Language*?'}
                                 alternative
                                         Java
                                         PHP
                                         Perl
                                         Python
-                        "LicenseCostFee*"
+                        "LicenseCostFee*" {doplerVisibility 'getValue(LicenseCostFee)', doplerRange 'Community | DifferentLicenses | US', doplerRules 'if ((getValue(License*) = Commercial)) {LicenseCostFee* = US;}if ((getValue(Storage*) = FileRCS)) {LicenseCostFee* = Community;}if ((getValue(Language*) = Java)) {LicenseCostFee* = US;}if ((getValue(License*) = NoLimit)) {disAllow(LicenseCostFee*.DifferentLicenses);}', doplerCardinality '1:1', doplerQuestion 'Which LicenseCostFee*?'}
                                 alternative
                                         Community
                                         DifferentLicenses
                                         US
-                        "Storage*"
+                        "Storage*" {doplerVisibility 'getValue(Storage)', doplerRange 'Database | FileRCS | Files', doplerRules 'if ((getValue(LicenseCostFee*) = Community)) {Storage* = FileRCS;}if (getValue(LicenseCostFee)) {disAllow(Storage*.Files);}if ((getValue(Language*) = Perl)) {Storage* = FileRCS;}', doplerCardinality '1:1', doplerQuestion 'Which Storage*?'}
                                 alternative
                                         Database
                                         FileRCS

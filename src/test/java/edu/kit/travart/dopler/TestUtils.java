@@ -15,6 +15,9 @@
  *******************************************************************************/
 package edu.kit.travart.dopler;
 
+import de.vill.model.Feature;
+import de.vill.model.FeatureModel;
+import edu.kit.travart.dopler.transformation.util.DecisionProperty;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -84,6 +87,22 @@ public final class TestUtils {
 
         lines.addFirst(String.join(";", stringArray()));
         return String.join(System.lineSeparator(), lines);
+    }
+
+    /**
+     * Writes a feature model in one line, without the properties of the original decisions.
+     *
+     * @param model {@link FeatureModel} to write. The properties are removed from it
+     *
+     * @return the model with one space between all words
+     */
+    public static String toLineWithoutMetadata(FeatureModel model) {
+        for (Feature feature : model.getFeatureMap().values()) {
+            for (DecisionProperty property : DecisionProperty.values()) {
+                feature.getAttributes().remove(property.getAttributeName());
+            }
+        }
+        return model.toString().replaceAll("\\s+", " ").trim();
     }
 
     private static String[] stringArray() {

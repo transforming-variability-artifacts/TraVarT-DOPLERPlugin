@@ -39,10 +39,12 @@ import edu.kit.dopler.model.values.StringValue;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConditionCreator;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
+import edu.kit.travart.dopler.transformation.util.DecisionProperty;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -109,6 +111,10 @@ public class AttributeHandlerImpl implements AttributeHandler {
         //Create new decisions and fill map
         Map<String, Attribute<?>> attributes = feature.getAttributes();
         for (Attribute<?> attribute : attributes.values()) {
+            if (isMetadata(attribute)) {
+                //Belongs to the original decision model, not to the feature
+                continue;
+            }
             IDecision<?> attributeDecision = createAttributeDecision(feature, attribute);
             decisionModel.addDecision(attributeDecision);
 
@@ -124,6 +130,12 @@ public class AttributeHandlerImpl implements AttributeHandler {
             LinkedHashSet<IAction> actions = new LinkedHashSet<>(entry.getValue());
             entry.getKey().addRule(new Rule(condition, actions));
         }
+    }
+
+    /** Checks if an attribute stores a property of the original decision, and does not belong to the feature itself. */
+    private boolean isMetadata(Attribute<?> attribute) {
+        return Arrays.stream(DecisionProperty.values())
+                .anyMatch(property -> property.getAttributeName().equals(attribute.getName()));
     }
 
     /** This method finds in the {@link Dopler} model the decision, that gets the newly created {@link Rule}. */

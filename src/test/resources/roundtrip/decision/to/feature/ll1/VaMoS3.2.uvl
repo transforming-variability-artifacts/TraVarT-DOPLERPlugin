@@ -1,17 +1,17 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "VIRTUAL_ROOT#"
+                        "VIRTUAL_ROOT#" {doplerVisibility 'true', doplerRange 'VIRTUAL_ROOT', doplerCardinality '1:1', doplerQuestion 'Which VIRTUAL_ROOT?'}
                                 alternative
                                         VIRTUAL_ROOT
                                                 mandatory
-                                                        "VIRTUAL_ROOT*"
+                                                        "VIRTUAL_ROOT*" {doplerVisibility '(getValue(VIRTUAL_ROOT#) = VIRTUAL_ROOT)', doplerRange 'GSM_Protocol_1900 | MP3_Recording | Camera_Resolution | Camera | Audio_Formats', doplerCardinality '1:5', doplerQuestion 'Which VIRTUAL_ROOT*?'}
                                                                 or
                                                                         Audio_Formats
                                                                         Camera
                                                                         Camera_Resolution
                                                                                 mandatory
-                                                                                        "Camera_Resolution*"
+                                                                                        "Camera_Resolution*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = Camera_Resolution)', doplerRange 'T21MP | T5MP | T31MP', doplerCardinality '1:1', doplerQuestion 'Which Camera_Resolution*?'}
                                                                                                 alternative
                                                                                                         T21MP
                                                                                                         T31MP
@@ -19,7 +19,7 @@ features
                                                                         GSM_Protocol_1900
                                                                         MP3_Recording
                 optional
-                        "Audio_Formats*"
+                        "Audio_Formats*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = Audio_Formats)', doplerRange 'WAV | MP3', doplerRules 'if ((getValue(VIRTUAL_ROOT*) = MP3_Recording)) {Audio_Formats* = MP3;}', doplerCardinality '1:2', doplerQuestion 'Which Audio_Formats*?'}
                                 or
                                         MP3
                                         WAV

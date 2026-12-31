@@ -1,25 +1,25 @@
 features
-        "Mobilephone#"
+        "Mobilephone#" {doplerVisibility 'true', doplerRange 'Mobilephone', doplerCardinality '1:1', doplerQuestion 'Which Mobilephone?'}
                 alternative
                         Mobilephone
                                 mandatory
-                                        "Calls#"
+                                        "Calls#" {doplerVisibility '(getValue(Mobilephone#) = Mobilephone)', doplerRange 'Calls', doplerCardinality '1:1', doplerQuestion 'Which Calls?'}
                                                 alternative
                                                         Calls
-                                        "Screen#"
+                                        "Screen#" {doplerVisibility '(getValue(Mobilephone#) = Mobilephone)', doplerRange 'Screen', doplerCardinality '1:1', doplerQuestion 'Which Screen?'}
                                                 alternative
                                                         Screen
                                                                 mandatory
-                                                                        "Screen*"
+                                                                        "Screen*" {doplerVisibility '(getValue(Screen#) = Screen)', doplerRange 'Basic | Colour | HighResolution', doplerRules 'if (getValue(GPS)) {disAllow(Screen*.Basic);}', doplerCardinality '1:1', doplerQuestion 'Which Screen*?'}
                                                                                 alternative
                                                                                         Basic
                                                                                         Colour
                                                                                         HighResolution
                                 optional
-                                        GPS
-                                        Media
+                                        GPS {doplerVisibility '(getValue(Mobilephone#) = Mobilephone)', doplerQuestion 'GPS?'}
+                                        Media {doplerVisibility '(getValue(Mobilephone#) = Mobilephone)', doplerQuestion 'Media?'}
                                                 mandatory
-                                                        "Media*"
+                                                        "Media*" {doplerVisibility 'getValue(Media)', doplerRange 'Camera | MP3', doplerRules 'if (!(getValue(Screen*) = HighResolution)) {disAllow(Media*.Camera);}', doplerCardinality '1:2', doplerQuestion 'Which Media*?'}
                                                                 or
                                                                         Camera
                                                                         MP3

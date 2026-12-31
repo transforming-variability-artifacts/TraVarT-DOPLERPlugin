@@ -1,73 +1,73 @@
 features
         STANDARD_MODEL_NAME
                 mandatory
-                        "rockerswitch_product#"
+                        "rockerswitch_product#" {doplerVisibility 'true', doplerRange 'rockerswitch_product', doplerCardinality '1:1', doplerQuestion 'Which rockerswitch_product?'}
                                 alternative
                                         rockerswitch_product
                                                 mandatory
-                                                        "Claw#"
+                                                        "Claw#" {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerRange 'Claw', doplerCardinality '1:1', doplerQuestion 'Which Claw?'}
                                                                 alternative
                                                                         Claw
                                                                                 mandatory
-                                                                                        "Claw1_1#"
+                                                                                        "Claw1_1#" {doplerVisibility '(getValue(Claw#) = Claw)', doplerRange 'Claw1_1', doplerCardinality '1:1', doplerQuestion 'Which Claw1_1?'}
                                                                                                 alternative
                                                                                                         Claw1_1
-                                                                                        "Claw1_2#"
+                                                                                        "Claw1_2#" {doplerVisibility '(getValue(Claw#) = Claw)', doplerRange 'Claw1_2', doplerCardinality '1:1', doplerQuestion 'Which Claw1_2?'}
                                                                                                 alternative
                                                                                                         Claw1_2
-                                                        "O_Ring#"
+                                                        "O_Ring#" {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerRange 'O_Ring', doplerCardinality '1:1', doplerQuestion 'Which O_Ring?'}
                                                                 alternative
                                                                         O_Ring
                                                                                 mandatory
-                                                                                        "O_Ring1_1#"
+                                                                                        "O_Ring1_1#" {doplerVisibility '(getValue(O_Ring#) = O_Ring)', doplerRange 'O_Ring1_1', doplerCardinality '1:1', doplerQuestion 'Which O_Ring1_1?'}
                                                                                                 alternative
                                                                                                         O_Ring1_1
-                                                                                        "O_Ring1_2#"
+                                                                                        "O_Ring1_2#" {doplerVisibility '(getValue(O_Ring#) = O_Ring)', doplerRange 'O_Ring1_2', doplerCardinality '1:1', doplerQuestion 'Which O_Ring1_2?'}
                                                                                                 alternative
                                                                                                         O_Ring1_2
-                                                        "Screw#"
+                                                        "Screw#" {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerRange 'Screw', doplerCardinality '1:1', doplerQuestion 'Which Screw?'}
                                                                 alternative
                                                                         Screw
                                                                                 mandatory
-                                                                                        "Screw1_1#"
+                                                                                        "Screw1_1#" {doplerVisibility '(getValue(Screw#) = Screw)', doplerRange 'Screw1_1', doplerCardinality '1:1', doplerQuestion 'Which Screw1_1?'}
                                                                                                 alternative
                                                                                                         Screw1_1
-                                                                                        "Screw1_2#"
+                                                                                        "Screw1_2#" {doplerVisibility '(getValue(Screw#) = Screw)', doplerRange 'Screw1_2', doplerCardinality '1:1', doplerQuestion 'Which Screw1_2?'}
                                                                                                 alternative
                                                                                                         Screw1_2
-                                                        "Socket#"
+                                                        "Socket#" {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerRange 'Socket', doplerCardinality '1:1', doplerQuestion 'Which Socket?'}
                                                                 alternative
                                                                         Socket
                                                 optional
-                                                        Changeover
+                                                        Changeover {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerQuestion 'Changeover?'}
                                                                 optional
-                                                                        Changeover1
-                                                                        Changeover2
-                                                        Crossover
-                                                        Neutral
+                                                                        Changeover1 {doplerVisibility 'getValue(Changeover)', doplerQuestion 'Changeover1?'}
+                                                                        Changeover2 {doplerVisibility 'getValue(Changeover)', doplerQuestion 'Changeover2?'}
+                                                        Crossover {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerQuestion 'Crossover?'}
+                                                        Neutral {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerQuestion 'Neutral?'}
                                                                 optional
-                                                                        Neutral1_1
-                                                                        Neutral1_2
-                                                        Off
+                                                                        Neutral1_1 {doplerVisibility 'getValue(Neutral)', doplerQuestion 'Neutral1_1?'}
+                                                                        Neutral1_2 {doplerVisibility 'getValue(Neutral)', doplerQuestion 'Neutral1_2?'}
+                                                        Off {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerQuestion 'Off?'}
                                                                 optional
-                                                                        Off1_1
-                                                                        Off1_2
-                                                                        Off1_3
-                                                                        Off1_4
-                                                        Pole
+                                                                        Off1_1 {doplerVisibility 'getValue(Off)', doplerQuestion 'Off1_1?'}
+                                                                        Off1_2 {doplerVisibility 'getValue(Off)', doplerQuestion 'Off1_2?'}
+                                                                        Off1_3 {doplerVisibility 'getValue(Off)', doplerQuestion 'Off1_3?'}
+                                                                        Off1_4 {doplerVisibility 'getValue(Off)', doplerQuestion 'Off1_4?'}
+                                                        Pole {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerRules 'if (getValue(Rocker)) {Pole = true;}', doplerQuestion 'Pole?'}
                                                                 optional
-                                                                        Pole1_2
-                                                        Rocker
+                                                                        Pole1_2 {doplerVisibility 'getValue(Pole)', doplerQuestion 'Pole1_2?'}
+                                                        Rocker {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerRules 'if (getValue(Off)) {Rocker = true;}', doplerQuestion 'Rocker?'}
                                                                 optional
-                                                                        Rocker2_1
-                                                                        Rocker2_2
-                                                        Series
+                                                                        Rocker2_1 {doplerVisibility 'getValue(Rocker)', doplerQuestion 'Rocker2_1?'}
+                                                                        Rocker2_2 {doplerVisibility 'getValue(Rocker)', doplerQuestion 'Rocker2_2?'}
+                                                        Series {doplerVisibility '(getValue(rockerswitch_product#) = rockerswitch_product)', doplerQuestion 'Series?'}
                 optional
-                        Pole1_1
-                        Pole2_1
-                        Pole2_2
-                        Rocker1_1
-                        Rocker1_2
+                        Pole1_1 {doplerVisibility 'getValue(Pole)', doplerRules 'if (getValue(Rocker1_1)) {Pole1_1 = true;}', doplerQuestion 'Pole1_1?'}
+                        Pole2_1 {doplerVisibility 'getValue(Pole)', doplerRules 'if (getValue(Rocker1_2)) {Pole2_1 = true;}if (getValue(Rocker2_1)) {Pole2_1 = true;}', doplerQuestion 'Pole2_1?'}
+                        Pole2_2 {doplerVisibility 'getValue(Pole)', doplerRules 'if (getValue(Rocker2_2)) {Pole2_2 = true;}', doplerQuestion 'Pole2_2?'}
+                        Rocker1_1 {doplerVisibility 'getValue(Rocker)', doplerRules 'if (getValue(Off1_1)) {Rocker1_1 = true;}if (getValue(Changeover1)) {Rocker1_1 = true;}if (getValue(Changeover2)) {Rocker1_1 = true;}', doplerQuestion 'Rocker1_1?'}
+                        Rocker1_2 {doplerVisibility 'getValue(Rocker)', doplerRules 'if (getValue(Off1_2)) {Rocker1_2 = true;}if (getValue(Changeover2)) {Rocker1_2 = true;}', doplerQuestion 'Rocker1_2?'}
 
 constraints
         (Pole & Rocker1_1) => Pole1_1

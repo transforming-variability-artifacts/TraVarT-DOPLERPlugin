@@ -1,41 +1,41 @@
 features
-        "Pizza#"
+        "Pizza#" {doplerVisibility 'true', doplerRange 'Pizza', doplerCardinality '1:1', doplerQuestion 'Which Pizza?'}
                 alternative
                         Pizza
                                 mandatory
-                                        "Dough#"
+                                        "Dough#" {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerRange 'Dough', doplerCardinality '1:1', doplerQuestion 'Which Dough?'}
                                                 alternative
                                                         Dough
                                                                 mandatory
-                                                                        "Dough*"
+                                                                        "Dough*" {doplerVisibility '(getValue(Dough#) = Dough)', doplerRange 'Neapolitan | Sicilian', doplerCardinality '1:1', doplerQuestion 'Which Dough*?'}
                                                                                 alternative
                                                                                         Neapolitan
                                                                                         Sicilian
-                                        "Size#"
+                                        "Size#" {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerRange 'Size', doplerCardinality '1:1', doplerQuestion 'Which Size?'}
                                                 alternative
                                                         Size
                                                                 mandatory
-                                                                        "Size*"
+                                                                        "Size*" {doplerVisibility '(getValue(Size#) = Size)', doplerRange 'Normal | Big', doplerCardinality '1:1', doplerQuestion 'Which Size*?'}
                                                                                 alternative
                                                                                         Big
                                                                                         Normal
-                                        "Topping#"
+                                        "Topping#" {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerRange 'Topping', doplerCardinality '1:1', doplerQuestion 'Which Topping?'}
                                                 alternative
                                                         Topping
                                                                 mandatory
-                                                                        "Topping*"
+                                                                        "Topping*" {doplerVisibility '(getValue(Topping#) = Topping)', doplerRange 'Salami | Ham | Mozzarella', doplerCardinality '1:3', doplerQuestion 'Which Topping*?'}
                                                                                 or
                                                                                         Ham
                                                                                         Mozzarella
                                                                                         Salami
                                 optional
-                                        CheesyCrust
+                                        CheesyCrust {doplerVisibility '(getValue(Pizza#) = Pizza)', doplerQuestion 'CheesyCrust?'}
                                                 mandatory
-                                                        "CheesyCrust*"
+                                                        "CheesyCrust*" {doplerVisibility 'getValue(CheesyCrust)', doplerRange 'SuperCheesy | MildCheesy', doplerCardinality '1:1', doplerQuestion 'Which CheesyCrust*?'}
                                                                 alternative
                                                                         MildCheesy
                                                                         SuperCheesy
-                                                        "ThickCrust#"
+                                                        "ThickCrust#" {doplerVisibility 'getValue(CheesyCrust)', doplerRange 'ThickCrust', doplerCardinality '1:1', doplerQuestion 'Which ThickCrust?'}
                                                                 alternative
                                                                         ThickCrust
 

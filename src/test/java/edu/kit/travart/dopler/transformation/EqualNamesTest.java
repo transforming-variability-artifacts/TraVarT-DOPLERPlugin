@@ -19,6 +19,7 @@ import at.jku.cps.travart.core.common.IPlugin;
 import de.vill.main.UVLModelFactory;
 import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
+import edu.kit.travart.dopler.TestUtils;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
 import org.junit.jupiter.api.Test;
@@ -115,6 +116,6 @@ class EqualNamesTest {
         Dopler decisionModel = plugin.getDeserializer().deserialize(HEADER + decisions, new CsvFormat());
         FeatureModel model = plugin.getTransformer().transform(decisionModel, "Car", strategy, false);
         assertDoesNotThrow(() -> new UVLModelFactory().parse(model.toString()));
-        return model.toString().replaceAll("\\s+", " ").trim();
+        return TestUtils.toLineWithoutMetadata(model);
     }
 }

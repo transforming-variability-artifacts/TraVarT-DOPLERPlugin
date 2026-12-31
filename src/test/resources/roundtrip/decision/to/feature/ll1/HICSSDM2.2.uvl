@@ -1,32 +1,32 @@
 features
-        "VIRTUAL_ROOT#"
+        "VIRTUAL_ROOT#" {doplerVisibility 'true', doplerRange 'VIRTUAL_ROOT', doplerCardinality '1:1', doplerQuestion 'Which VIRTUAL_ROOT?'}
                 alternative
                         VIRTUAL_ROOT
                                 mandatory
-                                        "VIRTUAL_ROOT*"
+                                        "VIRTUAL_ROOT*" {doplerVisibility '(getValue(VIRTUAL_ROOT#) = VIRTUAL_ROOT)', doplerRange 'SV_Solution | CV_Documents | CV_Claims | SV | CV_Customer | CV | SV_Particular_Package', doplerCardinality '1:7', doplerQuestion 'Which VIRTUAL_ROOT*?'}
                                                 or
                                                         CV
                                                                 mandatory
-                                                                        "CV*"
+                                                                        "CV*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CV)', doplerRange 'Document_Management | Claims_Management | Customer_Management', doplerCardinality '1:3', doplerQuestion 'Which CV*?'}
                                                                                 or
                                                                                         Claims_Management
                                                                                         Customer_Management
                                                                                         Document_Management
                                                         CV_Claims
                                                                 mandatory
-                                                                        "CV_Claims*"
+                                                                        "CV_Claims*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CV_Claims)', doplerRange 'journal | task_manager', doplerCardinality '1:2', doplerQuestion 'Which CV_Claims*?'}
                                                                                 or
                                                                                         journal
                                                                                         task_manager
                                                         CV_Customer
                                                                 mandatory
-                                                                        "CV_Customer*"
+                                                                        "CV_Customer*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CV_Customer)', doplerRange 'mail | phone', doplerCardinality '1:2', doplerQuestion 'Which CV_Customer*?'}
                                                                                 or
                                                                                         mail
                                                                                         phone
                                                         CV_Documents
                                                                 mandatory
-                                                                        "CV_Documents*"
+                                                                        "CV_Documents*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = CV_Documents)', doplerRange 'scan_new | import_external | archive | read_existing', doplerCardinality '1:4', doplerQuestion 'Which CV_Documents*?'}
                                                                                 or
                                                                                         archive
                                                                                         import_external
@@ -34,13 +34,13 @@ features
                                                                                         scan_new
                                                         SV
                                                                 mandatory
-                                                                        "SV*"
+                                                                        "SV*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = SV)', doplerRange 'Particular_Packages | Solution', doplerCardinality '1:1', doplerQuestion 'Which SV*?'}
                                                                                 alternative
                                                                                         Particular_Packages
                                                                                         Solution
                                                         SV_Particular_Package
                                                                 mandatory
-                                                                        "SV_Particular_Package*"
+                                                                        "SV_Particular_Package*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = SV_Particular_Package)', doplerRange 'Organizer | Label_Printing | Else | Docs | Standard_Letter', doplerCardinality '1:5', doplerQuestion 'Which SV_Particular_Package*?'}
                                                                                 or
                                                                                         Docs
                                                                                         Else
@@ -49,7 +49,7 @@ features
                                                                                         Standard_Letter
                                                         SV_Solution
                                                                 mandatory
-                                                                        "SV_Solution*"
+                                                                        "SV_Solution*" {doplerVisibility '(getValue(VIRTUAL_ROOT*) = SV_Solution)', doplerRange 'BMD | BMDCRM', doplerCardinality '1:1', doplerQuestion 'Which SV_Solution*?'}
                                                                                 alternative
                                                                                         BMD
                                                                                         BMDCRM

@@ -47,13 +47,13 @@ public interface FeatureFinder {
      * Then it searches the first non-mandatory parent of the found {@link Feature}. At last, it returns a new
      * {@link LiteralConstraint} with the name of the non-mandatory parent.
      *
-     * @param featureModel      {@link FeatureModel} containing the {@link Feature} and {@link LiteralConstraint}
+     * @param featureModel      {@link IndexedFeatureModel} containing the {@link Feature} and {@link LiteralConstraint}
      * @param literalConstraint {@link LiteralConstraint} to replace
      *
      * @return Optional containing nothing if there is no non-mandatory parent or containing the non-mandatory parent as
      * a {@link LiteralConstraint} if one was found
      */
-    Optional<LiteralConstraint> findFirstNonMandatoryParent(FeatureModel featureModel,
+    Optional<LiteralConstraint> findFirstNonMandatoryParent(IndexedFeatureModel featureModel,
                                                             LiteralConstraint literalConstraint);
 
     /**
@@ -75,4 +75,31 @@ public interface FeatureFinder {
      * @return Optional that contains the {@link Feature} if one was found
      */
     Optional<Feature> findFeatureByName(Feature root, String featureName);
+
+    /**
+     * Creates an index for a model that does not change.
+     *
+     * @param featureModel {@link FeatureModel} to index
+     *
+     * @return the given model together with its index
+     */
+    IndexedFeatureModel createIndex(FeatureModel featureModel);
+
+    /**
+     * Creates an index that finds the same features as {@link #findFeatureByName(Collection, String)}.
+     *
+     * @param features {@link Feature}s to index, together with all features below them
+     *
+     * @return {@link FeatureIndex} of the features
+     */
+    FeatureIndex createIndex(Collection<Feature> features);
+
+    /**
+     * Creates an index that finds the same features as {@link #findFeatureByName(Feature, String)}.
+     *
+     * @param root Root of the tree to index
+     *
+     * @return {@link FeatureIndex} of all features in the tree
+     */
+    FeatureIndex createIndex(Feature root);
 }

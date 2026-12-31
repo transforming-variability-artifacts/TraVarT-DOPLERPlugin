@@ -23,6 +23,7 @@ import de.vill.model.constraint.LiteralConstraint;
 import edu.kit.travart.dopler.transformation.exceptions.FeatureNotPresentException;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Stack;
 
@@ -45,16 +46,16 @@ public final class FeatureFinderImpl implements FeatureFinder {
     }
 
     @Override
-    public Optional<LiteralConstraint> findFirstNonMandatoryParent(FeatureModel featureModel,
+    public Optional<LiteralConstraint> findFirstNonMandatoryParent(IndexedFeatureModel featureModel,
                                                                    LiteralConstraint literalConstraint) {
         String literal = TraVarTUtils.getLiteralName(literalConstraint);
-        Optional<Feature> feature = findFeatureWithName(featureModel, literal);
+        Optional<Feature> feature = featureModel.features().findFeatureByName(literal);
 
         if (feature.isEmpty()) {
             throw new FeatureNotPresentException(literal);
         }
 
-        return findFirstNonMandatoryParent(featureModel, feature.get()).map(
+        return findFirstNonMandatoryParent(featureModel.model(), feature.get()).map(
                 value -> TraVarTUtils.createLiteral(value.getFeatureName()));
     }
 
@@ -98,19 +99,18 @@ public final class FeatureFinderImpl implements FeatureFinder {
         return Optional.empty();
     }
 
-    private Optional<Feature> findFeatureWithName(FeatureModel featureModel, String literal) {
-        Stack<Feature> stack = new Stack<>();
-        stack.add(featureModel.getRootFeature());
+    @Override
+    public IndexedFeatureModel createIndex(FeatureModel featureModel) {
+        return new IndexedFeatureModel(featureModel, createIndex(List.of(featureModel.getRootFeature())));
+    }
 
-        while (!stack.empty()) {
-            Feature current = stack.pop();
-            if (current.getFeatureName().equals(literal)) {
-                return Optional.of(current);
-            }
+    @Override
+    public FeatureIndex createIndex(Collection<Feature> features) {
+        return new FeatureIndex(features, featureName -> findFeatureByName(features, featureName));
+    }
 
-            current.getChildren().stream().flatMap(group -> group.getFeatures().stream()).forEach(stack::push);
-        }
-
-        return Optional.empty();
+    @Override
+    public FeatureIndex createIndex(Feature root) {
+        return new FeatureIndex(List.of(root), featureName -> findFeatureByName(root, featureName));
     }
 }

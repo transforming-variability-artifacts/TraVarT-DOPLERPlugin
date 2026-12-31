@@ -19,7 +19,6 @@ import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.model.Attribute;
 import de.vill.model.Feature;
-import de.vill.model.FeatureModel;
 import de.vill.model.Group;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.actions.BooleanEnforce;
@@ -38,9 +37,10 @@ import edu.kit.dopler.model.values.BooleanValue;
 import edu.kit.dopler.model.values.DoubleValue;
 import edu.kit.dopler.model.values.StringValue;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConditionCreator;
-import edu.kit.travart.dopler.transformation.util.DecisionFinder;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
+import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -56,30 +56,29 @@ public class AttributeHandlerImpl implements AttributeHandler {
     private static final String ATTRIBUTE_DECISION_IDENTIFIER = "%s#%s#Attribute";
 
     private final ConditionCreator conditionCreator;
-    private final DecisionFinder decisionFinder;
 
     /**
      * Constructor of {@link AttributeHandlerImpl}.
      *
      * @param conditionCreator {@link ConditionCreator}
-     * @param decisionFinder   {@link DecisionFinder}
      */
-    public AttributeHandlerImpl(ConditionCreator conditionCreator, DecisionFinder decisionFinder) {
+    public AttributeHandlerImpl(ConditionCreator conditionCreator) {
         this.conditionCreator = conditionCreator;
-        this.decisionFinder = decisionFinder;
     }
 
     @Override
-    public void handleAttributes(Dopler decisionModel, FeatureModel featureModel, IModelTransformer.STRATEGY level) {
+    public void handleAttributes(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                 IModelTransformer.STRATEGY level) {
         //Attributes are only important for the round trip
         if (IModelTransformer.STRATEGY.ROUNDTRIP == level) {
-            Feature root = featureModel.getRootFeature();
+            Feature root = featureModel.model().getRootFeature();
             checkFeatureRecursive(decisionModel, featureModel, root);
         }
     }
 
     /** Check the given {@link Feature} for attributes. */
-    private void checkFeatureRecursive(Dopler decisionModel, FeatureModel featureModel, Feature feature) {
+    private void checkFeatureRecursive(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                       Feature feature) {
         if (!feature.getAttributes().isEmpty()) {
             handleFeatureWithAttribute(decisionModel, featureModel, feature);
         }
@@ -90,7 +89,8 @@ public class AttributeHandlerImpl implements AttributeHandler {
     }
 
     /** Check the given {@link Group} for features. */
-    private void checkGroupRecursive(Dopler decisionModel, FeatureModel featureModel, Group group) {
+    private void checkGroupRecursive(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                     Group group) {
         for (Feature feature : group.getFeatures()) {
             checkFeatureRecursive(decisionModel, featureModel, feature);
         }
@@ -100,7 +100,8 @@ public class AttributeHandlerImpl implements AttributeHandler {
      * If the given {@link Feature} has {@link Attribute}s, this method created for each {@link Attribute} a new
      * {@link IDecision} and a new {@link Rule} and adds them to the {@link Dopler} model.
      */
-    private void handleFeatureWithAttribute(Dopler decisionModel, FeatureModel featureModel, Feature feature) {
+    private void handleFeatureWithAttribute(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                            Feature feature) {
 
         //This map saves the rules (as values) that are added to the decisions with the attributes (as keys)
         Map<IDecision<?>, List<IAction>> rulesMap = new HashMap<>();
@@ -126,10 +127,10 @@ public class AttributeHandlerImpl implements AttributeHandler {
     }
 
     /** This method finds in the {@link Dopler} model the decision, that gets the newly created {@link Rule}. */
-    private IDecision<?> getTargetDecision(Dopler decisionModel, Feature feature) {
+    private IDecision<?> getTargetDecision(IndexedDecisionModel decisionModel, Feature feature) {
         Optional<IDecision<?>> targetDecision =
-                decisionFinder.findDecisionByValue(decisionModel, feature.getFeatureName())
-                        .or(() -> decisionFinder.findDecisionById(decisionModel, feature.getFeatureName()));
+                decisionModel.findDecisionByValue(feature.getFeatureName())
+                        .or(() -> decisionModel.findDecisionById(feature.getFeatureName()));
         if (targetDecision.isEmpty()) {
             throw new DecisionNotPresentException(feature.getFeatureName());
         }

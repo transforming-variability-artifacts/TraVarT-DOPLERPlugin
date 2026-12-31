@@ -18,6 +18,7 @@ package edu.kit.travart.dopler.transformation.feature.to.decision;
 import de.vill.model.Feature;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 
 /** This interface is responsible for creating the identifier of {@link IDecision}s. */
 public interface IdHandler {
@@ -30,5 +31,5 @@ public interface IdHandler {
      *
      * @return Identifier of the {@link IDecision}
      */
-    String resolveId(Dopler decisionModel, Feature feature);
+    String resolveId(IndexedDecisionModel decisionModel, Feature feature);
 }

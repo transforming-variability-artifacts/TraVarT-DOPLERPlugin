@@ -19,7 +19,6 @@ import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.NotConstraint;
-import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.actions.BooleanEnforce;
 import edu.kit.dopler.model.actions.DisAllows;
 import edu.kit.dopler.model.actions.EnumEnforce;
@@ -31,7 +30,7 @@ import edu.kit.dopler.model.values.BooleanValue;
 import edu.kit.dopler.model.values.StringValue;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
-import edu.kit.travart.dopler.transformation.util.DecisionFinder;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 
 import java.util.Optional;
 
@@ -40,19 +39,9 @@ import java.util.Optional;
  */
 public class ActionCreatorImpl implements ActionCreator {
 
-    private final DecisionFinder decisionFinder;
-
-    /**
-     * Constructor of {@link ActionCreatorImpl}.
-     *
-     * @param decisionFinder {@link DecisionFinder}
-     */
-    public ActionCreatorImpl(DecisionFinder decisionFinder) {
-        this.decisionFinder = decisionFinder;
-    }
 
     @Override
-    public IAction createAction(Dopler decisionModel, Constraint constraint) {
+    public IAction createAction(IndexedDecisionModel decisionModel, Constraint constraint) {
         return switch (constraint) {
             case LiteralConstraint literalConstraint -> handleLiteral(decisionModel, literalConstraint);
             case NotConstraint notConstraint -> handleNot(decisionModel, notConstraint);
@@ -60,10 +49,10 @@ public class ActionCreatorImpl implements ActionCreator {
         };
     }
 
-    private IAction handleLiteral(Dopler decisionModel, LiteralConstraint literalConstraint) {
+    private IAction handleLiteral(IndexedDecisionModel decisionModel, LiteralConstraint literalConstraint) {
         String literal = TraVarTUtils.getLiteralName(literalConstraint);
-        Optional<IDecision<?>> decisionById = decisionFinder.findDecisionById(decisionModel, literal);
-        Optional<IDecision<?>> decisionByValue = decisionFinder.findDecisionByValue(decisionModel, literal);
+        Optional<IDecision<?>> decisionById = decisionModel.findDecisionById(literal);
+        Optional<IDecision<?>> decisionByValue = decisionModel.findDecisionByValue(literal);
 
         IAction action;
         if (decisionByValue.isPresent()) {
@@ -82,7 +71,7 @@ public class ActionCreatorImpl implements ActionCreator {
         return action;
     }
 
-    private IAction handleNot(Dopler decisionModel, NotConstraint notConstraint) {
+    private IAction handleNot(IndexedDecisionModel decisionModel, NotConstraint notConstraint) {
 
         //NotConstraint should contain a literal (thanks to working on DNFs)
         if (!(notConstraint.getContent() instanceof LiteralConstraint literalConstraint)) {
@@ -90,8 +79,8 @@ public class ActionCreatorImpl implements ActionCreator {
         }
 
         String literal = TraVarTUtils.getLiteralName(literalConstraint);
-        Optional<IDecision<?>> decisionById = decisionFinder.findDecisionById(decisionModel, literal);
-        Optional<IDecision<?>> decisionByValue = decisionFinder.findDecisionByValue(decisionModel, literal);
+        Optional<IDecision<?>> decisionById = decisionModel.findDecisionById(literal);
+        Optional<IDecision<?>> decisionByValue = decisionModel.findDecisionByValue(literal);
 
         IAction action;
         if (decisionByValue.isPresent()) {

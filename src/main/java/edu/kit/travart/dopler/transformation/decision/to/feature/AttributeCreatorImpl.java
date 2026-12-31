@@ -22,6 +22,7 @@ import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.values.IValue;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
+import edu.kit.travart.dopler.transformation.util.FeatureIndex;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +47,8 @@ public class AttributeCreatorImpl implements AttributeCreator {
     public void handleAttributeDecisions(List<IDecision<?>> attributeDecisions, Feature rootFeature,
                                          List<IAction> allActions) {
 
+        FeatureIndex features = featureFinder.createIndex(rootFeature);
+
         //Create one attribute for each attribute decision.
         for (IDecision<?> attributeDecision : attributeDecisions) {
             String[] split = attributeDecision.getDisplayId().split("#");
@@ -53,7 +56,7 @@ public class AttributeCreatorImpl implements AttributeCreator {
             String attributeName = split[1];
             IValue<?> attributeValue = findAttributeValue(allActions, featureName, attributeName).orElseThrow();
 
-            Feature feature = featureFinder.findFeatureByName(rootFeature, featureName).orElseThrow();
+            Feature feature = features.findFeatureByName(featureName).orElseThrow();
             feature.getAttributes().put(attributeName,
                     new Attribute<>(attributeName, attributeValue.getValue(), feature));
         }

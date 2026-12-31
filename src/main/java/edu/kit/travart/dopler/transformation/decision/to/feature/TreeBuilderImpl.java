@@ -30,6 +30,8 @@ import edu.kit.dopler.model.decisions.StringDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
+import edu.kit.travart.dopler.transformation.util.FeatureFinder;
+import edu.kit.travart.dopler.transformation.util.FeatureIndex;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -51,16 +53,19 @@ public class TreeBuilderImpl implements TreeBuilder {
     static final Pattern ATTRIBUTE_PATTERN = Pattern.compile(".+#.+#Attribute");
     private final ParentFinder parentFinder;
     private final AttributeCreator attributeHandler;
+    private final FeatureFinder featureFinder;
 
     /**
      * Constructor of {@link TreeBuilderImpl}
      *
      * @param parentFinder     {@link ParentFinderImpl}
      * @param attributeHandler {@link AttributeCreator}
+     * @param featureFinder    {@link FeatureFinder}
      */
-    public TreeBuilderImpl(ParentFinder parentFinder, AttributeCreator attributeHandler) {
+    public TreeBuilderImpl(ParentFinder parentFinder, AttributeCreator attributeHandler, FeatureFinder featureFinder) {
         this.parentFinder = parentFinder;
         this.attributeHandler = attributeHandler;
+        this.featureFinder = featureFinder;
     }
 
     @Override
@@ -82,18 +87,21 @@ public class TreeBuilderImpl implements TreeBuilder {
         Map<Feature, IExpression> numberFeatures = createNumberFeatures(numberDecisions);
         Map<Feature, IExpression> stringFeatures = createStringFeatures(stringDecisions);
 
-        //The allFeatures map is used for finding features in the link methods
+        //The allFeatures map has the visibility of each feature
         Map<Feature, IExpression> allFeatures = new LinkedHashMap<>();
         allFeatures.putAll(booleanFeatures);
         allFeatures.putAll(enumFeatures);
         allFeatures.putAll(numberFeatures);
         allFeatures.putAll(stringFeatures);
 
+        //The index finds the parents. Linking only moves features, so the index stays correct
+        FeatureIndex index = featureFinder.createIndex(allFeatures.keySet());
+
         //Link the features together (only top to bottom)
-        linkBooleanFeatures(allFeatures, booleanFeatures.keySet(), rootFeature);
-        linkEnumFeatures(allFeatures, enumFeatures.keySet(), rootFeature, strategy);
-        linkTypeFeatures(allFeatures, numberFeatures.keySet(), rootFeature);
-        linkTypeFeatures(allFeatures, stringFeatures.keySet(), rootFeature);
+        linkBooleanFeatures(index, allFeatures, booleanFeatures.keySet(), rootFeature);
+        linkEnumFeatures(index, allFeatures, enumFeatures.keySet(), rootFeature, strategy);
+        linkTypeFeatures(index, allFeatures, numberFeatures.keySet(), rootFeature);
+        linkTypeFeatures(index, allFeatures, stringFeatures.keySet(), rootFeature);
 
         //set links from bottom to top
         setBottomToTopLinks(rootFeature);
@@ -135,22 +143,21 @@ public class TreeBuilderImpl implements TreeBuilder {
         }
     }
 
-    private void linkTypeFeatures(Map<Feature, IExpression> allFeatures, Set<Feature> typeFeatures,
-                                  Feature rootFeature) {
+    private void linkTypeFeatures(FeatureIndex index, Map<Feature, IExpression> allFeatures,
+                                  Set<Feature> typeFeatures, Feature rootFeature) {
         for (Feature feature : typeFeatures) {
             Group child = new Group(MANDATORY);
             child.getFeatures().add(feature);
-            Feature parent = parentFinder.getParentFromVisibility(allFeatures.keySet(), allFeatures.get(feature))
-                    .orElse(rootFeature);
+            Feature parent = parentFinder.getParentFromVisibility(index, allFeatures.get(feature)).orElse(rootFeature);
             parent.addChildren(child);
         }
     }
 
-    private void linkEnumFeatures(Map<Feature, IExpression> allFeatures, Set<Feature> enumFeatures, Feature rootFeature,
+    private void linkEnumFeatures(FeatureIndex index, Map<Feature, IExpression> allFeatures,
+                                  Set<Feature> enumFeatures, Feature rootFeature,
                                   IModelTransformer.STRATEGY strategy) {
         for (Feature feature : enumFeatures) {
-            Feature parent = parentFinder.getParentFromVisibility(allFeatures.keySet(), allFeatures.get(feature))
-                    .orElse(rootFeature);
+            Feature parent = parentFinder.getParentFromVisibility(index, allFeatures.get(feature)).orElse(rootFeature);
 
             switch (strategy) {
                 case ONE_WAY -> {
@@ -168,13 +175,12 @@ public class TreeBuilderImpl implements TreeBuilder {
         }
     }
 
-    private void linkBooleanFeatures(Map<Feature, IExpression> allFeatures, Set<Feature> booleanFeatures,
-                                     Feature rootFeature) {
+    private void linkBooleanFeatures(FeatureIndex index, Map<Feature, IExpression> allFeatures,
+                                     Set<Feature> booleanFeatures, Feature rootFeature) {
         for (Feature feature : booleanFeatures) {
             Group optionalGroup = new Group(OPTIONAL);
             optionalGroup.getFeatures().add(feature);
-            Feature parent = parentFinder.getParentFromVisibility(allFeatures.keySet(), allFeatures.get(feature))
-                    .orElse(rootFeature);
+            Feature parent = parentFinder.getParentFromVisibility(index, allFeatures.get(feature)).orElse(rootFeature);
             parent.addChildren(optionalGroup);
         }
     }

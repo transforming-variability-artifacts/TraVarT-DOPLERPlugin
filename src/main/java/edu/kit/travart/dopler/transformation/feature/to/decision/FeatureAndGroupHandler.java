@@ -23,6 +23,7 @@ import edu.kit.dopler.model.basic.Rule;
 import edu.kit.dopler.model.decisions.Decision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConstraintHandler;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 
 import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY;
 
@@ -42,7 +43,7 @@ public interface FeatureAndGroupHandler {
      * @param feature       Root {@link Feature} of the tree
      * @param level         {@link STRATEGY} that will be used
      */
-    void handleFeature(FeatureModel featureModel, Dopler decisionModel, Feature feature, STRATEGY level);
+    void handleFeature(FeatureModel featureModel, IndexedDecisionModel decisionModel, Feature feature, STRATEGY level);
 
     /**
      * Goes through the entire tree of the given {@link Group}, creates {@link Rule}s and adds them to the given
@@ -53,5 +54,5 @@ public interface FeatureAndGroupHandler {
      * @param group         STANDARD_MODEL_NAME {@link Group} of the tree
      * @param level         {@link STRATEGY} that will be used
      */
-    void handleGroup(FeatureModel featureModel, Dopler decisionModel, Group group, STRATEGY level);
+    void handleGroup(FeatureModel featureModel, IndexedDecisionModel decisionModel, Group group, STRATEGY level);
 }

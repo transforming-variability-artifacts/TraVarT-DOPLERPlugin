@@ -20,6 +20,8 @@ import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.basic.Rule;
 import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
+import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 /** This interface is responsible for handling all attributes inside a {@link FeatureModel}. */
 public interface AttributeHandler {
@@ -32,5 +34,6 @@ public interface AttributeHandler {
      * @param featureModel  Feature model containing features with their attributes
      * @param level         Strategy that is used to handle the attributes
      */
-    void handleAttributes(Dopler decisionModel, FeatureModel featureModel, IModelTransformer.STRATEGY level);
+    void handleAttributes(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                          IModelTransformer.STRATEGY level);
 }

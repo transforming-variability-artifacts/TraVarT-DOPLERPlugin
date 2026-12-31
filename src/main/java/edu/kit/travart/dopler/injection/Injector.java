@@ -68,8 +68,6 @@ import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.rule.MorgenAndDnfRule;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.rule.MorgenOrDnfRule;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.rule.NotNotDnfRule;
-import edu.kit.travart.dopler.transformation.util.DecisionFinder;
-import edu.kit.travart.dopler.transformation.util.DecisionFinderImpl;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 import edu.kit.travart.dopler.transformation.util.FeatureFinderImpl;
 
@@ -91,7 +89,6 @@ public final class Injector extends AbstractInjector {
 
     private void installTransformation() {
         install(FeatureFinder.class, new FeatureFinderImpl());
-        install(DecisionFinder.class, new DecisionFinderImpl());
 
         installFmToDm();
         installDmToFm();
@@ -101,16 +98,18 @@ public final class Injector extends AbstractInjector {
     }
 
     private void installDmToFm() {
-        install(ParentFinder.class, new ParentFinderImpl(getInstance(FeatureFinder.class)));
+        install(ParentFinder.class, new ParentFinderImpl());
         install(TreeBeautifier.class, new TreeBeautifierImpl(getInstance(FeatureFinder.class)));
         install(AttributeCreator.class, new AttributeCreatorImpl(getInstance(FeatureFinder.class)));
         install(TreeBuilder.class,
-                new TreeBuilderImpl(getInstance(ParentFinder.class), getInstance(AttributeCreator.class)));
+                new TreeBuilderImpl(getInstance(ParentFinder.class), getInstance(AttributeCreator.class),
+                        getInstance(FeatureFinder.class)));
         install(ExpressionHandler.class, new ExpressionHandlerImpl());
         install(ConditionHandler.class, new ConditionHandlerImpl(getInstance(ExpressionHandler.class)));
-        install(ActionHandler.class, new ActionHandlerImpl(getInstance(FeatureFinder.class)));
+        install(ActionHandler.class, new ActionHandlerImpl());
         install(RuleHandler.class,
-                new RuleHandlerImpl(getInstance(ConditionHandler.class), getInstance(ActionHandler.class)));
+                new RuleHandlerImpl(getInstance(ConditionHandler.class), getInstance(ActionHandler.class),
+                        getInstance(FeatureFinder.class)));
         install(DmToFmTransformer.class,
                 new DmToFmTransformerImpl(getInstance(TreeBuilder.class), getInstance(RuleHandler.class),
                         getInstance(TreeBeautifier.class)));
@@ -120,16 +119,13 @@ public final class Injector extends AbstractInjector {
         install(DnfSimplifier.class, new DnfSimplifierImpl());
         install(DnfToTreeConverter.class, new DnfToTreeConverterImpl());
         install(UnwantedConstraintsReplacer.class, new UnwantedConstraintsReplacerImpl());
-        install(IdHandler.class, new IdHandlerImpl(getInstance(DecisionFinder.class)));
-        install(ActionCreator.class, new ActionCreatorImpl(getInstance(DecisionFinder.class)));
+        install(IdHandler.class, new IdHandlerImpl());
+        install(ActionCreator.class, new ActionCreatorImpl());
         install(DnfAlwaysTrueAndFalseRemover.class,
                 new DnfAlwaysTrueAndFalseRemoverImpl(getInstance(FeatureFinder.class)));
-        install(ConditionCreator.class,
-                new ConditionCreatorImpl(getInstance(DecisionFinder.class), getInstance(FeatureFinder.class)));
-        install(VisibilityHandler.class,
-                new VisibilityHandlerImpl(getInstance(FeatureFinder.class), getInstance(DecisionFinder.class)));
-        install(AttributeHandler.class,
-                new AttributeHandlerImpl(getInstance(ConditionCreator.class), getInstance(DecisionFinder.class)));
+        install(ConditionCreator.class, new ConditionCreatorImpl(getInstance(FeatureFinder.class)));
+        install(VisibilityHandler.class, new VisibilityHandlerImpl(getInstance(FeatureFinder.class)));
+        install(AttributeHandler.class, new AttributeHandlerImpl(getInstance(ConditionCreator.class)));
         install(FeatureAndGroupHandler.class,
                 new FeatureAndGroupHandlerImpl(getInstance(VisibilityHandler.class), getInstance(IdHandler.class)));
         install(TreeToDnfConverter.class, new TreeToDnfConverterImpl(getInstance(UnwantedConstraintsReplacer.class),
@@ -141,6 +137,7 @@ public final class Injector extends AbstractInjector {
                         getInstance(ActionCreator.class), getInstance(ConditionCreator.class),
                         getInstance(DnfAlwaysTrueAndFalseRemover.class)));
         install(FmToDmTransformer.class, new FmToDmTransformerImpl(getInstance(FeatureAndGroupHandler.class),
-                getInstance(ConstraintHandler.class), getInstance(AttributeHandler.class)));
+                getInstance(ConstraintHandler.class), getInstance(AttributeHandler.class),
+                getInstance(FeatureFinder.class)));
     }
 }

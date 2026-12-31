@@ -19,6 +19,7 @@ import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import edu.kit.travart.dopler.transformation.exceptions.DnfAlwaysFalseException;
 import edu.kit.travart.dopler.transformation.exceptions.DnfAlwaysTrueException;
+import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 import java.util.List;
 
@@ -39,6 +40,7 @@ public interface DnfAlwaysTrueAndFalseRemover {
      * @throws DnfAlwaysFalseException Gets thrown, when the DNF is always false
      * @throws DnfAlwaysTrueException  Gets thrown, when the DNF is always true
      */
-    List<List<Constraint>> removeAlwaysTruOrFalseConstraints(FeatureModel featureModel, List<List<Constraint>> dnf)
+    List<List<Constraint>> removeAlwaysTruOrFalseConstraints(IndexedFeatureModel featureModel,
+                                                             List<List<Constraint>> dnf)
             throws DnfAlwaysFalseException, DnfAlwaysTrueException;
 }

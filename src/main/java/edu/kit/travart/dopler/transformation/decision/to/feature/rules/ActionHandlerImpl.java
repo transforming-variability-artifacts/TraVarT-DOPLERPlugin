@@ -28,7 +28,7 @@ import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.values.BooleanValue;
 import edu.kit.travart.dopler.transformation.exceptions.FeatureNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
-import edu.kit.travart.dopler.transformation.util.FeatureFinder;
+import edu.kit.travart.dopler.transformation.util.FeatureIndex;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -39,45 +39,34 @@ import java.util.Set;
 /** Implementation of {@link ActionHandler}. */
 public class ActionHandlerImpl implements ActionHandler {
 
-    private final FeatureFinder featureFinder;
-
-    /**
-     * Constructor of {@link ActionHandlerImpl}.
-     *
-     * @param featureFinder {@link FeatureFinder}
-     */
-    public ActionHandlerImpl(FeatureFinder featureFinder) {
-        this.featureFinder = featureFinder;
-    }
-
     /** Create a constraint from the actions. */
     @Override
-    public Constraint createRight(Feature root, Set<IAction> actions) {
+    public Constraint createRight(FeatureIndex features, Set<IAction> actions) {
         List<IAction> sortedActions = new ArrayList<>(actions);
         sortedActions.sort(Comparator.comparing(Object::toString));
 
         if (1 == sortedActions.size()) {
-            return createRightLiteral(root, sortedActions.getFirst());
+            return createRightLiteral(features, sortedActions.getFirst());
         }
 
         return new AndConstraint(
-                sortedActions.stream().map(action -> createRightLiteral(root, action)).toArray(Constraint[]::new));
+                sortedActions.stream().map(action -> createRightLiteral(features, action)).toArray(Constraint[]::new));
     }
 
     /** Create a single constraint from the given {@link IAction}. */
-    private Constraint createRightLiteral(Feature root, IAction action) {
+    private Constraint createRightLiteral(FeatureIndex features, IAction action) {
         //TODO: Probably some cases are missing here
         return switch (action) {
-            case BooleanEnforce booleanEnforce -> handleBooleanEnforce(root, booleanEnforce);
-            case EnumEnforce enumEnforce -> handleEnumEnforce(root, enumEnforce);
-            case DisAllows disAllows -> handleDisAllows(root, disAllows);
+            case BooleanEnforce booleanEnforce -> handleBooleanEnforce(features, booleanEnforce);
+            case EnumEnforce enumEnforce -> handleEnumEnforce(features, enumEnforce);
+            case DisAllows disAllows -> handleDisAllows(features, disAllows);
             case null, default -> throw new UnexpectedTypeException(action);
         };
     }
 
-    private NotConstraint handleDisAllows(Feature root, DisAllows disAllows) {
+    private NotConstraint handleDisAllows(FeatureIndex features, DisAllows disAllows) {
         String displayId = disAllows.getDisAllowValue().getValue().toString();
-        Optional<Feature> feature = featureFinder.findFeatureByName(root, displayId);
+        Optional<Feature> feature = features.findFeatureByName(displayId);
 
         if (feature.isEmpty()) {
             throw new FeatureNotPresentException(displayId);
@@ -86,9 +75,9 @@ public class ActionHandlerImpl implements ActionHandler {
         return new NotConstraint(TraVarTUtils.createLiteral(feature.get().getFeatureName()));
     }
 
-    private LiteralConstraint handleEnumEnforce(Feature root, EnumEnforce enumEnforce) {
+    private LiteralConstraint handleEnumEnforce(FeatureIndex features, EnumEnforce enumEnforce) {
         String value = enumEnforce.getValue().toString();
-        Optional<Feature> feature = featureFinder.findFeatureByName(root, value);
+        Optional<Feature> feature = features.findFeatureByName(value);
 
         if (feature.isEmpty()) {
             throw new FeatureNotPresentException(value);
@@ -97,9 +86,9 @@ public class ActionHandlerImpl implements ActionHandler {
         return TraVarTUtils.createLiteral(feature.get().getFeatureName());
     }
 
-    private Constraint handleBooleanEnforce(Feature root, BooleanEnforce booleanEnforce) {
+    private Constraint handleBooleanEnforce(FeatureIndex features, BooleanEnforce booleanEnforce) {
         String displayId = booleanEnforce.getDecision().getDisplayId();
-        Optional<Feature> feature = featureFinder.findFeatureByName(root, displayId);
+        Optional<Feature> feature = features.findFeatureByName(displayId);
 
         if (feature.isEmpty()) {
             throw new FeatureNotPresentException(displayId);

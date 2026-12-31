@@ -19,6 +19,8 @@ import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.expressions.IExpression;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
+import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 /**
  * This interface is responsible for creating conditions as {@link IExpression}s in the {@link Dopler} model from given
@@ -35,5 +37,6 @@ public interface ConditionCreator {
      *
      * @return Created condition as {@link IExpression}
      */
-    IExpression createCondition(Dopler decisionModel, FeatureModel featureModel, Constraint constraint);
+    IExpression createCondition(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                Constraint constraint);
 }

@@ -23,6 +23,7 @@ import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.decisions.ValueDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 import edu.kit.dopler.model.expressions.IExpression;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 
 /** This interface is responsible for creating the visibility expressions for the decisions. */
 public interface VisibilityHandler {
@@ -40,7 +41,7 @@ public interface VisibilityHandler {
      *
      * @return Visibility as an {@link IExpression}
      */
-    IExpression resolveVisibility(FeatureModel featureModel, Dopler decisionModel, Feature feature,
+    IExpression resolveVisibility(FeatureModel featureModel, IndexedDecisionModel decisionModel, Feature feature,
                                   IModelTransformer.STRATEGY level);
 
     /**
@@ -55,6 +56,8 @@ public interface VisibilityHandler {
      *
      * @return Visibility as an {@link IExpression}
      */
-    IExpression resolveVisibilityForTypeDecisions(Dopler dopler, FeatureModel featureModel, Feature feature, String id,
+    IExpression resolveVisibilityForTypeDecisions(IndexedDecisionModel dopler, FeatureModel featureModel,
+                                                  Feature feature,
+                                                  String id,
                                                   IModelTransformer.STRATEGY level);
 }

@@ -21,6 +21,9 @@ import de.vill.model.FeatureModel;
 import de.vill.model.Group;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConstraintHandler;
+import edu.kit.travart.dopler.transformation.util.FeatureFinder;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
+import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 import java.util.LinkedHashSet;
 
@@ -33,6 +36,7 @@ public class FmToDmTransformerImpl implements FmToDmTransformer {
     private final FeatureAndGroupHandler featureAndGroupHandler;
     private final ConstraintHandler constraintHandler;
     private final AttributeHandler attributeHandler;
+    private final FeatureFinder featureFinder;
 
     /**
      * Constructor of {@link FmToDmTransformer}.
@@ -40,19 +44,25 @@ public class FmToDmTransformerImpl implements FmToDmTransformer {
      * @param featureAndGroupHandler {@link FeatureAndGroupHandler}
      * @param constraintHandler      {@link ConstraintHandler}
      * @param attributeHandler       {@link AttributeHandler}
+     * @param featureFinder          {@link FeatureFinder}
      */
     public FmToDmTransformerImpl(FeatureAndGroupHandler featureAndGroupHandler, ConstraintHandler constraintHandler,
-                                 AttributeHandler attributeHandler) {
+                                 AttributeHandler attributeHandler, FeatureFinder featureFinder) {
         this.featureAndGroupHandler = featureAndGroupHandler;
         this.constraintHandler = constraintHandler;
         this.attributeHandler = attributeHandler;
+        this.featureFinder = featureFinder;
     }
 
     @Override
     public Dopler transform(FeatureModel featureModel, IModelTransformer.STRATEGY level) {
-        Dopler decisionModel = new Dopler();
+        Dopler dopler = new Dopler();
         // The default set has no order, so every run would write the decisions in another order
-        decisionModel.setDecisions(new LinkedHashSet<>());
+        dopler.setDecisions(new LinkedHashSet<>());
+
+        // Both indexes only exist during this transformation
+        IndexedDecisionModel decisionModel = new IndexedDecisionModel(dopler);
+        IndexedFeatureModel indexedFeatureModel = featureFinder.createIndex(featureModel);
 
         Feature rootFeature = featureModel.getRootFeature();
         if (ONE_WAY == level) {
@@ -65,9 +75,9 @@ public class FmToDmTransformerImpl implements FmToDmTransformer {
             featureAndGroupHandler.handleGroup(featureModel, decisionModel, group, ROUNDTRIP);
         }
 
-        attributeHandler.handleAttributes(decisionModel, featureModel, level);
-        constraintHandler.handleConstraints(featureModel, decisionModel);
+        attributeHandler.handleAttributes(decisionModel, indexedFeatureModel, level);
+        constraintHandler.handleConstraints(indexedFeatureModel, decisionModel);
 
-        return decisionModel;
+        return dopler;
     }
 }

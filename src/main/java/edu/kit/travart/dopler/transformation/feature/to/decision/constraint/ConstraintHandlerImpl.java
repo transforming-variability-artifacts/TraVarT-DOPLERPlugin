@@ -20,7 +20,6 @@ import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.ExpressionConstraint;
 import de.vill.model.constraint.NotConstraint;
-import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.actions.BooleanEnforce;
 import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.actions.NumberEnforce;
@@ -47,14 +46,14 @@ import edu.kit.dopler.model.values.StringValue;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.DnfAlwaysTrueAndFalseRemover;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.DnfToTreeConverter;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.TreeToDnfConverter;
-import edu.kit.travart.dopler.transformation.util.DecisionFinder;
-import edu.kit.travart.dopler.transformation.util.DecisionFinderImpl;
 import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.DnfAlwaysFalseException;
 import edu.kit.travart.dopler.transformation.exceptions.DnfAlwaysTrueException;
 import edu.kit.travart.dopler.transformation.exceptions.ModelInvalidException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
+import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -119,8 +118,8 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     }
 
     @Override
-    public void handleConstraints(FeatureModel featureModel, Dopler decisionModel) {
-        for (Constraint constraint : getSanitizedConstraints(featureModel)) {
+    public void handleConstraints(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel) {
+        for (Constraint constraint : getSanitizedConstraints(featureModel.model())) {
             List<List<Constraint>> dnf = convertConstraintIntoDnf(featureModel, constraint);
             Optional<Rule> rule = createRuleFromDnf(featureModel, decisionModel, dnf);
             rule.ifPresent(otherRule -> distributeRule(otherRule, decisionModel));
@@ -128,7 +127,7 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     }
 
     /** Converts the given constraint into DNF. */
-    private List<List<Constraint>> convertConstraintIntoDnf(FeatureModel featureModel, Constraint constraint) {
+    private List<List<Constraint>> convertConstraintIntoDnf(IndexedFeatureModel featureModel, Constraint constraint) {
         try {
             List<List<Constraint>> dnf = treeToDnfConverter.convertToDnf(constraint);
             return dnfAlwaysTrueAndFalseRemover.removeAlwaysTruOrFalseConstraints(featureModel, dnf);
@@ -142,7 +141,7 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     }
 
     /** Converts the given constraint in DNF into a {@link Rule} from the decision model. */
-    private Optional<Rule> createRuleFromDnf(FeatureModel featureModel, Dopler decisionModel,
+    private Optional<Rule> createRuleFromDnf(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel,
                                              List<List<Constraint>> dnf) {
 
         //Dnf contains an ExpressionConstraint
@@ -181,7 +180,8 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
      * Special case if dnf contains attribute constraints Needed because there is no way to model a constraint like "A <
      * 10" as an action The action will be a contradiction and everything is modelled as a condition.
      */
-    private Optional<Rule> handleDnfWithAttributeConstraints(FeatureModel featureModel, Dopler decisionModel,
+    private Optional<Rule> handleDnfWithAttributeConstraints(IndexedFeatureModel featureModel,
+                                                             IndexedDecisionModel decisionModel,
                                                              List<List<Constraint>> dnf) {
         try {
             IExpression condition = conditionCreator.createCondition(decisionModel, featureModel,
@@ -206,9 +206,8 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     }
 
     /** Distribute the generated rule to a decision */
-    private void distributeRule(Rule rule, Dopler decisionModel) {
+    private void distributeRule(Rule rule, IndexedDecisionModel decisionModel) {
         // Add rule to the decisions of the condition
-        DecisionFinder decisionFinder = new DecisionFinderImpl();
         // To keep rules like if(true) {decision=true}, they are need to restore to fm 
         if (rule.getCondition() instanceof BooleanLiteralExpression) {
             rule.getActions().stream()
@@ -218,7 +217,7 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         } else {
             Set<String> decisionIds = getDecisionIds(rule.getCondition());
             for(String decisionId : decisionIds) {
-                Optional<IDecision<?>> decisionOptional = decisionFinder.findDecisionById(decisionModel, decisionId);
+                Optional<IDecision<?>> decisionOptional = decisionModel.findDecisionById(decisionId);
                 decisionOptional.ifPresent(decision -> decision.addRule(rule));
             }
         }
@@ -261,9 +260,9 @@ private Set<String> getDecisionIds(IExpression condition) {
 }
 
     /** Creates a set of {@link IAction}s that contradict each other. */
-    private List<IAction> createContradiction(Dopler decisionModel) {
+    private List<IAction> createContradiction(IndexedDecisionModel decisionModel) {
         //Use always the same decision to create contradiction. The decision cannot be an enum decision.
-        Optional<IDecision<?>> decisionOptional = decisionModel.getDecisions().stream()
+        Optional<IDecision<?>> decisionOptional = decisionModel.getModel().getDecisions().stream()
                 .filter(decision -> Decision.DecisionType.ENUM != decision.getDecisionType())
                 .min(Comparator.comparing(IDecision::getDisplayId));
         if (decisionOptional.isEmpty()) {

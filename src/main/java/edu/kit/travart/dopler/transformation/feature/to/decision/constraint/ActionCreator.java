@@ -19,6 +19,7 @@ import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.actions.IAction;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 
 /**
  * This interface is responsible for creating {@link IAction}s in the {@link Dopler} model from given
@@ -34,5 +35,5 @@ public interface ActionCreator {
      *
      * @return Created {@link IAction}
      */
-    IAction createAction(Dopler decisionModel, Constraint constraint);
+    IAction createAction(IndexedDecisionModel decisionModel, Constraint constraint);
 }

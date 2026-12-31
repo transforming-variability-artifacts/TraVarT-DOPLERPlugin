@@ -19,6 +19,8 @@ import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.basic.Rule;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
+import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 /**
  * This interface is responsible for translating {@link Constraint}s from a {@link FeatureModel} to {@link Rule}s from a
@@ -33,5 +35,5 @@ public interface ConstraintHandler {
      * @param featureModel  {@link FeatureModel} that contains the {@link Constraint}s
      * @param decisionModel {@link Dopler} model that should have the created {@link Rule}s at the end
      */
-    void handleConstraints(FeatureModel featureModel, Dopler decisionModel);
+    void handleConstraints(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel);
 }

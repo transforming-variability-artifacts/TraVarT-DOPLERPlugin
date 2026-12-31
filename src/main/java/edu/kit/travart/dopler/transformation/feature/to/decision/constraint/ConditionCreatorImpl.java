@@ -17,7 +17,6 @@ package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 
 import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.Attribute;
-import de.vill.model.FeatureModel;
 import de.vill.model.building.VariableReference;
 import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
@@ -35,7 +34,6 @@ import de.vill.model.expression.Expression;
 import de.vill.model.expression.LiteralExpression;
 import de.vill.model.expression.NumberExpression;
 import de.vill.model.expression.StringExpression;
-import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.expressions.AND;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
@@ -50,30 +48,29 @@ import edu.kit.dopler.model.expressions.StringLiteralExpression;
 import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
-import edu.kit.travart.dopler.transformation.util.DecisionFinder;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
+import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 import java.util.Optional;
 
 /** Implementation of ConditionCreator */
 public class ConditionCreatorImpl implements ConditionCreator {
 
-    private final DecisionFinder decisionFinder;
     private final FeatureFinder featureFinder;
 
     /**
      * Constructor of {@link ConditionCreatorImpl}.
      *
-     * @param decisionFinder {@link DecisionFinder}
      * @param featureFinder  {@link FeatureFinder}
      */
-    public ConditionCreatorImpl(DecisionFinder decisionFinder, FeatureFinder featureFinder) {
-        this.decisionFinder = decisionFinder;
+    public ConditionCreatorImpl(FeatureFinder featureFinder) {
         this.featureFinder = featureFinder;
     }
 
     @Override
-    public IExpression createCondition(Dopler decisionModel, FeatureModel featureModel, Constraint constraint) {
+    public IExpression createCondition(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                       Constraint constraint) {
         return switch (constraint) {
             case NotConstraint notConstraint -> handleNot(decisionModel, featureModel, notConstraint);
             case LiteralConstraint literalConstraint -> handleLiteral(decisionModel, featureModel, literalConstraint);
@@ -84,23 +81,26 @@ public class ConditionCreatorImpl implements ConditionCreator {
         };
     }
 
-    private IExpression handleNot(Dopler decisionModel, FeatureModel featureModel, NotConstraint left) {
+    private IExpression handleNot(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                  NotConstraint left) {
         return new NOT(createCondition(decisionModel, featureModel, left.getContent()));
     }
 
-    private IExpression handleAnd(Dopler decisionModel, FeatureModel featureModel, AndConstraint left) {
+    private IExpression handleAnd(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                  AndConstraint left) {
         return left.getConstraintSubParts().stream()
                 .map(part -> createCondition(decisionModel, featureModel, part))
                 .reduce(AND::new).orElseThrow(() -> new UnexpectedTypeException(left));
     }
 
-    private IExpression handleOr(Dopler decisionModel, FeatureModel featureModel, OrConstraint left) {
+    private IExpression handleOr(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                 OrConstraint left) {
         return left.getConstraintSubParts().stream()
                 .map(part -> createCondition(decisionModel, featureModel, part))
                 .reduce(OR::new).orElseThrow(() -> new UnexpectedTypeException(left));
     }
 
-    private IExpression handleLiteral(Dopler decisionModel, FeatureModel featureModel,
+    private IExpression handleLiteral(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
                                       LiteralConstraint literalConstraint) {
 
         LiteralConstraint firstNonMandatoryParent;
@@ -114,8 +114,8 @@ public class ConditionCreatorImpl implements ConditionCreator {
 
         IExpression condition;
         String literal = TraVarTUtils.getLiteralName(firstNonMandatoryParent);
-        Optional<IDecision<?>> decisionById = decisionFinder.findDecisionById(decisionModel, literal);
-        Optional<IDecision<?>> decisionByValue = decisionFinder.findDecisionByValue(decisionModel, literal);
+        Optional<IDecision<?>> decisionById = decisionModel.findDecisionById(literal);
+        Optional<IDecision<?>> decisionByValue = decisionModel.findDecisionByValue(literal);
 
         if (decisionByValue.isPresent()) {
             return new StringLiteralExpression(decisionByValue.get().getDisplayId() + "." + literal);

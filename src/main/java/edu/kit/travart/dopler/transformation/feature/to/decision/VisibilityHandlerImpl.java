@@ -19,16 +19,15 @@ import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import de.vill.model.Group;
-import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.decisions.BooleanDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.dopler.model.expressions.StringLiteralExpression;
-import edu.kit.travart.dopler.transformation.util.DecisionFinder;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 
 import java.util.Collections;
 import java.util.Optional;
@@ -37,21 +36,18 @@ import java.util.Optional;
 public class VisibilityHandlerImpl implements VisibilityHandler {
 
     private final FeatureFinder featureFinder;
-    private final DecisionFinder decisionFinder;
 
     /**
      * Constructor of {@link VisibilityHandlerImpl}.
      *
      * @param featureFinder  {@link FeatureFinder}
-     * @param decisionFinder {@link DecisionFinder}
      */
-    public VisibilityHandlerImpl(FeatureFinder featureFinder, DecisionFinder decisionFinder) {
+    public VisibilityHandlerImpl(FeatureFinder featureFinder) {
         this.featureFinder = featureFinder;
-        this.decisionFinder = decisionFinder;
     }
 
     @Override
-    public IExpression resolveVisibility(FeatureModel featureModel, Dopler decisionModel, Feature feature,
+    public IExpression resolveVisibility(FeatureModel featureModel, IndexedDecisionModel decisionModel, Feature feature,
                                          IModelTransformer.STRATEGY level) {
         Optional<Feature> parent = switch (level) {
             case ONE_WAY -> featureFinder.findFirstNonMandatoryParent(featureModel, feature);
@@ -73,7 +69,8 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
     }
 
     @Override
-    public IExpression resolveVisibilityForTypeDecisions(Dopler dopler, FeatureModel featureModel, Feature feature,
+    public IExpression resolveVisibilityForTypeDecisions(IndexedDecisionModel dopler, FeatureModel featureModel,
+                                                         Feature feature,
                                                          String id, IModelTransformer.STRATEGY level) {
         IExpression visibility;
         Group parentGroup = feature.getParentGroup();
@@ -93,7 +90,7 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
                 //visibility is 'decision.value', where the 'decision' is the decision of the parent group and
                 // 'value' is one of the enum values of this decision
                 String value = feature.getFeatureName();
-                IDecision<?> decisionByValue = decisionFinder.findDecisionByValue(dopler, value)
+                IDecision<?> decisionByValue = dopler.findDecisionByValue(value)
                         .orElseThrow(() -> new DecisionNotPresentException(value));
                 visibility = new StringLiteralExpression(decisionByValue.getDisplayId() + "." + value);
             }
@@ -108,9 +105,9 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
      * the given feature and {@code decision} is the name of the parent of the given feature. If the parent is the root
      * of the model, then a {@link BooleanLiteralExpression} with the value {@code true} is returned.
      */
-    private IExpression handleAlternativeAndOrFeature(Dopler decisionModel, Feature parent) {
+    private IExpression handleAlternativeAndOrFeature(IndexedDecisionModel decisionModel, Feature parent) {
         Optional<IDecision<?>> parentOfParentDecision =
-                decisionFinder.findDecisionByValue(decisionModel, parent.getFeatureName());
+                decisionModel.findDecisionByValue(parent.getFeatureName());
         if (parentOfParentDecision.isEmpty()) {
             return new BooleanLiteralExpression(true);
         }
@@ -118,14 +115,14 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
         return new StringLiteralExpression(parentOfParentDecision.get().getDisplayId() + "." + parent.getFeatureName());
     }
 
-    private IExpression handleMandatoryFeature(Dopler decisionModel, Feature feature) {
+    private IExpression handleMandatoryFeature(IndexedDecisionModel decisionModel, Feature feature) {
         Optional<IDecision<?>> decisionByValue =
-                decisionFinder.findDecisionByValue(decisionModel, feature.getFeatureName());
+                decisionModel.findDecisionByValue(feature.getFeatureName());
         if (decisionByValue.isPresent()) {
             return new StringLiteralExpression(decisionByValue.get().getDisplayId() + "." + feature.getFeatureName());
         }
 
-        Optional<IDecision<?>> decisionById = decisionFinder.findDecisionById(decisionModel, feature.getFeatureName());
+        Optional<IDecision<?>> decisionById = decisionModel.findDecisionById(feature.getFeatureName());
         if (decisionById.isPresent()) {
             return new StringLiteralExpression(decisionById.get().getDisplayId());
         }
@@ -134,8 +131,8 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
     }
 
     /** Returns a {@link StringLiteralExpression} only containing the name of the given feature. */
-    private IExpression handleOptionalFeature(Dopler dopler, Feature parent) {
-        Optional<IDecision<?>> decisionById = decisionFinder.findDecisionById(dopler, parent.getFeatureName());
+    private IExpression handleOptionalFeature(IndexedDecisionModel dopler, Feature parent) {
+        Optional<IDecision<?>> decisionById = dopler.findDecisionById(parent.getFeatureName());
         if (decisionById.isEmpty()) {
             throw new DecisionNotPresentException(parent.getFeatureName());
         }

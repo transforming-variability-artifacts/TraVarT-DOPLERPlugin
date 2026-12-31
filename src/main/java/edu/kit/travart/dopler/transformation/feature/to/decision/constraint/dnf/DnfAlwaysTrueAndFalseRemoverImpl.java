@@ -15,7 +15,6 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf;
 
-import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.NotConstraint;
@@ -24,6 +23,7 @@ import edu.kit.travart.dopler.transformation.exceptions.ConjunctionAlwaysFalseEx
 import edu.kit.travart.dopler.transformation.exceptions.DnfAlwaysFalseException;
 import edu.kit.travart.dopler.transformation.exceptions.DnfAlwaysTrueException;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
+import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +44,7 @@ public class DnfAlwaysTrueAndFalseRemoverImpl implements DnfAlwaysTrueAndFalseRe
     }
 
     @Override
-    public List<List<Constraint>> removeAlwaysTruOrFalseConstraints(FeatureModel featureModel,
+    public List<List<Constraint>> removeAlwaysTruOrFalseConstraints(IndexedFeatureModel featureModel,
                                                                     List<List<Constraint>> dnf)
             throws DnfAlwaysFalseException, DnfAlwaysTrueException {
         List<List<Constraint>> newDnf = new ArrayList<>();
@@ -68,7 +68,7 @@ public class DnfAlwaysTrueAndFalseRemoverImpl implements DnfAlwaysTrueAndFalseRe
         return newDnf;
     }
 
-    private List<Constraint> createNewConjunction(FeatureModel featureModel, List<Constraint> conjunction)
+    private List<Constraint> createNewConjunction(IndexedFeatureModel featureModel, List<Constraint> conjunction)
             throws ConjunctionAlwaysTrueException, ConjunctionAlwaysFalseException {
         List<Constraint> newConjunction = new ArrayList<>();
 
@@ -98,7 +98,8 @@ public class DnfAlwaysTrueAndFalseRemoverImpl implements DnfAlwaysTrueAndFalseRe
         return newConjunction;
     }
 
-    private Optional<? extends Constraint> getNonMandatoryParent(FeatureModel featureModel, Constraint constraint) {
+    private Optional<? extends Constraint> getNonMandatoryParent(IndexedFeatureModel featureModel,
+                                                                 Constraint constraint) {
         return switch (constraint) {
             case NotConstraint notConstraint when notConstraint.getContent() instanceof LiteralConstraint inner ->
                     featureFinder.findFirstNonMandatoryParent(featureModel, inner);

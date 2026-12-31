@@ -19,6 +19,8 @@ import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.ImplicationConstraint;
 import edu.kit.dopler.model.basic.Rule;
+import edu.kit.travart.dopler.transformation.util.FeatureFinder;
+import edu.kit.travart.dopler.transformation.util.FeatureIndex;
 
 import java.util.Comparator;
 import java.util.List;
@@ -29,31 +31,37 @@ public class RuleHandlerImpl implements RuleHandler {
 
     private final ConditionHandler conditionHandler;
     private final ActionHandler actionHandler;
+    private final FeatureFinder featureFinder;
 
     /**
      * Constructor of {@link RuleHandlerImpl}.
      *
      * @param conditionHandler {@link ConditionHandler}
      * @param actionHandler    {@link ActionHandler}
+     * @param featureFinder    {@link FeatureFinder}
      */
-    public RuleHandlerImpl(ConditionHandler conditionHandler, ActionHandler actionHandler) {
+    public RuleHandlerImpl(ConditionHandler conditionHandler, ActionHandler actionHandler,
+                           FeatureFinder featureFinder) {
         this.conditionHandler = conditionHandler;
         this.actionHandler = actionHandler;
+        this.featureFinder = featureFinder;
     }
 
     @Override
     public void handleRules(FeatureModel featureModel, List<Rule> allRules) {
+        //Rules only add constraints, the features stay the same
+        FeatureIndex features = featureFinder.createIndex(featureModel.getRootFeature());
         for (Rule rule : allRules) {
-            handleRule(featureModel, rule);
+            handleRule(featureModel, features, rule);
         }
 
         //Sort constraints
         featureModel.getOwnConstraints().sort(Comparator.comparing(constraint -> constraint.toString(true, "")));
     }
 
-    private void handleRule(FeatureModel featureModel, Rule rule) {
+    private void handleRule(FeatureModel featureModel, FeatureIndex features, Rule rule) {
         Optional<Constraint> left = conditionHandler.handleCondition(rule.getCondition());
-        Constraint right = actionHandler.createRight(featureModel.getRootFeature(), rule.getActions());
+        Constraint right = actionHandler.createRight(features, rule.getActions());
 
         Constraint newConstraint;
         if (left.isPresent()) {

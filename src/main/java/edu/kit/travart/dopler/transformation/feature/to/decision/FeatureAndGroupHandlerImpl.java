@@ -20,7 +20,6 @@ import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import de.vill.model.FeatureType;
 import de.vill.model.Group;
-import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.basic.Enumeration;
 import edu.kit.dopler.model.basic.EnumerationLiteral;
 import edu.kit.dopler.model.decisions.BooleanDecision;
@@ -28,6 +27,7 @@ import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.NumberDecision;
 import edu.kit.dopler.model.decisions.StringDecision;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -58,7 +58,7 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
 
     /** Checks all groups of the given feature. */
     @Override
-    public void handleFeature(FeatureModel featureModel, Dopler decisionModel, Feature feature,
+    public void handleFeature(FeatureModel featureModel, IndexedDecisionModel decisionModel, Feature feature,
                               IModelTransformer.STRATEGY level) {
 
         //Create decisions for types
@@ -80,7 +80,7 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
     }
 
     /** Create a decision from the given group. Also check all features inside the group for more groups. */
-    public void handleGroup(FeatureModel featureModel, Dopler decisionModel, Group group,
+    public void handleGroup(FeatureModel featureModel, IndexedDecisionModel decisionModel, Group group,
                             IModelTransformer.STRATEGY level) {
         switch (group.GROUPTYPE) {
             case OR -> handleOrGroup(featureModel, decisionModel, group, level);
@@ -98,19 +98,19 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
     }
 
     /** Create a single decision for the or-group */
-    private void handleOrGroup(FeatureModel featureModel, Dopler decisionModel, Group group,
+    private void handleOrGroup(FeatureModel featureModel, IndexedDecisionModel decisionModel, Group group,
                                IModelTransformer.STRATEGY level) {
         createEnumDecision(decisionModel, group, featureModel, 1, group.getFeatures().size(), level);
     }
 
     /** Create a single decision for the alternative-group */
-    private void handleAlternativeGroup(Group group, Dopler decisionModel, FeatureModel featureModel,
+    private void handleAlternativeGroup(Group group, IndexedDecisionModel decisionModel, FeatureModel featureModel,
                                         IModelTransformer.STRATEGY level) {
         createEnumDecision(decisionModel, group, featureModel, 1, 1, level);
     }
 
     /** Create a single decision for a group with a cardinality such as {@code [0..2]} */
-    private void handleCardinalityGroup(Group group, Dopler decisionModel, FeatureModel featureModel,
+    private void handleCardinalityGroup(Group group, IndexedDecisionModel decisionModel, FeatureModel featureModel,
                                         IModelTransformer.STRATEGY level) {
         int minCardinality = group.getCardinality().lower;
         //The upper bound can be higher than the number of features, e.g., [1..5] with 3 features
@@ -120,7 +120,7 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
     }
 
     /** Create a decision for each child in the optional-group */
-    private void handleOptionalGroup(Group group, Dopler dopler, FeatureModel featureModel,
+    private void handleOptionalGroup(Group group, IndexedDecisionModel dopler, FeatureModel featureModel,
                                      IModelTransformer.STRATEGY level) {
         for (Feature feature : group.getFeatures()) {
             //Only create decision if it has not feature-type or the feature type is boolean
@@ -131,7 +131,7 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
     }
 
     /** Create a decision for each child in the mandatory-group */
-    private void handleMandatoryGroup(FeatureModel featureModel, Group group, Dopler dopler,
+    private void handleMandatoryGroup(FeatureModel featureModel, Group group, IndexedDecisionModel dopler,
                                       IModelTransformer.STRATEGY level) {
         if (IModelTransformer.STRATEGY.ROUNDTRIP != level) {
             return;
@@ -145,7 +145,7 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
         }
     }
 
-    private void createMandatoryDecision(Dopler dopler, FeatureModel featureModel, Feature feature,
+    private void createMandatoryDecision(IndexedDecisionModel dopler, FeatureModel featureModel, Feature feature,
                                          IModelTransformer.STRATEGY level) {
         dopler.addDecision(new EnumerationDecision("%s#".formatted(idHandler.resolveId(dopler, feature)),
                 String.format(ENUM_QUESTION, idHandler.resolveId(dopler, feature)), "",
@@ -154,7 +154,7 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
                 new Enumeration(Set.of(new EnumerationLiteral(idHandler.resolveId(dopler, feature)))), 1, 1));
     }
 
-    private void createBooleanDecision(Dopler dopler, FeatureModel featureModel, Feature feature,
+    private void createBooleanDecision(IndexedDecisionModel dopler, FeatureModel featureModel, Feature feature,
                                        IModelTransformer.STRATEGY level) {
         String id = idHandler.resolveId(dopler, feature);
         dopler.addDecision(new BooleanDecision(id, String.format(BOOLEAN_QUESTION, id), "",
@@ -162,7 +162,7 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
                 new LinkedHashSet<>()));
     }
 
-    private void createNumberDecision(Dopler dopler, FeatureModel featureModel, Feature feature,
+    private void createNumberDecision(IndexedDecisionModel dopler, FeatureModel featureModel, Feature feature,
                                       IModelTransformer.STRATEGY level) {
         String id = idHandler.resolveId(dopler, feature);
         dopler.addDecision(new NumberDecision(id, String.format(NUMBER_QUESTION, feature.getFeatureName()), "",
@@ -170,7 +170,7 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
                 new LinkedHashSet<>(), new HashSet<>()));
     }
 
-    private void createStringDecision(Dopler dopler, FeatureModel featureModel, Feature feature,
+    private void createStringDecision(IndexedDecisionModel dopler, FeatureModel featureModel, Feature feature,
                                       IModelTransformer.STRATEGY level) {
         String id = idHandler.resolveId(dopler, feature);
         dopler.addDecision(new StringDecision(id, String.format(STRING_QUESTION, feature.getFeatureName()), "",
@@ -178,7 +178,8 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
                 new LinkedHashSet<>(), new HashSet<>()));
     }
 
-    private void createEnumDecision(Dopler decisionModel, Group group, FeatureModel featureModel, int minCardinality,
+    private void createEnumDecision(IndexedDecisionModel decisionModel, Group group, FeatureModel featureModel,
+                                    int minCardinality,
                                     int maxCardinality, IModelTransformer.STRATEGY level) {
         decisionModel.addDecision(new EnumerationDecision(idHandler.resolveId(decisionModel, group.getParentFeature()),
                 String.format(ENUM_QUESTION, idHandler.resolveId(decisionModel, group.getParentFeature())), "",

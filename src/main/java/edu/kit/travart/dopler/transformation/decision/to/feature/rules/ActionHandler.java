@@ -35,7 +35,8 @@ public interface ActionHandler {
      * @param features     {@link DecisionFeatures} of the decisions and values
      * @param actions      {@link IAction}s from which the right side is generated
      *
-     * @return Translated {@link Constraint}
+     * @return Translated {@link Condition}. It is always true if the actions have no effect, and always false if they set
+     * different values for a decision that can only have one
      */
-    Constraint createRight(FeatureModel featureModel, DecisionFeatures features, Set<IAction> actions);
+    Condition createRight(FeatureModel featureModel, DecisionFeatures features, Set<IAction> actions);
 }

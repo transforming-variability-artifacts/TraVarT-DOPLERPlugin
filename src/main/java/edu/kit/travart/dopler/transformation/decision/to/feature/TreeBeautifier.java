@@ -32,9 +32,10 @@ public interface TreeBeautifier {
      * given {@link IModelTransformer.STRATEGY}.
      *
      * @param root     Root {@link Feature} to beautify
+     * @param features {@link DecisionFeatures}, updated if a {@link Feature} is replaced
      * @param strategy Currently used {@link IModelTransformer.STRATEGY}
      *
      * @return Beautified root {@link Feature}
      */
-    Feature beautify(Feature root, IModelTransformer.STRATEGY strategy);
+    Feature beautify(Feature root, DecisionFeatures features, IModelTransformer.STRATEGY strategy);
 }

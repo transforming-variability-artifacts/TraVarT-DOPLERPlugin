@@ -17,12 +17,12 @@ package edu.kit.travart.dopler.transformation.decision.to.feature.rules;
 
 import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.Feature;
-import de.vill.model.constraint.GreaterEquationConstraint;
-import de.vill.model.constraint.ParenthesisConstraint;
-import de.vill.model.expression.Expression;
 import edu.kit.dopler.model.actions.BooleanEnforce;
+import edu.kit.dopler.model.actions.Enforce;
 import edu.kit.dopler.model.actions.EnumEnforce;
 import edu.kit.dopler.model.actions.IAction;
+import edu.kit.dopler.model.actions.NumberEnforce;
+import edu.kit.dopler.model.actions.StringEnforce;
 import edu.kit.dopler.model.decisions.BooleanDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.expressions.AND;
@@ -31,10 +31,8 @@ import edu.kit.dopler.model.expressions.DecisionValueCallExpression;
 import edu.kit.dopler.model.expressions.DoubleLiteralExpression;
 import edu.kit.dopler.model.expressions.EnumeratorLiteralExpression;
 import edu.kit.dopler.model.expressions.Equals;
-import edu.kit.dopler.model.expressions.GreaterThan;
 import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.dopler.model.expressions.IsTaken;
-import edu.kit.dopler.model.expressions.LessThan;
 import edu.kit.dopler.model.expressions.NOT;
 import edu.kit.dopler.model.expressions.OR;
 import edu.kit.dopler.model.expressions.StringLiteralExpression;
@@ -54,15 +52,15 @@ import java.util.Set;
  */
 public class ConditionHandlerImpl implements ConditionHandler {
 
-    private final ExpressionHandler expressionHandler;
+    private final ComparisonHandler comparisonHandler;
 
     /**
      * Constructor of {@link ConditionHandlerImpl}.
      *
-     * @param expressionHandler {@link ExpressionHandler}
+     * @param comparisonHandler {@link ComparisonHandler}
      */
-    public ConditionHandlerImpl(ExpressionHandler expressionHandler) {
-        this.expressionHandler = expressionHandler;
+    public ConditionHandlerImpl(ComparisonHandler comparisonHandler) {
+        this.comparisonHandler = comparisonHandler;
     }
 
     @Override
@@ -114,6 +112,9 @@ public class ConditionHandlerImpl implements ConditionHandler {
             } else if (action instanceof EnumEnforce enforce && decision != enforce.getDecision()) {
                 String value = enforce.getValue().toString();
                 selected = selected.and(createLiteral(features.findFeature(enforce.getDecision(), value), value));
+            } else if ((action instanceof NumberEnforce || action instanceof StringEnforce) &&
+                    decision != ((Enforce) action).getDecision()) {
+                selected = selected.and(createLiteral(features, ((Enforce) action).getDecision()));
             }
         }
         return selected;
@@ -132,6 +133,12 @@ public class ConditionHandlerImpl implements ConditionHandler {
 
     /** @param open ids of the decisions that are translated at the moment, to find cycles */
     private Condition translate(DecisionFeatures features, IExpression condition, Set<String> open) {
+        // Covers: 'someNumber > 5' and ''x' = 'x''
+        Optional<Condition> comparison = comparisonHandler.handleComparison(features, condition);
+        if (comparison.isPresent()) {
+            return comparison.get();
+        }
+
         return switch (condition) {
             case BooleanLiteralExpression literal -> new Condition(literal.getLiteral());
             // Covers: 'someDecision', the short form of 'getValue(someDecision) = true'
@@ -145,10 +152,6 @@ public class ConditionHandlerImpl implements ConditionHandler {
             case XOR xor -> translate(features, xor.getLeftExpression(), open)
                     .isEqualTo(translate(features, xor.getRightExpression(), open)).not();
             case Equals equals -> translateEquals(features, equals, open);
-            case GreaterThan greaterThan -> translateGreaterThan(greaterThan);
-            case LessThan lessThan when lessThan.getLeftExpression() instanceof DoubleLiteralExpression left &&
-                    lessThan.getRightExpression() instanceof DoubleLiteralExpression right ->
-                    new Condition(left.getLiteral() < right.getLiteral());
             case null, default -> throw new UnexpectedTypeException(condition);
         };
     }
@@ -176,14 +179,6 @@ public class ConditionHandlerImpl implements ConditionHandler {
             return createLiteral(features, call.getDecision(), literal);
         }
 
-        // Covers: '1.0 = 1.0' and ''x' = 'x''
-        if (left instanceof DoubleLiteralExpression first && right instanceof DoubleLiteralExpression second) {
-            return new Condition(0 == Double.compare(first.getLiteral(), second.getLiteral()));
-        }
-        if (left instanceof StringLiteralExpression first && right instanceof StringLiteralExpression second) {
-            return new Condition(first.getLiteral().equals(second.getLiteral()));
-        }
-
         // Covers: 'getValue(someDecision) = true' and all others with true or false on both sides
         if (isBoolean(left) && isBoolean(right)) {
             return translate(features, left, open).isEqualTo(translate(features, right, open));
@@ -200,20 +195,6 @@ public class ConditionHandlerImpl implements ConditionHandler {
             case StringLiteralExpression literal -> false;
             default -> true;
         };
-    }
-
-    private Condition translateGreaterThan(GreaterThan greaterThan) {
-        if (greaterThan.getLeftExpression() instanceof DoubleLiteralExpression left &&
-                greaterThan.getRightExpression() instanceof DoubleLiteralExpression right) {
-            return new Condition(left.getLiteral() > right.getLiteral());
-        }
-
-        Optional<Expression> left = expressionHandler.handleExpression(greaterThan.getLeftExpression());
-        Optional<Expression> right = expressionHandler.handleExpression(greaterThan.getRightExpression());
-        if (left.isEmpty() || right.isEmpty()) {
-            return new Condition(true);
-        }
-        return new Condition(new ParenthesisConstraint(new GreaterEquationConstraint(left.get(), right.get())));
     }
 
     private Condition translateRule(DecisionFeatures features, OwnedRule rule, Set<String> open) {

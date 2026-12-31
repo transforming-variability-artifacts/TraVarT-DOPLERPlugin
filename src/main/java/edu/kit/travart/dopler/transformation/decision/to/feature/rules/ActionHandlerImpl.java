@@ -22,10 +22,16 @@ import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.NotConstraint;
+import edu.kit.dopler.model.actions.Allows;
 import edu.kit.dopler.model.actions.BooleanEnforce;
 import edu.kit.dopler.model.actions.DisAllows;
+import edu.kit.dopler.model.actions.Enforce;
 import edu.kit.dopler.model.actions.EnumEnforce;
 import edu.kit.dopler.model.actions.IAction;
+import edu.kit.dopler.model.actions.NumberEnforce;
+import edu.kit.dopler.model.actions.StringEnforce;
+import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.dopler.model.decisions.ValueDecision;
 import edu.kit.dopler.model.values.BooleanValue;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 import edu.kit.travart.dopler.transformation.exceptions.FeatureNotPresentException;
@@ -33,23 +39,59 @@ import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 /** Implementation of {@link ActionHandler}. */
 public class ActionHandlerImpl implements ActionHandler {
 
+    private final ComparisonHandler comparisonHandler;
+
+    /**
+     * Constructor of {@link ActionHandlerImpl}.
+     *
+     * @param comparisonHandler {@link ComparisonHandler}
+     */
+    public ActionHandlerImpl(ComparisonHandler comparisonHandler) {
+        this.comparisonHandler = comparisonHandler;
+    }
+
     /** Create a constraint from the actions. */
     @Override
-    public Constraint createRight(FeatureModel featureModel, DecisionFeatures features, Set<IAction> actions) {
-        List<IAction> sortedActions = new ArrayList<>(actions);
+    public Condition createRight(FeatureModel featureModel, DecisionFeatures features, Set<IAction> actions) {
+        //All values are allowed without a rule, so 'allow' has no effect
+        List<IAction> sortedActions = new ArrayList<>(actions.stream().filter(action -> !(action instanceof Allows))
+                .toList());
+        if (sortedActions.isEmpty()) {
+            return new Condition(true);
+        }
+        if (isContradiction(sortedActions)) {
+            return new Condition(false);
+        }
         sortedActions.sort(Comparator.comparing(Object::toString));
 
         List<Constraint> constraints = removeParents(features,
                 sortedActions.stream().map(action -> createRightLiteral(featureModel, features, action)).toList());
-        return 1 == constraints.size() ? constraints.getFirst() :
-                new AndConstraint(constraints.toArray(Constraint[]::new));
+        return new Condition(1 == constraints.size() ? constraints.getFirst() :
+                new AndConstraint(constraints.toArray(Constraint[]::new)));
+    }
+
+    /**
+     * Only an enumeration decision can have several values. Rules that set two for another decision say that their
+     * condition must be false.
+     * UVL constraints with attributes, e.g., {@code N > 5}, become such rules.
+     */
+    private boolean isContradiction(List<IAction> actions) {
+        Map<IDecision<?>, Object> values = new IdentityHashMap<>();
+        return actions.stream().filter(action -> action instanceof Enforce && !(action instanceof EnumEnforce))
+                .map(Enforce.class::cast).anyMatch(enforce -> {
+                    Object value = enforce.getValue().getValue();
+                    Object other = values.putIfAbsent(enforce.getDecision(), value);
+                    return null != other && !other.equals(value);
+                });
     }
 
     /** A feature above another selected feature is not necessary, because the tree already guarantees it. */
@@ -67,13 +109,19 @@ public class ActionHandlerImpl implements ActionHandler {
 
     /** Create a single constraint from the given {@link IAction}. */
     private Constraint createRightLiteral(FeatureModel featureModel, DecisionFeatures features, IAction action) {
-        //TODO: Probably some cases are missing here
         return switch (action) {
             case BooleanEnforce booleanEnforce -> handleBooleanEnforce(featureModel, features, booleanEnforce);
             case EnumEnforce enumEnforce -> handleEnumEnforce(featureModel, features, enumEnforce);
             case DisAllows disAllows -> handleDisAllows(featureModel, features, disAllows);
+            case NumberEnforce enforce -> handleValueEnforce(features, enforce);
+            case StringEnforce enforce -> handleValueEnforce(features, enforce);
             case null, default -> throw new UnexpectedTypeException(action);
         };
+    }
+
+    private Constraint handleValueEnforce(DecisionFeatures features, Enforce enforce) {
+        return comparisonHandler.handleValue(features, (ValueDecision<?>) enforce.getDecision(),
+                enforce.getValue().getValue()).constraint();
     }
 
     private NotConstraint handleDisAllows(FeatureModel featureModel, DecisionFeatures features, DisAllows disAllows) {

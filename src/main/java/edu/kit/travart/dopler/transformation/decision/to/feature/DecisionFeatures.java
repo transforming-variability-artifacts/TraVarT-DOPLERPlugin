@@ -94,6 +94,27 @@ public final class DecisionFeatures {
     }
 
     /**
+     * Returns all decisions of the model.
+     *
+     * @return {@link IDecision}s in the order of the model, without those for attributes
+     */
+    public List<IDecision<?>> getDecisions() {
+        return decisions;
+    }
+
+    /**
+     * Replaces a {@link Feature} by another one that is always selected together with it.
+     *
+     * @param oldFeature {@link Feature} that is not in the tree any more
+     * @param newFeature {@link Feature} at its place
+     */
+    public void replaceFeature(Feature oldFeature, Feature newFeature) {
+        featuresOfDecisions.replaceAll((id, feature) -> feature == oldFeature ? newFeature : feature);
+        featuresOfValues.values().forEach(
+                values -> values.replaceAll((value, feature) -> feature == oldFeature ? newFeature : feature));
+    }
+
+    /**
      * Checks if a decision needs a constraint for its visibility.
      *
      * @param decision {@link IDecision}

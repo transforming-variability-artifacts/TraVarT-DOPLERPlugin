@@ -124,15 +124,28 @@ public class TreeBeautifierImpl implements TreeBeautifier {
     }
 
     @Override
-    public Feature beautify(Feature root, IModelTransformer.STRATEGY strategy) {
-        beautifyRecursively(root, root, strategy);
+    public Feature beautify(Feature root, DecisionFeatures features, IModelTransformer.STRATEGY strategy) {
+        beautifyRecursively(root, root, features, strategy);
+        restoreParents(root);
         return removeStandardRoot(root);
     }
 
-    private void beautifyRecursively(Feature root, Feature feature, IModelTransformer.STRATEGY strategy) {
+    /** The lists of the UVL library can remove the parent of a feature or group that is moved. */
+    private void restoreParents(Feature feature) {
+        for (Group group : feature.getChildren()) {
+            group.setParentFeature(feature);
+            for (Feature child : group.getFeatures()) {
+                child.setParentGroup(group);
+                restoreParents(child);
+            }
+        }
+    }
+
+    private void beautifyRecursively(Feature root, Feature feature, DecisionFeatures features,
+                                     IModelTransformer.STRATEGY strategy) {
         if (IModelTransformer.STRATEGY.ONE_WAY == strategy) {
             replaceSingleAlternativeWithMandatoryGroups(feature);
-            simplifyTypeFeatures(root, feature);
+            simplifyTypeFeatures(root, feature, features);
             simplifyName(root, feature);
         }
         groupFeaturesTogether(feature);
@@ -140,7 +153,7 @@ public class TreeBeautifierImpl implements TreeBeautifier {
         //Recursively beautify children
         for (Group group : new ArrayList<>(feature.getChildren())) {
             for (Feature childFeature : new ArrayList<>(group.getFeatures())) {
-                beautifyRecursively(root, childFeature, strategy);
+                beautifyRecursively(root, childFeature, features, strategy);
             }
         }
 
@@ -188,7 +201,7 @@ public class TreeBeautifierImpl implements TreeBeautifier {
         }
     }
 
-    private void simplifyTypeFeatures(Feature root, Feature feature) {
+    private void simplifyTypeFeatures(Feature root, Feature feature, DecisionFeatures features) {
         List<Group> groups = feature.getChildren();
         for (Group group : new ArrayList<>(groups)) {
 
@@ -200,8 +213,9 @@ public class TreeBeautifierImpl implements TreeBeautifier {
             Feature first = group.getFeatures().getFirst();
             Group parentGroup = feature.getParentGroup();
 
-            //child feature should have a type and the 'feature' should have a parent
-            if (null == first.getFeatureType() || null == parentGroup || MANDATORY == parentGroup.GROUPTYPE) {
+            //child feature should have a type and the 'feature' should have a parent, but no type, because it is deleted
+            if (null == first.getFeatureType() || null != feature.getFeatureType() || null == parentGroup ||
+                    MANDATORY == parentGroup.GROUPTYPE) {
                 continue;
             }
 
@@ -211,9 +225,13 @@ public class TreeBeautifierImpl implements TreeBeautifier {
             first.setParentGroup(parentGroup);
             removeGroup(groups, group);
             first.getChildren().addAll(groups);
+            features.replaceFeature(feature, first);
 
             //Beautify here because the feature is put up in the tree
-            beautifyRecursively(root, first, IModelTransformer.STRATEGY.ONE_WAY);
+            beautifyRecursively(root, first, features, IModelTransformer.STRATEGY.ONE_WAY);
+
+            //'feature' can only be replaced once. All its other groups are now below 'first'.
+            return;
         }
     }
 }

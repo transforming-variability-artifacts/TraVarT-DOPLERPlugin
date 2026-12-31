@@ -61,7 +61,7 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
                 allRules.stream().flatMap(rule -> rule.rule().getActions().stream()).collect(Collectors.toList());
 
         FeatureTree tree = treeBuilder.buildTree(allDecisions, allActions, level);
-        Feature newRoot = treeBeautifier.beautify(tree.root(), level);
+        Feature newRoot = treeBeautifier.beautify(tree.root(), tree.features(), level);
 
         tree.features().setImpliedFeatures(new ImpliedFeatures(newRoot));
 

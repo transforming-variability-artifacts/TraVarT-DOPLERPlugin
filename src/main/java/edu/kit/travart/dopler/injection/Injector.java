@@ -33,8 +33,8 @@ import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ActionHan
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ActionHandlerImpl;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ConditionHandler;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ConditionHandlerImpl;
-import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ExpressionHandler;
-import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ExpressionHandlerImpl;
+import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ComparisonHandler;
+import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ComparisonHandlerImpl;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.RuleHandler;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.RuleHandlerImpl;
 import edu.kit.travart.dopler.transformation.feature.to.decision.AttributeHandler;
@@ -99,16 +99,17 @@ public final class Injector extends AbstractInjector {
 
     private void installDmToFm() {
         install(ParentFinder.class, new ParentFinderImpl());
-        install(ExpressionHandler.class, new ExpressionHandlerImpl());
-        install(ConditionHandler.class, new ConditionHandlerImpl(getInstance(ExpressionHandler.class)));
+        install(ComparisonHandler.class, new ComparisonHandlerImpl());
+        install(ConditionHandler.class, new ConditionHandlerImpl(getInstance(ComparisonHandler.class)));
         install(TreeBeautifier.class, new TreeBeautifierImpl(getInstance(FeatureFinder.class)));
         install(AttributeCreator.class, new AttributeCreatorImpl(getInstance(FeatureFinder.class)));
         install(TreeBuilder.class,
                 new TreeBuilderImpl(getInstance(ParentFinder.class), getInstance(AttributeCreator.class),
                         getInstance(ConditionHandler.class)));
-        install(ActionHandler.class, new ActionHandlerImpl());
+        install(ActionHandler.class, new ActionHandlerImpl(getInstance(ComparisonHandler.class)));
         install(RuleHandler.class,
-                new RuleHandlerImpl(getInstance(ConditionHandler.class), getInstance(ActionHandler.class)));
+                new RuleHandlerImpl(getInstance(ConditionHandler.class), getInstance(ActionHandler.class),
+                        getInstance(ComparisonHandler.class)));
         install(DmToFmTransformer.class,
                 new DmToFmTransformerImpl(getInstance(TreeBuilder.class), getInstance(RuleHandler.class),
                         getInstance(TreeBeautifier.class)));

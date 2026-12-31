@@ -52,9 +52,6 @@ From UVL to Dopler
 From Dopler to UVL
 - Visibilities and rules where `isTaken` depends on itself, e.g., `A` is visible if `isTaken(B)`, and `B` if `isTaken(A)`. The transformation stops with an error
 - A decision that is not visible, and that is only taken because its own rule sets it to `false`. In the library, its other rules can then have an effect
-- Visibilities with numbers or texts, e.g., `Replicas > 100`
-- Some action types (e.g.,: StringEnforce or NumberEnforce)
-- Some condition types (e.g.,: DoubleLiteralExpression)
 
 ---
 
@@ -723,6 +720,44 @@ The rules for the transformations are the following:
 > When the tree does not already guarantee that $d$ is taken if $C'$ is true, then $C'$ becomes $T \\& C'$, where $T$ are the reasons of $d$ in rule 2.2.4.\
 > E.g., `if (true) {Radio = true;}` at a decision with the visibility `!Phone` is transformed to `!Phone => Radio`.\
 > An action that sets a feature above another selected feature is left out, because the tree already guarantees it.
+
+> ### Rule 2.4.8 Numbers and Texts
+> Comparisons of numbers and texts in rules and visibilities become UVL comparisons: `>`, `<`, `>=`, `<=` and `==`.\
+> In a decision model, a number that is not taken is $0$, and a text is empty. UVL does not say what the value of an unselected feature is. Therefore, when the feature $n$ is not always selected, then $n > c$ becomes
+> - $n \\& n > c$ when $0 > c$ is false
+> - $(n \\& n > c) | !n$ when $0 > c$ is true
+>
+> The same is done for the other operators and for texts. An empty text is written as `len(t) == 0`.
+> - An action $n = c$ becomes $n == c$, and $n \\& n == c$ when $n$ is not always selected.
+> - A range $a - b$ of $n$ becomes the constraint $n >= a \\& n <= b$, and $n => (n >= a \\& n <= b)$ when $n$ is not always selected.
+> - A rule that sets two different values for the same boolean, number or text decision says that its condition must be false.
+> - An action `allow` has no effect.
+>
+> E.g., the decision model:
+> |ID|Question|Type|Range|Cardinality|Constraint/Rule|Visible/relevant if  
+> |  --------  |  -------  |  -------  |  -------  |  -------  |  -------  |  -------  | 
+> |Limit|How much?|Double|0 - 100||"if (Limit > 50) {Insurance = true;}"|true
+> |Insurance|Insurance?|Boolean|true \| false|||true
+> |Name|What name?|String||||Insurance
+> |Discount|Discount?|Boolean|true \| false|||Name = 'KIT'
+> 
+> is converted into:
+> ````
+> features  
+>     STANDARD_MODEL_NAME  
+>         mandatory  
+>             Real Limit  
+>         optional  
+>             Discount  
+>             String Name  
+>
+> constraints  
+>     Discount => (Name & Name == 'KIT')  
+>     Limit > 50 => Name  
+>     Limit >= 0 & Limit <= 100
+> ````
+>
+> With one way, `Name` also stands for `Insurance`, because it is selected exactly when `Insurance` is selected (see rule 2.3.3).
 
 > ### Rule 2.5.1 Attributes
 > This rule is the inverse of the rules 1.4.1 and 1.4.2.\

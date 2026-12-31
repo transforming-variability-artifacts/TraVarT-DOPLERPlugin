@@ -102,7 +102,8 @@ class VisibilityTest {
     @ParameterizedTest
     @EnumSource(STRATEGY.class)
     void numbersAndTextsAreOptional(STRATEGY strategy) throws Exception {
-        assertEquals("features STANDARD_MODEL_NAME optional A Real N String T constraints N <=> !A T <=> !A", toUvl("""
+        assertEquals("features STANDARD_MODEL_NAME optional A Real N String T constraints N <=> !A " +
+                "N => (N >= 0 & N <= 5) T <=> !A", toUvl("""
                 A;A?;Boolean;true | false;;;true
                 N;N?;Double;0 - 5;;;!A
                 T;T?;String;;;;!A

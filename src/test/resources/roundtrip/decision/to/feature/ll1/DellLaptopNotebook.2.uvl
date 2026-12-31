@@ -90,10 +90,22 @@ features
                                                                         DVD__RWandCD_RWCombo
 
 constraints
-        Adamo => !BluRayDisc
-        Adamo => !CD_DVD_RW
-        Adamo => !DVD_ROMDriveandDVD__RW
-        Adamo => !DVD__RWandCD_RWCombo
+        ("OpticalDrive*" & Adamo) => !BluRayDisc
+        ("OpticalDrive*" & Adamo) => !CD_DVD_RW
+        ("OpticalDrive*" & Adamo) => !DVD_ROMDriveandDVD__RW
+        ("OpticalDrive*" & Adamo) => !DVD__RWandCD_RWCombo
+        ("OpticalDrive*" & InspironLaptops) => !BluRayDisc
+        ("OpticalDrive*" & InspironLaptops) => !DVD_ROMDriveandDVD__RW
+        ("OpticalDrive*" & InspironLaptops) => !DVD__RWandCD_RWCombo
+        ("OpticalDrive*" & MiniNotebooks) => !BluRayDisc
+        ("OpticalDrive*" & MiniNotebooks) => !CD_DVD_RW
+        ("OpticalDrive*" & MiniNotebooks) => !DVD_ROMDriveandDVD__RW
+        ("OpticalDrive*" & MiniNotebooks) => !DVD__RWandCD_RWCombo
+        ("OpticalDrive*" & StudioXPSLaptops) => !BluRayDisc
+        ("OpticalDrive*" & StudioXPSLaptops) => !DVD_ROMDriveandDVD__RW
+        ("OpticalDrive*" & StudioXPSLaptops) => !DVD__RWandCD_RWCombo
+        ("OpticalDrive*" & XPSLaptops) => !DVD_ROMDriveandDVD__RW
+        ("OpticalDrive*" & XPSLaptops) => !DVD__RWandCD_RWCombo
         Adamo => !DesktopReplacement
         Adamo => !IntelAtom
         Adamo => !IntelCeleron
@@ -113,9 +125,6 @@ constraints
         Adamo => !a80GB
         Adamo => !x_400__800
         Adamo => !x_800__1200
-        InspironLaptops => !BluRayDisc
-        InspironLaptops => !DVD_ROMDriveandDVD__RW
-        InspironLaptops => !DVD__RWandCD_RWCombo
         InspironLaptops => !DesktopReplacement
         InspironLaptops => !IntelAtom
         InspironLaptops => !Morethan4GB
@@ -128,10 +137,6 @@ constraints
         InspironLaptops => !a128GBSolidState
         InspironLaptops => !a1GB
         InspironLaptops => !a80GB
-        MiniNotebooks => !BluRayDisc
-        MiniNotebooks => !CD_DVD_RW
-        MiniNotebooks => !DVD_ROMDriveandDVD__RW
-        MiniNotebooks => !DVD__RWandCD_RWCombo
         MiniNotebooks => !DesktopReplacement
         MiniNotebooks => !IntelCeleron
         MiniNotebooks => !IntelCore2Duo
@@ -160,9 +165,6 @@ constraints
         StudioLaptops => !a1GB
         StudioLaptops => !a2GB
         StudioLaptops => !a80GB
-        StudioXPSLaptops => !BluRayDisc
-        StudioXPSLaptops => !DVD_ROMDriveandDVD__RW
-        StudioXPSLaptops => !DVD__RWandCD_RWCombo
         StudioXPSLaptops => !DesktopReplacement
         StudioXPSLaptops => !IntelAtom
         StudioXPSLaptops => !IntelCeleron
@@ -181,8 +183,6 @@ constraints
         StudioXPSLaptops => !a3GB
         StudioXPSLaptops => !a80GB
         StudioXPSLaptops => !x_400__800
-        XPSLaptops => !DVD_ROMDriveandDVD__RW
-        XPSLaptops => !DVD__RWandCD_RWCombo
         XPSLaptops => !IntelAtom
         XPSLaptops => !IntelCeleron
         XPSLaptops => !IntelPentiumDualcore

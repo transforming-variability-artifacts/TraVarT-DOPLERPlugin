@@ -14,6 +14,8 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.decision.to.feature;
 
+import edu.kit.dopler.model.actions.Enforce;
+import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.basic.Rule;
 import edu.kit.dopler.model.decisions.IDecision;
 
@@ -24,4 +26,30 @@ import edu.kit.dopler.model.decisions.IDecision;
  * @param rule  {@link Rule}
  */
 public record OwnedRule(IDecision<?> owner, Rule rule) {
+
+    /**
+     * Checks if the rule selects a decision. A rule can also set a boolean decision to false.
+     *
+     * @param decision {@link IDecision}
+     *
+     * @return true if the rule sets the decision to a value other than false
+     */
+    public boolean selects(IDecision<?> decision) {
+        return rule.getActions().stream().anyMatch(action -> selects(action, decision));
+    }
+
+    /**
+     * Checks if the rule only selects its own decision, so it has no other effect.
+     *
+     * @return true if there is no other action
+     */
+    public boolean onlySelectsOwner() {
+        return rule.getActions().stream().allMatch(action -> selects(action, owner));
+    }
+
+    private boolean selects(IAction action, IDecision<?> decision) {
+        return action instanceof Enforce enforce &&
+                decision.getDisplayId().equals(enforce.getDecision().getDisplayId()) &&
+                !Boolean.FALSE.equals(enforce.getValue().getValue());
+    }
 }

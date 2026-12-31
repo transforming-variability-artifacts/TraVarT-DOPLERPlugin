@@ -12,6 +12,7 @@ features
                                         featureDirectNIO
                 optional
                         FConcurrency
+                        "FConcurrency*"
                                 or
                                         dummyFeatureLocking
                                         featureCheckLeaks
@@ -19,6 +20,7 @@ features
                                         featureLatch
                                         featureTransaction
                         FDbOperation
+                        "FDbOperation*"
                                 or
                                         featureDeleteDb
                                         featureTruncateDb
@@ -38,6 +40,7 @@ features
                                         featureLoggingInfo
                                         featureLoggingSevere
                         FPersistencyFeatures
+                        "FPersistencyFeatures*"
                                 or
                                         Checkpointer
                                                 optional
@@ -53,6 +56,7 @@ features
                                         featureFileHandleCache
                                         featureHandleFullDiscError
                         FStatistics
+                        FStatisticsFeatures
                                 or
                                         EnvStats
                                                 optional
@@ -74,23 +78,31 @@ features
                         featureVerifier
 
 constraints
-        !(!FLogging & !featureLoggingFinest) => featureTransaction
-        !(!featureStatisticsLock & !featureStatisticsTransaction) => dummyFeatureLocking
         !(((!FEvictor & !featureEvictorDaemon) & !featureLookAheadCache) & !featureStatisticsEnvCaching) => featureMemoryBudget
-        featureCheckLeaks => featureStatisticsLock
+        "FConcurrency*" => (((((((((FConcurrency | ("FDbOperation*" & featureTransaction)) | featureLoggingFine) | !(!featureStatisticsLock & !featureStatisticsTransaction)) | !(!FLogging & !featureLoggingFinest)) | featureStatisticsTransaction) | featureStatisticsEnvFSync) | featureDeleteDb) | featureLatch) | featureMemoryBudget)
+        "FDbOperation*" => (((FDbOperation | featureTransaction) | featureTruncateDb) | featureLatch)
+        "FPersistencyFeatures*" => (((FPersistencyFeatures | featureLoggingInfo) | featureLoggingSevere) | featureLatch)
+        ("FConcurrency*" & !(!FLogging & !featureLoggingFinest)) => featureTransaction
+        ("FConcurrency*" & !(!featureStatisticsLock & !featureStatisticsTransaction)) => dummyFeatureLocking
+        ("FConcurrency*" & featureStatisticsEnvFSync) => featureFSync
+        ("FConcurrency*" & featureStatisticsTransaction) => featureTransaction
+        ("FDbOperation*" & featureTransaction) => dummyFeatureLocking & featureDeleteDb & featureTruncateDb
+        ("FPersistencyFeatures*" & featureLoggingInfo) => featureChecksum & featureMemoryBudget
+        ("FPersistencyFeatures*" & featureLoggingSevere) => featureEnvironmentLock
+        (((((FConcurrency | ("FDbOperation*" & featureTransaction)) | featureLoggingFine) | featureDeleteDb) | featureLatch) | featureMemoryBudget) => "FConcurrency*"
+        (FDbOperation | featureLatch) => "FDbOperation*"
+        (FPersistencyFeatures | featureLatch) => "FPersistencyFeatures*"
+        (FStatistics | featureLatch) => FStatisticsFeatures
+        (FStatisticsFeatures & featureCheckLeaks) => featureStatisticsLock
+        FStatisticsFeatures => ((FStatistics | featureLatch) | featureCheckLeaks)
         featureCriticalEviction => featureINCompressor
         featureCustomizableCheckpointerBytes => featureCustomizableCheckpointerTime
         featureDeleteDb => dummyFeatureLocking & FEvictor & featureINCompressor & featureMemoryBudget
         featureLatch => dummyFeatureLocking & featureCheckLeaks & featureFSync & featureDeleteDb & featureTruncateDb & FEvictor & featureFileHandleCache & featureStatisticsLock & featureINCompressor & featureMemoryBudget & featureTreeVisitor & featureVerifier
         featureLoggingFine => dummyFeatureLocking & FEvictor & featureINCompressor
-        featureLoggingInfo => featureChecksum & featureMemoryBudget
-        featureLoggingSevere => featureEnvironmentLock
         featureMemoryBudget => featureLatch & FEvictor
         featureStatisticsDatabase => featureTreeVisitor
         featureStatisticsEnvEvictor => FEvictor
-        featureStatisticsEnvFSync => featureFSync
         featureStatisticsEnvINCompressor => featureINCompressor
-        featureStatisticsTransaction => featureTransaction
-        featureTransaction => dummyFeatureLocking & featureDeleteDb & featureTruncateDb
         featureTruncateDb => featureDeleteDb
         featureVerifier => featureINCompressor & featureTreeVisitor

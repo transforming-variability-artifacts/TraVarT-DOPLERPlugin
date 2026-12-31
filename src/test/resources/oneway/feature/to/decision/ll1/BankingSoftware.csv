@@ -58,7 +58,7 @@ LanguageSelection;LanguageSelection?;Boolean;false | true;;;true
 Loan;Loan?;Boolean;false | true;;;true
 LoanRepaymentEMI;LoanRepaymentEMI?;Boolean;false | true;;;Loan
 LoanRepaymentForecloser;LoanRepaymentForecloser?;Boolean;false | true;;;Loan
-LoanType;Which LoanType?;Enumeration;GoldLoan | HomeLoan | LoanAgainstFD | LoanAgainstProperty | Personal | VehicleLoan;1:1;"if (LoanType.LoanAgainstProperty) {AssetVerification = true;}if (LoanType.HomeLoan) {AssetVerification = true;}if (LoanType.LoanAgainstFD) {AssetVerification = true;}if (LoanType.GoldLoan) {AssetVerification = true;}";Loan
+LoanType;Which LoanType?;Enumeration;GoldLoan | HomeLoan | LoanAgainstFD | LoanAgainstProperty | Personal | VehicleLoan;1:1;"if (LoanType.LoanAgainstProperty) {AssetVerification = true;Loan = true;}if (LoanType.HomeLoan) {AssetVerification = true;Loan = true;}if (LoanType.LoanAgainstFD) {AssetVerification = true;Loan = true;}if (LoanType.GoldLoan) {AssetVerification = true;Loan = true;}";Loan
 MapChequeBookToAccount;MapChequeBookToAccount?;Boolean;false | true;;;true
 MapDebitCardToAccount;MapDebitCardToAccount?;Boolean;false | true;;;true
 MobileTopUp;MobileTopUp?;Boolean;false | true;;;true

@@ -8,6 +8,7 @@ features
                         Search
                         Sort
                         UserManagement
+                        "UserManagement*"
                                 or
                                         Orders
                                         Payments
@@ -16,6 +17,8 @@ features
 
 constraints
         !Sort => Search
+        "UserManagement*" => (UserManagement | Search)
+        ("UserManagement*" & Search) => Security
         Payments => !Security
-        Search => Security
         Security => !Payments
+        UserManagement => "UserManagement*"

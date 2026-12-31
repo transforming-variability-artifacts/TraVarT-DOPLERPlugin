@@ -8,6 +8,7 @@ features
                         Weighted
                 optional
                         Src
+                        "Src*"
                                 alternative
                                         BFS
                                         DFS
@@ -22,8 +23,10 @@ features
 
 constraints
         !(!MSTKruskal & !MSTPrim) => Undirected & Weighted
+        "Src*" => ((Src | Cycle) | StrongConnect)
+        ("Src*" & Cycle) => DFS
+        (Src | StrongConnect) => "Src*"
         Connected => Undirected & Src
-        Cycle => DFS
         MSTKruskal => !MSTPrim
         Number => Src
         ShortestPath => Directed & Weighted

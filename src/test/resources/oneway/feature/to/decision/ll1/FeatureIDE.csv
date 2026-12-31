@@ -6,7 +6,7 @@ DeltaJEclipsePlugin;DeltaJEclipsePlugin?;Boolean;false | true;;;true
 ExtendedFM;ExtendedFM?;Boolean;false | true;;;FeatureModeling
 FAMILIAR;FAMILIAR?;Boolean;false | true;;;FeatureModeling
 FeatureIDE;FeatureIDE?;Boolean;false | true;;;FeatureModeling
-FeatureIDE*;Which FeatureIDE*?;Enumeration;AHEAD | Antenna | AspectJ | DeltaJ | DeltaMontiArc | FeatureCpp | FeatureHouse | Munge;1:8;"if (!(((!FeatureIDE*.AHEAD && !FeatureIDE*.Antenna) && !FeatureIDE*.FeatureHouse) && !FeatureIDE*.Munge)) {JDT = true;}if (FeatureIDE*.FeatureCpp) {CDT = true;}if (FeatureIDE*.AspectJ) {AJDT = true;}if (FeatureIDE*.DeltaJ) {DeltaJEclipsePlugin = true;}";FeatureIDE
+FeatureIDE*;Which FeatureIDE*?;Enumeration;AHEAD | Antenna | AspectJ | DeltaJ | DeltaMontiArc | FeatureCpp | FeatureHouse | Munge;1:8;"if (FeatureIDE*.FeatureCpp) {CDT = true;}if (FeatureIDE*.AspectJ) {AJDT = true;}if (FeatureIDE*.DeltaJ) {DeltaJEclipsePlugin = true;}";FeatureIDE
 FeatureModeling;FeatureModeling?;Boolean;false | true;;;true
-JDT;JDT?;Boolean;false | true;;;true
+JDT;JDT?;Boolean;false | true;;"if (!(((!FeatureIDE*.AHEAD && !FeatureIDE*.Antenna) && !FeatureIDE*.FeatureHouse) && !FeatureIDE*.Munge)) {JDT = true;}";true
 MoSoPoLiTe;MoSoPoLiTe?;Boolean;false | true;;;FeatureModeling

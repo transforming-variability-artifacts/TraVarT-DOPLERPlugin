@@ -32,6 +32,13 @@ There are also two different strategies for the transformation:
 In the following sections, the two transformation parts are described, including an outline of the transformation.\
 The transformations are rule-based.
 
+**The DOPLER library is the reference.** A decision model means exactly what [TraVarT-DOPLER-Analysis](https://github.com/transforming-variability-artifacts/TraVarT-DOPLER-Analysis) says (see `docs/SMTEncoding.md` there):
+- A decision is taken if it is visible, or if a rule sets it.
+- A rule only has an effect if its decision is taken.
+- A decision that is not taken has no value.
+
+This is different from a feature model, where a feature is only selected together with the features above it, and a constraint always has an effect. Both directions respect this, so the configurations stay the same.
+
 ### Not working
 There are quite a few constructs that cannot be transformed from UVL to Dopler and from Dopler to UVL.\
 This is a non-complete list of these constructs.
@@ -44,6 +51,7 @@ From UVL to Dopler
 
 From Dopler to UVL
 - Visibilities and rules where `isTaken` depends on itself, e.g., `A` is visible if `isTaken(B)`, and `B` if `isTaken(A)`. The transformation stops with an error
+- A decision that is not visible, and that is only taken because its own rule sets it to `false`. In the library, its other rules can then have an effect
 - Visibilities with numbers or texts, e.g., `Replicas > 100`
 - Some action types (e.g.,: StringEnforce or NumberEnforce)
 - Some condition types (e.g.,: DoubleLiteralExpression)
@@ -263,6 +271,29 @@ The rules for the transformations are the following:
 >|G|G?|Boolean|false \| true|||true  
 >|H|H?|Boolean|false \| true|||true  
 >|root|Which root?|Enumeration|A \| B \| C \| D|1:1|"if (!(((!root.A \|\| (!root.C && !root.D)) \|\| ((root.D && G) && H)) \|\| ((root.C && G) && H))) {disAllow(root.B);}"|true
+
+> ### Rule 1.3.6 Parents and Place of a Rule
+> A rule can set a decision that is not visible. Therefore, a rule that selects a feature also selects all non-mandatory features above it, except those that are directly in its condition.\
+> A rule only has an effect if its decision is taken. Therefore, it is stored at the decisions of the rules 1.3.2 to 1.3.5 that are always taken when its condition is true. If there is none, then it is stored at the first decision that is.\
+> E.g., consider this feature model:
+> ````
+> features  
+>     Car  
+>         optional  
+>             Sport  
+>             Radio  
+>                 optional  
+>                     Bluetooth  
+>
+> constraints  
+>     Sport => Bluetooth
+> ````
+> Then the decision model looks like this:
+>|ID|Question|Type|Range|Cardinality|Constraint/Rule|Visible/relevant if  
+>|  --------  |  -------  |  -------  |  -------  |  -------  |  -------  |  -------  | 
+>|Bluetooth|Bluetooth?|Boolean|false \| true|||Radio  
+>|Radio|Radio?|Boolean|false \| true|||true  
+>|Sport|Sport?|Boolean|false \| true||"if (Sport) {Bluetooth = true;Radio = true;}"|true
 
 > ### Rule 1.4.1 Attribute Decision (roundtrip)
 > Let $f$ be a feature.\
@@ -498,7 +529,33 @@ The rules for the transformations are the following:
 >     Radio => Big
 > ````
 >
-> The rules of such a decision only have an effect if it is taken. If the condition of a rule does not already require this, it gets $T$ in front, e.g., `if (true) {Radio = true;}` at $Phone$ becomes `!Radio => Radio`.
+> The own rules of $d$ only allow that it is taken, they do not require it: they are only part of $d => T$.
+
+> ### Rule 2.2.5 Rules that set a Decision that is not visible
+> Let $d$ be a decision with a visibility of the rules 2.2.2 or 2.2.3.\
+> When a rule can select $d$ while it is not visible, then $parent(d)$ is the root, and there is a constraint as in rule 2.2.4.\
+> E.g., the decision model:
+> |ID|Question|Type|Range|Cardinality|Constraint/Rule|Visible/relevant if  
+> |  --------  |  -------  |  -------  |  -------  |  -------  |  -------  |  -------  | 
+> |Sport|Sport?|Boolean|true \| false||"if (Sport) {Bluetooth = true;}"|true
+> |Radio|Radio?|Boolean|true \| false|||true
+> |Bluetooth|Bluetooth?|Boolean|true \| false|||Radio
+> 
+> is converted into:
+> ````
+> features  
+>     STANDARD_MODEL_NAME  
+>         optional  
+>             Bluetooth  
+>             Radio  
+>             Sport
+>
+> constraints  
+>     Bluetooth => (Radio | Sport)  
+>     Sport => Bluetooth
+> ````
+>
+> With the rule `if (Sport) {Bluetooth = true;Radio = true;}`, `Bluetooth` stays below `Radio`, and the constraint is `Sport => Bluetooth`.
 
 > ### Rule 2.3.1 Combine Optional and Mandatory Groups
 > Let $g_1$, $g_2$, ..., $g_n$ be all optional or all mandatory groups.\
@@ -660,6 +717,12 @@ The rules for the transformations are the following:
 > ````
 > SoftwareEngineer => !Sports & Programming & IsSuperCool
 > ````
+
+> ### Rule 2.4.7 Decision of a Rule
+> Let $R$ be a rule of the decision $d$, and $C'$ its transformed condition.\
+> When the tree does not already guarantee that $d$ is taken if $C'$ is true, then $C'$ becomes $T \\& C'$, where $T$ are the reasons of $d$ in rule 2.2.4.\
+> E.g., `if (true) {Radio = true;}` at a decision with the visibility `!Phone` is transformed to `!Phone => Radio`.\
+> An action that sets a feature above another selected feature is left out, because the tree already guarantees it.
 
 > ### Rule 2.5.1 Attributes
 > This rule is the inverse of the rules 1.4.1 and 1.4.2.\

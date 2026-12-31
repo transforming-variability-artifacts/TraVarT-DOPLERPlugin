@@ -1,5 +1,12 @@
 features
         STANDARD_MODEL_NAME
+                optional
+                        "UserManagement*"
+                                or
+                                        Orders
+                                        Payments
+                                        Security
+                                        Wishlist
                 or
                         Categories
                         OnlineShop
@@ -10,14 +17,11 @@ features
                         Search
                         Sort
                         UserManagement
-                                or
-                                        Orders
-                                        Payments
-                                        Security
-                                        Wishlist
 
 constraints
         !Search => Sort
+        "UserManagement*" => (UserManagement | Search)
+        ("UserManagement*" & Search) => Security
         Payments => !Security
-        Search => Security
         Security => !Payments
+        UserManagement => "UserManagement*"

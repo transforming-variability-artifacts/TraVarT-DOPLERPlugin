@@ -21,47 +21,54 @@ features
                         Rack2
                 optional
                         Charcoal
+                        "Charcoal*"
                                 alternative
                                         CharcoalActive
                                         CharcoalBone
                         FreshwaterTank
+                        "FreshwaterTank*"
                                 alternative
                                         FreshwaterTankS
                                         FreshwaterTankXL
                         Nanofilter
                         Tube3
                         Valve
-                                optional
-                                        Valve1
-                                        Valve2
+                        Valve1
+                        Valve2
                         WastewaterTankXL
                         WastewaterTankXLModule
 
 constraints
         !(!FreshwaterTankS | IronFrame) => Rack1
-        CAFilterTankSModule => CharcoalActive
+        "Charcoal*" => ((((Charcoal | CAFilterTankSModule) | CBFilterTankSModule) | CAFilterTankXLModule) | CBFilterTankXLModule)
+        "FreshwaterTank*" => (((FreshwaterTank | FilterTankXL) | FreshwaterTankSModule) | WastewaterTankXL)
+        ("Charcoal*" & CAFilterTankSModule) => CharcoalActive
+        ("Charcoal*" & CAFilterTankXLModule) => CharcoalActive
+        ("Charcoal*" & CBFilterTankSModule) => CharcoalBone
+        ("Charcoal*" & CBFilterTankXLModule) => CharcoalBone
+        ("FreshwaterTank*" & FilterTankXL) => FreshwaterTankXL & WastewaterTankXL
+        ("FreshwaterTank*" & FreshwaterTankSModule) => FreshwaterTankS
+        ((Valve | Valve2) & FreshwaterTankSModule) => !Valve2
+        (FreshwaterTank | WastewaterTankXL) => "FreshwaterTank*"
+        (Valve & FreshwaterTankSModule) => Valve1
+        (Valve & FreshwaterTankXLModule) => Valve1
+        (Valve & WastewaterTankXLModule) => Valve2
         CAFilterTankSModule => FilterTankS
-        CAFilterTankXLModule => CharcoalActive
         CAFilterTankXLModule => FilterTankXL
-        CBFilterTankSModule => CharcoalBone
         CBFilterTankSModule => FilterTankS
-        CBFilterTankXLModule => CharcoalBone
         CBFilterTankXLModule => FilterTankXL
+        Charcoal => "Charcoal*"
         FilterTankSModule => FilterTankS
-        FilterTankXL => FreshwaterTankXL & WastewaterTankXL
         FilterTankXLModule => FilterTankXL
         FilterTankXLModule => FreshwaterTankXLModule & WastewaterTankXLModule
         FreshwaterTankSModule => !Tube3
-        FreshwaterTankSModule => !Valve2
-        FreshwaterTankSModule => FreshwaterTankS
-        FreshwaterTankSModule => Valve1
         FreshwaterTankXL => FilterTankXL & WastewaterTankXL
         FreshwaterTankXLModule => FilterTankXLModule & WastewaterTankXLModule
         FreshwaterTankXLModule => Rack2
         FreshwaterTankXLModule => Tube3
-        FreshwaterTankXLModule => Valve1
         Nanofilter => !IronFrame
+        Valve1 => ((Valve | FreshwaterTankSModule) | FreshwaterTankXLModule)
+        Valve2 => (Valve | WastewaterTankXLModule)
         WastewaterTankXL => FilterTankXL & FreshwaterTankXL
         WastewaterTankXLModule => FilterTankXLModule & FreshwaterTankXLModule
-        WastewaterTankXLModule => Valve2
         WastewaterTankXLModule => WastewaterTankXL

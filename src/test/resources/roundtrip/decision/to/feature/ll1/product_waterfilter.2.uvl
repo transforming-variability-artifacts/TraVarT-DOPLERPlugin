@@ -1,122 +1,128 @@
 features
-        "waterfilter_without_components_product#"
-                alternative
-                        waterfilter_without_components_product
-                                mandatory
-                                        "FibreMembrane#"
-                                                alternative
-                                                        FibreMembrane
-                                        "FilterTank#"
-                                                alternative
-                                                        FilterTank
-                                                                mandatory
-                                                                        "FilterTank*"
-                                                                                alternative
-                                                                                        FilterTankS
-                                                                                        FilterTankXL
-                                        "FilterTankModule#"
-                                                alternative
-                                                        FilterTankModule
-                                                                mandatory
-                                                                        "FilterTankModule*"
-                                                                                alternative
-                                                                                        FilterTankSModule
-                                                                                                mandatory
-                                                                                                        "FilterTankSModule*"
-                                                                                                                alternative
-                                                                                                                        CAFilterTankSModule
-                                                                                                                        CBFilterTankSModule
-                                                                                        FilterTankXLModule
-                                                                                                mandatory
-                                                                                                        "FilterTankXLModule*"
-                                                                                                                alternative
-                                                                                                                        CAFilterTankXLModule
-                                                                                                                        CBFilterTankXLModule
-                                        "FreshwaterTankModule#"
-                                                alternative
-                                                        FreshwaterTankModule
-                                                                mandatory
-                                                                        "FreshwaterTankModule*"
-                                                                                alternative
-                                                                                        FreshwaterTankSModule
-                                                                                        FreshwaterTankXLModule
-                                        "Mount#"
-                                                alternative
-                                                        Mount
-                                                                mandatory
-                                                                        "Mount*"
-                                                                                alternative
-                                                                                        IronFrame
-                                                                                        Rack1
-                                                                                        Rack2
-                                        "Sand#"
-                                                alternative
-                                                        Sand
-                                        "Tube#"
-                                                alternative
-                                                        Tube
-                                                                mandatory
-                                                                        "Tube1#"
-                                                                                alternative
-                                                                                        Tube1
-                                                                        "Tube2#"
-                                                                                alternative
-                                                                                        Tube2
-                                                                optional
-                                                                        Tube3
-                                optional
-                                        Charcoal
+        STANDARD_MODEL_NAME
+                mandatory
+                        "waterfilter_without_components_product#"
+                                alternative
+                                        waterfilter_without_components_product
                                                 mandatory
-                                                        "Charcoal*"
+                                                        "FibreMembrane#"
                                                                 alternative
-                                                                        CharcoalActive
-                                                                        CharcoalBone
-                                        FreshwaterTank
-                                                mandatory
-                                                        "FreshwaterTank*"
+                                                                        FibreMembrane
+                                                        "FilterTank#"
                                                                 alternative
-                                                                        FreshwaterTankS
-                                                                        FreshwaterTankXL
-                                        Nanofilter
-                                                mandatory
-                                                        "NanofilterHull#"
+                                                                        FilterTank
+                                                                                mandatory
+                                                                                        "FilterTank*"
+                                                                                                alternative
+                                                                                                        FilterTankS
+                                                                                                        FilterTankXL
+                                                        "FilterTankModule#"
                                                                 alternative
-                                                                        NanofilterHull
-                                                        "NanofilterMaterial#"
+                                                                        FilterTankModule
+                                                                                mandatory
+                                                                                        "FilterTankModule*"
+                                                                                                alternative
+                                                                                                        FilterTankSModule
+                                                                                                                mandatory
+                                                                                                                        "FilterTankSModule*"
+                                                                                                                                alternative
+                                                                                                                                        CAFilterTankSModule
+                                                                                                                                        CBFilterTankSModule
+                                                                                                        FilterTankXLModule
+                                                                                                                mandatory
+                                                                                                                        "FilterTankXLModule*"
+                                                                                                                                alternative
+                                                                                                                                        CAFilterTankXLModule
+                                                                                                                                        CBFilterTankXLModule
+                                                        "FreshwaterTankModule#"
                                                                 alternative
-                                                                        NanofilterMaterial
-                                        Valve
+                                                                        FreshwaterTankModule
+                                                                                mandatory
+                                                                                        "FreshwaterTankModule*"
+                                                                                                alternative
+                                                                                                        FreshwaterTankSModule
+                                                                                                        FreshwaterTankXLModule
+                                                        "Mount#"
+                                                                alternative
+                                                                        Mount
+                                                                                mandatory
+                                                                                        "Mount*"
+                                                                                                alternative
+                                                                                                        IronFrame
+                                                                                                        Rack1
+                                                                                                        Rack2
+                                                        "Sand#"
+                                                                alternative
+                                                                        Sand
+                                                        "Tube#"
+                                                                alternative
+                                                                        Tube
+                                                                                mandatory
+                                                                                        "Tube1#"
+                                                                                                alternative
+                                                                                                        Tube1
+                                                                                        "Tube2#"
+                                                                                                alternative
+                                                                                                        Tube2
+                                                                                optional
+                                                                                        Tube3
                                                 optional
-                                                        Valve1
-                                                        Valve2
-                                        WastewaterTankXL
-                                        WastewaterTankXLModule
+                                                        Charcoal
+                                                        FreshwaterTank
+                                                        Nanofilter
+                                                                mandatory
+                                                                        "NanofilterHull#"
+                                                                                alternative
+                                                                                        NanofilterHull
+                                                                        "NanofilterMaterial#"
+                                                                                alternative
+                                                                                        NanofilterMaterial
+                                                        Valve
+                                                        WastewaterTankXL
+                                                        WastewaterTankXLModule
+                optional
+                        "Charcoal*"
+                                alternative
+                                        CharcoalActive
+                                        CharcoalBone
+                        "FreshwaterTank*"
+                                alternative
+                                        FreshwaterTankS
+                                        FreshwaterTankXL
+                        Valve1
+                        Valve2
 
 constraints
         !(!FreshwaterTankS | IronFrame) => Rack1
-        CAFilterTankSModule => CharcoalActive
+        "Charcoal*" => ((((Charcoal | CAFilterTankSModule) | CBFilterTankSModule) | CAFilterTankXLModule) | CBFilterTankXLModule)
+        "FreshwaterTank*" => (((FreshwaterTank | FilterTankXL) | FreshwaterTankSModule) | WastewaterTankXL)
+        ("Charcoal*" & CAFilterTankSModule) => CharcoalActive
+        ("Charcoal*" & CAFilterTankXLModule) => CharcoalActive
+        ("Charcoal*" & CBFilterTankSModule) => CharcoalBone
+        ("Charcoal*" & CBFilterTankXLModule) => CharcoalBone
+        ("FreshwaterTank*" & FilterTankXL) => FreshwaterTankXL & WastewaterTankXL
+        ("FreshwaterTank*" & FreshwaterTankSModule) => FreshwaterTankS
+        ((Valve | Valve2) & FreshwaterTankSModule) => !Valve2
+        (FreshwaterTank | WastewaterTankXL) => "FreshwaterTank*"
+        (Valve & FreshwaterTankSModule) => Valve1
+        (Valve & FreshwaterTankXLModule) => Valve1
+        (Valve & WastewaterTankXLModule) => Valve2
         CAFilterTankSModule => FilterTankS
-        CAFilterTankXLModule => CharcoalActive
         CAFilterTankXLModule => FilterTankXL
-        CBFilterTankSModule => CharcoalBone
         CBFilterTankSModule => FilterTankS
-        CBFilterTankXLModule => CharcoalBone
         CBFilterTankXLModule => FilterTankXL
+        Charcoal => "Charcoal*"
         FilterTankSModule => FilterTankS
-        FilterTankXL => FreshwaterTankXL & WastewaterTankXL
         FilterTankXLModule => FilterTankXL
         FilterTankXLModule => FreshwaterTankXLModule & WastewaterTankXLModule
         FreshwaterTankSModule => !Tube3
-        FreshwaterTankSModule => !Valve2
-        FreshwaterTankSModule => FreshwaterTankS
-        FreshwaterTankSModule => Valve1
         FreshwaterTankXL => FilterTankXL & WastewaterTankXL
         FreshwaterTankXLModule => FilterTankXLModule & WastewaterTankXLModule
         FreshwaterTankXLModule => Rack2
         FreshwaterTankXLModule => Tube3
-        FreshwaterTankXLModule => Valve1
         Nanofilter => !IronFrame
+        Valve1 => ((Valve | FreshwaterTankSModule) | FreshwaterTankXLModule)
+        Valve2 => (Valve | WastewaterTankXLModule)
         WastewaterTankXL => FilterTankXL & FreshwaterTankXL
         WastewaterTankXLModule => FilterTankXLModule & FreshwaterTankXLModule
-        WastewaterTankXLModule => Valve2
         WastewaterTankXLModule => WastewaterTankXL

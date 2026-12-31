@@ -1,31 +1,35 @@
 features
-        "VIRTUAL_ROOT#"
-                alternative
-                        VIRTUAL_ROOT
-                                mandatory
-                                        "VIRTUAL_ROOT*"
-                                                or
-                                                        Categories
-                                                        OnlineShop
-                                                        Payment
-                                                                mandatory
-                                                                        "Payment*"
-                                                                                alternative
-                                                                                        CreditCard
-                                                                                        DebitCard
-                                                        Search
-                                                        Sort
-                                                        UserManagement
-                                                                mandatory
-                                                                        "UserManagement*"
-                                                                                or
-                                                                                        Orders
-                                                                                        Payments
-                                                                                        Security
-                                                                                        Wishlist
+        STANDARD_MODEL_NAME
+                mandatory
+                        "VIRTUAL_ROOT#"
+                                alternative
+                                        VIRTUAL_ROOT
+                                                mandatory
+                                                        "VIRTUAL_ROOT*"
+                                                                or
+                                                                        Categories
+                                                                        OnlineShop
+                                                                        Payment
+                                                                                mandatory
+                                                                                        "Payment*"
+                                                                                                alternative
+                                                                                                        CreditCard
+                                                                                                        DebitCard
+                                                                        Search
+                                                                        Sort
+                                                                        UserManagement
+                optional
+                        "UserManagement*"
+                                or
+                                        Orders
+                                        Payments
+                                        Security
+                                        Wishlist
 
 constraints
         !Search => Sort
+        "UserManagement*" => (UserManagement | Search)
+        ("UserManagement*" & Search) => Security
         Payments => !Security
-        Search => Security
         Security => !Payments
+        UserManagement => "UserManagement*"

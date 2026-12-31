@@ -1,10 +1,12 @@
 features
         STANDARD_MODEL_NAME
-                or
-                        Audio_Formats
+                optional
+                        "Audio_Formats*"
                                 or
                                         MP3
                                         WAV
+                or
+                        Audio_Formats
                         Camera
                                 alternative
                                         T21MP
@@ -14,4 +16,6 @@ features
                         MP3_Recording
 
 constraints
-        MP3_Recording => MP3
+        "Audio_Formats*" => (Audio_Formats | MP3_Recording)
+        ("Audio_Formats*" & MP3_Recording) => MP3
+        Audio_Formats => "Audio_Formats*"

@@ -30,6 +30,7 @@ import edu.kit.dopler.model.decisions.StringDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ConditionHandler;
+import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ImpliedFeatures;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 
 import java.util.ArrayList;
@@ -78,8 +79,8 @@ public class TreeBuilderImpl implements TreeBuilder {
         List<IDecision<?>> attributeDecisions = filterAttributeDecisions(allDecisions);
 
         List<IDecision<?>> decisions = List.copyOf(allDecisions);
-        ValueNames valueNames = new ValueNames(allDecisions, strategy, parentFinder);
         DecisionFeatures features = new DecisionFeatures(allDecisions);
+        ValueNames valueNames = new ValueNames(allDecisions, strategy, parentFinder, features);
 
         //Group the decisions by their type
         List<BooleanDecision> booleanDecisions = filterDecisions(allDecisions, BooleanDecision.class);
@@ -112,6 +113,8 @@ public class TreeBuilderImpl implements TreeBuilder {
         //set links from bottom to top
         setBottomToTopLinks(rootFeature);
 
+        moveDecisions(decisions, features, rootFeature);
+
         attributeHandler.handleAttributeDecisions(attributeDecisions, rootFeature, allActions);
 
         return new FeatureTree(rootFeature, features);
@@ -122,12 +125,80 @@ public class TreeBuilderImpl implements TreeBuilder {
         Set<Feature> conditional = Collections.newSetFromMap(new IdentityHashMap<>());
         for (IDecision<?> decision : decisions) {
             if (!parentFinder.isParent(decision.getVisibilityCondition()) &&
-                    !conditionHandler.handleReasons(features, decision).isTrue()) {
+                    !conditionHandler.handleReasons(features, decision, false).isTrue()) {
                 features.addConditionalDecision(decision);
                 conditional.add(features.findFeature(decision).orElseThrow());
             }
         }
         return conditional;
+    }
+
+    /**
+     * Moves a decision below the root if the feature of its visibility can not be the parent. This is the case if a rule
+     * can select it when it is not visible, or if its visibility depends on itself. At the beginning, the place of no
+     * decision that is set by a rule is sure. A place that is sure can help to check the others, so it is repeated.
+     */
+    private void moveDecisions(List<IDecision<?>> decisions, DecisionFeatures features, Feature rootFeature) {
+        ImpliedFeatures impliedFeatures = new ImpliedFeatures(rootFeature);
+        features.setImpliedFeatures(impliedFeatures);
+
+        List<IDecision<?>> open = new ArrayList<>();
+        for (IDecision<?> decision : decisions) {
+            if (!features.isConditional(decision) && parentFinder.isParent(decision.getVisibilityCondition()) &&
+                    !(decision.getVisibilityCondition() instanceof BooleanLiteralExpression) &&
+                    (!features.findEnforcingRules(decision).isEmpty() ||
+                            !impliedFeatures.contains(findFeaturesInTree(decision, features).getFirst()))) {
+                open.add(decision);
+                impliedFeatures.open(findFeaturesInTree(decision, features));
+            }
+        }
+
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (IDecision<?> decision : List.copyOf(open)) {
+                List<Feature> featuresInTree = findFeaturesInTree(decision, features);
+                if (impliedFeatures.contains(featuresInTree.getFirst()) &&
+                        conditionHandler.isOnlySelectedIfVisible(features, decision)) {
+                    impliedFeatures.close(featuresInTree);
+                    open.remove(decision);
+                    changed = true;
+                }
+            }
+        }
+
+        for (IDecision<?> decision : open) {
+            moveToRoot(features.findFeature(decision).orElseThrow(), rootFeature);
+            features.addConditionalDecision(decision);
+        }
+    }
+
+    /** With one way, only the values of an enumeration decision are in the tree. */
+    private List<Feature> findFeaturesInTree(IDecision<?> decision, DecisionFeatures features) {
+        Feature feature = features.findFeature(decision).orElseThrow();
+        return null == feature.getParentGroup() && !feature.getChildren().isEmpty() ?
+                feature.getChildren().getFirst().getFeatures() : List.of(feature);
+    }
+
+    private void moveToRoot(Feature feature, Feature rootFeature) {
+        boolean isInTree = null != feature.getParentGroup();
+        Group group = isInTree ? feature.getParentGroup() : feature.getChildren().getFirst();
+        if (null != group.getParentFeature()) {
+            group.getParentFeature().getChildren().removeIf(child -> child == group);
+        }
+        if (!isInTree) {
+            //With one way, only the group with the values was in the tree. Now it needs the feature of the decision.
+            if (feature.getChildren().stream().noneMatch(child -> child == group)) {
+                feature.getChildren().add(group);
+            }
+            group.setParentFeature(feature);
+        }
+
+        Group optional = new Group(OPTIONAL);
+        optional.getFeatures().add(feature);
+        feature.setParentGroup(optional);
+        optional.setParentFeature(rootFeature);
+        rootFeature.getChildren().add(optional);
     }
 
     /** Filter all attribute decisions out. */

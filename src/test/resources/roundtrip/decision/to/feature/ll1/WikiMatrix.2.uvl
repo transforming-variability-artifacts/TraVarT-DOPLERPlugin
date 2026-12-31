@@ -1,64 +1,70 @@
 features
-        "WikiMatrix#"
-                alternative
-                        WikiMatrix
-                                mandatory
-                                        "License#"
-                                                alternative
-                                                        License
-                                                                mandatory
-                                                                        "License*"
-                                                                                alternative
-                                                                                        Commercial
-                                                                                        GPL
-                                                                                        GPL2
-                                                                                        NoLimit
-                                        "RSS#"
-                                                alternative
-                                                        RSS
-                                optional
-                                        Language
+        STANDARD_MODEL_NAME
+                mandatory
+                        "WikiMatrix#"
+                                alternative
+                                        WikiMatrix
                                                 mandatory
-                                                        "Language*"
+                                                        "License#"
                                                                 alternative
-                                                                        Java
-                                                                        PHP
-                                                                        Perl
-                                                                        Python
-                                        LicenseCostFee
-                                                mandatory
-                                                        "LicenseCostFee*"
+                                                                        License
+                                                                                mandatory
+                                                                                        "License*"
+                                                                                                alternative
+                                                                                                        Commercial
+                                                                                                        GPL
+                                                                                                        GPL2
+                                                                                                        NoLimit
+                                                        "RSS#"
                                                                 alternative
-                                                                        Community
-                                                                        DifferentLicenses
-                                                                        US
-                                        Storage
-                                                mandatory
-                                                        "Storage*"
-                                                                alternative
-                                                                        Database
-                                                                        FileRCS
-                                                                        Files
-                                        Unicode
+                                                                        RSS
+                                                optional
+                                                        Language
+                                                        LicenseCostFee
+                                                        Storage
+                                                        Unicode
+                optional
+                        "Language*"
+                                alternative
+                                        Java
+                                        PHP
+                                        Perl
+                                        Python
+                        "LicenseCostFee*"
+                                alternative
+                                        Community
+                                        DifferentLicenses
+                                        US
+                        "Storage*"
+                                alternative
+                                        Database
+                                        FileRCS
+                                        Files
 
 constraints
         !LicenseCostFee => Storage
-        Commercial => US
-        Community => FileRCS
-        Database => !Python
+        "Language*" => (((Language | GPL2) | US) | FileRCS)
+        "LicenseCostFee*" => (((LicenseCostFee | Java) | Commercial) | FileRCS)
+        "Storage*" => ((Storage | Perl) | Community)
+        ("Language*" & Database) => !Python
+        ("Language*" & FileRCS) => Perl
+        ("Language*" & GPL2) => PHP
+        ("Language*" & US) => Java
+        ("LicenseCostFee*" & Commercial) => US
+        ("LicenseCostFee*" & FileRCS) => Community
+        ("LicenseCostFee*" & Java) => US
+        ("LicenseCostFee*" & NoLimit) => !DifferentLicenses
+        ("Storage*" & Community) => FileRCS
+        ("Storage*" & LicenseCostFee) => !Files
+        ("Storage*" & Perl) => FileRCS
         DifferentLicenses => !GPL
-        FileRCS => Community
-        FileRCS => Perl
         GPL => Storage
-        GPL2 => PHP
-        Java => US
+        Language => "Language*"
         Language => Unicode
-        LicenseCostFee => !Files
-        NoLimit => !DifferentLicenses
-        Perl => FileRCS
+        LicenseCostFee => "LicenseCostFee*"
+        Storage => "Storage*"
         Storage => Unicode
         US => Commercial
-        US => Java
         Unicode => !NoLimit
         Unicode => Language
         Unicode => Storage

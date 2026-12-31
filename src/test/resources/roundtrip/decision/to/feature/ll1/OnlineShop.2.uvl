@@ -1,40 +1,44 @@
 features
-        "Onlineshop#"
-                alternative
-                        Onlineshop
-                                mandatory
-                                        "Payment#"
-                                                alternative
-                                                        Payment
-                                                                mandatory
-                                                                        "Payment*"
-                                                                                alternative
-                                                                                        CreditCard
-                                                                                        DebitCard
-                                        "ProductSelection#"
-                                                alternative
-                                                        ProductSelection
-                                                                mandatory
-                                                                        "Catalog#"
-                                                                                alternative
-                                                                                        Catalog
-                                                                                                optional
-                                                                                                        Categories
-                                                                                                        Sort
-                                                                optional
-                                                                        Search
-                                optional
-                                        UserManagement
+        STANDARD_MODEL_NAME
+                mandatory
+                        "Onlineshop#"
+                                alternative
+                                        Onlineshop
                                                 mandatory
-                                                        "UserManagement*"
-                                                                or
-                                                                        Orders
-                                                                        Payments
-                                                                        Security
-                                                                        Wishlist
+                                                        "Payment#"
+                                                                alternative
+                                                                        Payment
+                                                                                mandatory
+                                                                                        "Payment*"
+                                                                                                alternative
+                                                                                                        CreditCard
+                                                                                                        DebitCard
+                                                        "ProductSelection#"
+                                                                alternative
+                                                                        ProductSelection
+                                                                                mandatory
+                                                                                        "Catalog#"
+                                                                                                alternative
+                                                                                                        Catalog
+                                                                                                                optional
+                                                                                                                        Categories
+                                                                                                                        Sort
+                                                                                optional
+                                                                                        Search
+                                                optional
+                                                        UserManagement
+                optional
+                        "UserManagement*"
+                                or
+                                        Orders
+                                        Payments
+                                        Security
+                                        Wishlist
 
 constraints
         !Sort => Search
+        "UserManagement*" => (UserManagement | Search)
+        ("UserManagement*" & Search) => Security
         Payments => !Security
-        Search => Security
         Security => !Payments
+        UserManagement => "UserManagement*"

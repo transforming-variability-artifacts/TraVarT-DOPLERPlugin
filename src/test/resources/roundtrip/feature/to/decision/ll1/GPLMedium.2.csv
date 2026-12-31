@@ -1,6 +1,6 @@
 ID;Question;Type;Range;Cardinality;Constraint/Rule;Visible/relevant if
 Alg#;Which Alg?;Enumeration;Alg;1:1;;MainGpl#.MainGpl
-Alg*;Which Alg*?;Enumeration;Connected | Cycle | MSTKruskal | MSTPrim | Number | StrongC;1:6;"if (Alg*.Number) {Src = true;}if (Alg*.Connected) {Gtp* = Undirected;Src = true;}if (Alg*.StrongC) {Gtp* = Directed;Src* = DFS;}if (Alg*.Cycle) {Src* = DFS;}if (!(!Alg*.MSTKruskal && !Alg*.MSTPrim)) {Gtp* = Undirected;Wgt* = Weighted;}if (Alg*.MSTKruskal) {disAllow(Alg*.MSTPrim);}";Alg#.Alg
+Alg*;Which Alg*?;Enumeration;Connected | Cycle | MSTKruskal | MSTPrim | Number | StrongC;1:6;"if (Alg*.Number) {Src = true;}if (Alg*.Connected) {Gtp* = Undirected;Src = true;}if (Alg*.StrongC) {Gtp* = Directed;Src* = DFS;Src = true;}if (Alg*.Cycle) {Src* = DFS;Src = true;}if (!(!Alg*.MSTKruskal && !Alg*.MSTPrim)) {Gtp* = Undirected;Wgt* = Weighted;}if (Alg*.MSTKruskal) {disAllow(Alg*.MSTPrim);}";Alg#.Alg
 Base#;Which Base?;Enumeration;Base;1:1;;MainGpl#.MainGpl
 GPL#;Which GPL?;Enumeration;GPL;1:1;;true
 Gtp#;Which Gtp?;Enumeration;Gtp;1:1;;MainGpl#.MainGpl

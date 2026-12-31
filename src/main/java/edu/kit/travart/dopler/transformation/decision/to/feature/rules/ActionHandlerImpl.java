@@ -46,13 +46,23 @@ public class ActionHandlerImpl implements ActionHandler {
         List<IAction> sortedActions = new ArrayList<>(actions);
         sortedActions.sort(Comparator.comparing(Object::toString));
 
-        if (1 == sortedActions.size()) {
-            return createRightLiteral(featureModel, features, sortedActions.getFirst());
-        }
+        List<Constraint> constraints = removeParents(features,
+                sortedActions.stream().map(action -> createRightLiteral(featureModel, features, action)).toList());
+        return 1 == constraints.size() ? constraints.getFirst() :
+                new AndConstraint(constraints.toArray(Constraint[]::new));
+    }
 
-        return new AndConstraint(
-                sortedActions.stream().map(action -> createRightLiteral(featureModel, features, action))
-                        .toArray(Constraint[]::new));
+    /** A feature above another selected feature is not necessary, because the tree already guarantees it. */
+    private List<Constraint> removeParents(DecisionFeatures features, List<Constraint> constraints) {
+        List<Constraint> remaining = new ArrayList<>(constraints);
+        for (Constraint constraint : constraints) {
+            boolean isParent = remaining.stream().filter(other -> other != constraint)
+                    .anyMatch(other -> features.isImplied(new Condition(other), new Condition(constraint)));
+            if (isParent) {
+                remaining.removeIf(other -> other == constraint);
+            }
+        }
+        return remaining;
     }
 
     /** Create a single constraint from the given {@link IAction}. */

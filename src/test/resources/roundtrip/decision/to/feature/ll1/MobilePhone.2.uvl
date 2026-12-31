@@ -25,5 +25,5 @@ features
                                                                         MP3
 
 constraints
-        !HighResolution => !Camera
+        ("Media*" & !HighResolution) => !Camera
         GPS => !Basic

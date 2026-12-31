@@ -32,6 +32,6 @@ features
                                                         reportepublico
 
 constraints
-        alta => !reportepublico
+        (buscador & alta) => !reportepublico
         buscador
         tarjetacredito => alta

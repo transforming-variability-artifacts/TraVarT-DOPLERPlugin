@@ -2,7 +2,15 @@ features
         STANDARD_MODEL_NAME
                 optional
                         AcceptanceDelay
+                        AcceptanceDelay1
+                                alternative
+                                        Long3
+                                        Short1
                         AllowDifferentLayoutsForIndividualWindows
+                        AllowDifferentLayoutsForIndividualWindows1
+                                alternative
+                                        NewWindowsUseTheCurrentSource
+                                        NewWindowsUseTheDefaultSource
                         Alt_Super_plus
                         Appearance
                                 alternative
@@ -24,9 +32,6 @@ features
                                         InTheMenuBar
                                         InTheWindowsTitleBar
                                 alternative
-                                        Left1
-                                        TopLeftCorner
-                                alternative
                                         x_32
                                         x_48
                                         x_64
@@ -34,6 +39,9 @@ features
                                         AddShowDesktopIconToTheLauncher
                                         AutoHideTheLauncher
                                         EnableWorkspaces
+                        BounceKeys
+                                optional
+                                        BeepWhenAKeyIsRejected
                         BrightnessAndLock
                                 alternative
                                         Never
@@ -59,11 +67,16 @@ features
                         BuiltInDisplay
                         Ctrl_Alt_S
                         Delay
+                        Delay1
+                                alternative
+                                        Long5
+                                        Short3
+                        Delay2
+                                alternative
+                                        Long1
+                                        Short4
                         Disabled
                         Displays
-                                alternative
-                                        AllDisplays
-                                        BuiltInDisplay1
                                 alternative
                                         BuiltInDisplay2
                                         DisplayWithLargestControls
@@ -77,14 +90,72 @@ features
                                         StickyEdges
                         Fast
                         HighContrast
+                        KeyboardSetting
+                                optional
+                                        LayoutSettings
+                                                alternative
+                                                        AllowDifferentLayoutsForIndividualWindows2
+                                                                alternative
+                                                                        NewWindowsUseTheDefaultLayout
+                                                                        NewWindowsUseThePreviousWindowsLayout
+                                                        UseTheSameLayoutForAllWindows
+                                        Shortcuts
+                                                optional
+                                                        CustomShortcuts
+                                                        Launchers
+                                                                alternative
+                                                                        KeyToShowTheHUD
+                                                                        LauncherTerminal
+                                                        Screenshots
+                                                                alternative
+                                                                        CopyAScreenhotOfAnAreaToClipboard
+                                                                        CopyAScreenshotOfAwindowToClipboard
+                                                                        CopyAScreenshotToClipboard
+                                                                        TakeAScreenshot
+                                                                        TakeAScreenshotOfAWindow
+                                                                        TakeAScreenshotOfAnArea
+                                                        SoundAndMedia
+                                                        System
+                                                                alternative
+                                                                        LockScreen
+                                                                        LogOut
+                                                        Typing2
+                                                                alternative
+                                                                        AlternativeCharactersKey
+                                                                        ComposeKey
+                                                                        SwitchToNextSource
+                                                                        SwitchToPreviousSource
+                                                        UniversalAccess2
+                                                        Windows
+                        LauncherPlacement
+                                alternative
+                                        AllDisplays
+                                        BuiltInDisplay1
                         Left
                         Long
+                        Navigation
                         New_Accelerator
+                        RevealLocation
+                                alternative
+                                        Left1
+                                        TopLeftCorner
                         Shift_Super_Space
                         Short
                         Slow
                         Speed
+                        Speed1
+                                alternative
+                                        Fast1
+                                        Slow1
                         Super_Space
+                        SwitchToNextSourceUsing
+                                alternative
+                                        New_Accelerator2
+                                        Super_Space1
+                        SwitchToPreviousSourceUsing
+                                alternative
+                                        New_Accelerator1
+                                        Shift_Super_Space1
                         TextEntry
                                 alternative
                                         AllowDifferentSourcesForEachWindow
@@ -92,96 +163,21 @@ features
                                 alternative
                                         Horizontally
                                         Vertically
-                                alternative
-                                        New_Accelerator1
-                                        Shift_Super_Space1
-                                alternative
-                                        New_Accelerator2
-                                        Super_Space1
                                 optional
-                                        AllowDifferentLayoutsForIndividualWindows1
-                                                alternative
-                                                        NewWindowsUseTheCurrentSource
-                                                        NewWindowsUseTheDefaultSource
-                                        KeyboardSetting
-                                                alternative
-                                                        CursorBlinking
-                                                                optional
-                                                                        CursorBlinksInTextFields
-                                                                        Speed2
-                                                                                alternative
-                                                                                        Fast2
-                                                                                        Slow2
-                                                        RepeatKeys
-                                                                alternative
-                                                                        Fast1
-                                                                        Slow1
-                                                                alternative
-                                                                        Long1
-                                                                        Short4
-                                                                optional
-                                                                        KeyPressesRepeatWhenKeyIsHeldDown
-                                                optional
-                                                        LayoutSettings
-                                                                alternative
-                                                                        AllowDifferentLayoutsForIndividualWindows2
-                                                                                alternative
-                                                                                        NewWindowsUseTheDefaultLayout
-                                                                                        NewWindowsUseThePreviousWindowsLayout
-                                                                        UseTheSameLayoutForAllWindows
-                                                        Shortcuts
-                                                                optional
-                                                                        CustomShortcuts
-                                                                        Launchers
-                                                                                alternative
-                                                                                        KeyToShowTheHUD
-                                                                                        LauncherTerminal
-                                                                        Navigation
-                                                                        Screenshots
-                                                                                alternative
-                                                                                        CopyAScreenhotOfAnAreaToClipboard
-                                                                                        CopyAScreenshotOfAwindowToClipboard
-                                                                                        CopyAScreenshotToClipboard
-                                                                                        TakeAScreenshot
-                                                                                        TakeAScreenshotOfAWindow
-                                                                                        TakeAScreenshotOfAnArea
-                                                                        SoundAndMedia
-                                                                        System
-                                                                                alternative
-                                                                                        LockScreen
-                                                                                        LogOut
-                                                                        Typing2
-                                                                                alternative
-                                                                                        AlternativeCharactersKey
-                                                                                        ComposeKey
-                                                                                        SwitchToNextSource
-                                                                                        SwitchToPreviousSource
-                                                                        UniversalAccess2
-                                                                                alternative
-                                                                                        DecreaseTextSize
-                                                                                        HighContrastOnOrOff
-                                                                                        IncreaseTextSize
-                                                                                        TurnOnScreenKeyboardOnOrOff
-                                                                                        TurnScreenReaderOnOrOff
-                                                                                        TurnZoomOnOrOff
-                                                                                        ZoomIn
-                                                                                        ZoomOut
-                                                                        Windows
-                                                                                alternative
-                                                                                        ActivateTheWindowMenu
-                                                                                        CloseWindow
-                                                                                        LowerWindowBelowOtherWindows
-                                                                                        MaximiseWindow
-                                                                                        MinimizeWindow
-                                                                                        MoveWindow
-                                                                                        RaiseWindowAboveOtherWindows
-                                                                                        ResizeWindow
-                                                                                        RestoreWindow
-                                                                                        ToggleFullscreenMode
-                                                                                        ToggleMaximisationState
-                                                                                        ToggleShadedState
                                         UsingCustomFont
                         Typing
+                        Typing1_1
+                                alternative
+                                        CursorBlinking
+                                                optional
+                                                        CursorBlinksInTextFields
+                                                        Speed2
+                                                                alternative
+                                                                        Fast2
+                                                                        Slow2
+                                        RepeatKeys
+                                                optional
+                                                        KeyPressesRepeatWhenKeyIsHeldDown
                         UniversalAccess
                         UniversalAccess1
                                 optional
@@ -195,10 +191,6 @@ features
                                                 optional
                                                         HoverClick
                                                                 optional
-                                                                        Delay1
-                                                                                alternative
-                                                                                        Long5
-                                                                                        Short3
                                                                         MotionThreshold
                                                                                 alternative
                                                                                         Large
@@ -232,12 +224,6 @@ features
                                                         ScreenReader
                                         Typing3
                                                 optional
-                                                        BounceKeys
-                                                                alternative
-                                                                        Long3
-                                                                        Short1
-                                                                optional
-                                                                        BeepWhenAKeyIsRejected
                                                         EnableByKeyboard
                                                         OnScreenKeyboard
                                                         SlowKeys
@@ -254,42 +240,79 @@ features
                                                                 optional
                                                                         BeepWhenAModifierKeysIsPressed
                                                                         DisableIfTwoKeysArePressedTogether
+                        "UniversalAccess2*"
+                                alternative
+                                        DecreaseTextSize
+                                        HighContrastOnOrOff
+                                        IncreaseTextSize
+                                        TurnOnScreenKeyboardOnOrOff
+                                        TurnScreenReaderOnOrOff
+                                        TurnZoomOnOrOff
+                                        ZoomIn
+                                        ZoomOut
+                        "Windows*"
+                                alternative
+                                        ActivateTheWindowMenu
+                                        CloseWindow
+                                        LowerWindowBelowOtherWindows
+                                        MaximiseWindow
+                                        MinimizeWindow
+                                        MoveWindow
+                                        RaiseWindowAboveOtherWindows
+                                        ResizeWindow
+                                        RestoreWindow
+                                        ToggleFullscreenMode
+                                        ToggleMaximisationState
+                                        ToggleShadedState
 
 constraints
-        !(((((((((LowerWindowBelowOtherWindows | RaiseWindowAboveOtherWindows) | ToggleFullscreenMode) | HighContrastOnOrOff) | DecreaseTextSize) | IncreaseTextSize) | TurnOnScreenKeyboardOnOrOff) | AlternativeCharactersKey) | ComposeKey) | !Disabled) => Navigation
-        !((((Long5 | Long4) | Long3) | Long2) | !Long) => Long1
-        !((((Short5 | Short4) | Short3) | Short2) | !Short) => Short1
-        !((Fast3 | Fast2) | !Fast) => Fast1
-        !((Slow3 | Slow2) | !Slow) => Slow1
-        !((SlowKeys | AcceptanceDelay2) | !AcceptanceDelay) => BounceKeys
-        !((Typing3 | Typing2) | !Typing) => KeyboardSetting
-        !(AllowDifferentLayoutsForIndividualWindows2 | !AllowDifferentLayoutsForIndividualWindows) => AllowDifferentLayoutsForIndividualWindows1
-        !(BuiltInDisplay2 | !BuiltInDisplay) => BuiltInDisplay1
-        !(Left2 | !Left) => Left1
-        !(New_Accelerator2 | !New_Accelerator) => New_Accelerator1
-        !(RepeatKeys | !Delay) => Delay1
-        !(Speed2 | !Speed) => RepeatKeys
-        !(SwitchToNextSource | !Super_Space) => Super_Space1
-        !(SwitchToPreviousSource | !Shift_Super_Space) => Shift_Super_Space1
-        !(ToggleShadedState | !Ctrl_Alt_S) => ToggleMaximisationState
-        !(TurnScreenReaderOnOrOff | !Alt_Super_plus) => TurnZoomOnOrOff
         !(UniversalAccess2 | !UniversalAccess) => UniversalAccess1
+        "UniversalAccess2*" => (UniversalAccess2 | !(TurnScreenReaderOnOrOff | !Alt_Super_plus))
+        "Windows*" => (Windows | !(ToggleShadedState | !Ctrl_Alt_S))
+        ("UniversalAccess2*" & !(TurnScreenReaderOnOrOff | !Alt_Super_plus)) => TurnZoomOnOrOff
+        ("Windows*" & !(ToggleShadedState | !Ctrl_Alt_S)) => ToggleMaximisationState
+        (AcceptanceDelay1 & !((((Short5 | Short4) | Short3) | Short2) | !Short)) => Short1
+        (Delay2 & !((((Long5 | Long4) | Long3) | Long2) | !Long)) => Long1
+        (HoverClick & !(RepeatKeys | !Delay)) => Delay1
+        (LauncherPlacement & !(BuiltInDisplay2 | !BuiltInDisplay)) => BuiltInDisplay1
+        (RevealLocation & !(Left2 | !Left)) => Left1
+        (Shortcuts & !(((((((((LowerWindowBelowOtherWindows | RaiseWindowAboveOtherWindows) | ToggleFullscreenMode) | HighContrastOnOrOff) | DecreaseTextSize) | IncreaseTextSize) | TurnOnScreenKeyboardOnOrOff) | AlternativeCharactersKey) | ComposeKey) | !Disabled)) => Navigation
+        (Speed1 & !((Fast3 | Fast2) | !Fast)) => Fast1
+        (Speed1 & !((Slow3 | Slow2) | !Slow)) => Slow1
+        (SwitchToNextSourceUsing & !(SwitchToNextSource | !Super_Space)) => Super_Space1
+        (SwitchToPreviousSourceUsing & !(New_Accelerator2 | !New_Accelerator)) => New_Accelerator1
+        (SwitchToPreviousSourceUsing & !(SwitchToPreviousSource | !Shift_Super_Space)) => Shift_Super_Space1
+        (TextEntry & !((Typing3 | Typing2) | !Typing)) => KeyboardSetting
+        (TextEntry & !(AllowDifferentLayoutsForIndividualWindows2 | !AllowDifferentLayoutsForIndividualWindows)) => AllowDifferentLayoutsForIndividualWindows1
+        (Typing1_1 & !(Speed2 | !Speed)) => RepeatKeys
+        (Typing3 & !((SlowKeys | AcceptanceDelay2) | !AcceptanceDelay)) => BounceKeys
+        AcceptanceDelay1 => (BounceKeys | !((((Short5 | Short4) | Short3) | Short2) | !Short))
         AcceptanceDelay2 => AcceptanceDelay
+        AllowDifferentLayoutsForIndividualWindows1 => (TextEntry | !(AllowDifferentLayoutsForIndividualWindows2 | !AllowDifferentLayoutsForIndividualWindows))
         AllowDifferentLayoutsForIndividualWindows1 => AllowDifferentLayoutsForIndividualWindows
         AllowDifferentLayoutsForIndividualWindows2 => AllowDifferentLayoutsForIndividualWindows
         AlternativeCharactersKey => Disabled
+        Appearance => RevealLocation
+        BounceKeys => (Typing3 | !((SlowKeys | AcceptanceDelay2) | !AcceptanceDelay))
         BounceKeys => AcceptanceDelay
+        BounceKeys => AcceptanceDelay1
         BuiltInDisplay1 => BuiltInDisplay
         BuiltInDisplay2 => BuiltInDisplay
         ComposeKey => Disabled
         DecreaseTextSize => Disabled
+        Delay1 => (HoverClick | !(RepeatKeys | !Delay))
         Delay1 => Delay
+        Delay2 => (RepeatKeys | !((((Long5 | Long4) | Long3) | Long2) | !Long))
+        Displays => LauncherPlacement
         Fast1 => Fast
         Fast2 => Fast
         Fast3 => Fast
         HighContrastOnOrOff => Disabled
         IncreaseTextSize => Disabled
+        KeyboardSetting => (TextEntry | !((Typing3 | Typing2) | !Typing))
         KeyboardSetting => Typing
+        KeyboardSetting => Typing1_1
+        LauncherPlacement => (Displays | !(BuiltInDisplay2 | !BuiltInDisplay))
         Left1 => Left
         Left2 => Left
         Long1 => Long
@@ -298,12 +321,16 @@ constraints
         Long4 => Long
         Long5 => Long
         LowerWindowBelowOtherWindows => Disabled
+        Navigation => (Shortcuts | !(((((((((LowerWindowBelowOtherWindows | RaiseWindowAboveOtherWindows) | ToggleFullscreenMode) | HighContrastOnOrOff) | DecreaseTextSize) | IncreaseTextSize) | TurnOnScreenKeyboardOnOrOff) | AlternativeCharactersKey) | ComposeKey) | !Disabled))
         Navigation => Disabled
         New_Accelerator1 => New_Accelerator
         New_Accelerator2 => New_Accelerator
         RaiseWindowAboveOtherWindows => Disabled
         RepeatKeys => Delay
+        RepeatKeys => Delay2
         RepeatKeys => Speed
+        RepeatKeys => Speed1
+        RevealLocation => (Appearance | !(Left2 | !Left))
         Shift_Super_Space1 => Shift_Super_Space
         Short1 => Short
         Short2 => Short
@@ -314,17 +341,25 @@ constraints
         Slow2 => Slow
         Slow3 => Slow
         SlowKeys => AcceptanceDelay
+        Speed1 => ((RepeatKeys | !((Fast3 | Fast2) | !Fast)) | !((Slow3 | Slow2) | !Slow))
         Speed2 => Speed
         Super_Space1 => Super_Space
         SwitchToNextSource => Super_Space
+        SwitchToNextSourceUsing => (TextEntry | !(SwitchToNextSource | !Super_Space))
         SwitchToPreviousSource => Shift_Super_Space
+        SwitchToPreviousSourceUsing => ((TextEntry | !(New_Accelerator2 | !New_Accelerator)) | !(SwitchToPreviousSource | !Shift_Super_Space))
+        TextEntry => SwitchToNextSourceUsing
+        TextEntry => SwitchToPreviousSourceUsing
         ToggleFullscreenMode => Disabled
         ToggleMaximisationState => Ctrl_Alt_S
         ToggleShadedState => Ctrl_Alt_S
         TurnOnScreenKeyboardOnOrOff => Disabled
         TurnScreenReaderOnOrOff => Alt_Super_plus
         TurnZoomOnOrOff => Alt_Super_plus
+        Typing1_1 => (KeyboardSetting | !(Speed2 | !Speed))
         Typing2 => Typing
         Typing3 => Typing
         UniversalAccess1 => UniversalAccess
+        UniversalAccess2 => "UniversalAccess2*"
         UniversalAccess2 => UniversalAccess
+        Windows => "Windows*"

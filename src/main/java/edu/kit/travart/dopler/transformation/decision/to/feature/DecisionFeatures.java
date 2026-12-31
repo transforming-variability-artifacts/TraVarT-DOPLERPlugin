@@ -18,15 +18,18 @@ import de.vill.model.Feature;
 import edu.kit.dopler.model.actions.Enforce;
 import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.travart.dopler.transformation.decision.to.feature.rules.Condition;
+import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ImpliedFeatures;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Knows which {@link Feature} was created from which decision or value. A value is always searched together with its
@@ -38,14 +41,17 @@ public final class DecisionFeatures {
     private final Map<String, Feature> featuresOfDecisions = new HashMap<>();
     private final Map<String, Map<String, Feature>> featuresOfValues = new HashMap<>();
     private final Map<String, List<OwnedRule>> enforcingRules = new HashMap<>();
-    private final List<IDecision<?>> conditionalDecisions = new ArrayList<>();
+    private final Set<IDecision<?>> conditionalDecisions = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final List<IDecision<?>> decisions;
+    private ImpliedFeatures impliedFeatures;
 
     /**
      * Constructor of {@link DecisionFeatures}.
      *
      * @param decisions all {@link IDecision}s of the model
      */
-    public DecisionFeatures(Collection<IDecision<?>> decisions) {
+    public DecisionFeatures(List<IDecision<?>> decisions) {
+        this.decisions = List.copyOf(decisions);
         for (IDecision<?> owner : decisions) {
             owner.getRules().stream().sorted(Comparator.comparing(Object::toString))
                     .forEach(rule -> addEnforcingRule(new OwnedRule(owner, rule)));
@@ -70,7 +76,7 @@ public final class DecisionFeatures {
     }
 
     /**
-     * Adds a decision with a visibility that is not the parent of its {@link Feature}. It needs a constraint.
+     * Adds a decision that needs a constraint, because the parent of its {@link Feature} does not say when it is taken.
      *
      * @param decision {@link IDecision}
      */
@@ -84,7 +90,39 @@ public final class DecisionFeatures {
      * @return {@link IDecision}s in the order of the model
      */
     public List<IDecision<?>> getConditionalDecisions() {
-        return Collections.unmodifiableList(conditionalDecisions);
+        return decisions.stream().filter(conditionalDecisions::contains).toList();
+    }
+
+    /**
+     * Checks if a decision needs a constraint for its visibility.
+     *
+     * @param decision {@link IDecision}
+     *
+     * @return true if it was added with {@link #addConditionalDecision(IDecision)}
+     */
+    public boolean isConditional(IDecision<?> decision) {
+        return conditionalDecisions.contains(decision);
+    }
+
+    /**
+     * Sets the tree with the features. Without it, no {@link Condition} implies another one.
+     *
+     * @param impliedFeatures {@link ImpliedFeatures} of the tree
+     */
+    public void setImpliedFeatures(ImpliedFeatures impliedFeatures) {
+        this.impliedFeatures = impliedFeatures;
+    }
+
+    /**
+     * Checks if the tree already guarantees a {@link Condition} when another one is true.
+     *
+     * @param condition {@link Condition} that is true
+     * @param result    {@link Condition} to check
+     *
+     * @return true if the result is always true too
+     */
+    public boolean isImplied(Condition condition, Condition result) {
+        return null != impliedFeatures && impliedFeatures.isImplied(condition, result);
     }
 
     /**

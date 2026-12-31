@@ -5,7 +5,6 @@ features
                                 optional
                                         guidsl
                                         me
-                                        mmatrix
                                         web
                         Xml
                                 alternative
@@ -16,8 +15,10 @@ features
                         cpp
                         drc
                         jedi
+                        mmatrix
                         reform
 
 constraints
-        bc => mmatrix
+        (Gui & bc) => mmatrix
         me => mmatrix
+        mmatrix => (Gui | bc)

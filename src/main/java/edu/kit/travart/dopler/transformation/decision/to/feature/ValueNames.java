@@ -18,6 +18,7 @@ import at.jku.cps.travart.core.common.IModelTransformer;
 import edu.kit.dopler.model.basic.EnumerationLiteral;
 import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -44,18 +45,25 @@ final class ValueNames {
      * @param decisions all {@link IDecision}s that become features
      * @param strategy  With one way, most enumeration decisions have no own feature
      * @param parentFinder {@link ParentFinder} that knows which decisions need an own feature with one way
+     * @param features {@link DecisionFeatures} that knows which decisions are set by a rule
      */
-    ValueNames(List<IDecision<?>> decisions, IModelTransformer.STRATEGY strategy, ParentFinder parentFinder) {
+    ValueNames(List<IDecision<?>> decisions, IModelTransformer.STRATEGY strategy, ParentFinder parentFinder,
+               DecisionFeatures features) {
         for (IDecision<?> decision : decisions) {
             if (decision instanceof EnumerationDecision enumerationDecision) {
                 enumerationDecision.getEnumeration().getEnumerationLiterals().stream().map(EnumerationLiteral::getValue)
                         .distinct().forEach(this::addUse);
             }
             if (!(decision instanceof EnumerationDecision) || IModelTransformer.STRATEGY.ONE_WAY != strategy ||
-                    !parentFinder.isParent(decision.getVisibilityCondition())) {
+                    !parentFinder.isParent(decision.getVisibilityCondition()) ||
+                    !features.findEnforcingRules(decision).isEmpty() && !isAlwaysVisible(decision)) {
                 addUse(decision.getDisplayId());
             }
         }
+    }
+
+    private boolean isAlwaysVisible(IDecision<?> decision) {
+        return decision.getVisibilityCondition() instanceof BooleanLiteralExpression;
     }
 
     private void addUse(String name) {

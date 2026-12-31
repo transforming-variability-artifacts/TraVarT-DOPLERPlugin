@@ -20,6 +20,9 @@ import de.vill.model.Feature;
 import de.vill.model.constraint.GreaterEquationConstraint;
 import de.vill.model.constraint.ParenthesisConstraint;
 import de.vill.model.expression.Expression;
+import edu.kit.dopler.model.actions.BooleanEnforce;
+import edu.kit.dopler.model.actions.EnumEnforce;
+import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.decisions.BooleanDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.expressions.AND;
@@ -38,7 +41,6 @@ import edu.kit.dopler.model.expressions.StringLiteralExpression;
 import edu.kit.dopler.model.expressions.XOR;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 import edu.kit.travart.dopler.transformation.decision.to.feature.OwnedRule;
-import edu.kit.travart.dopler.transformation.decision.to.feature.ParentFinder;
 import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 
@@ -48,22 +50,19 @@ import java.util.Set;
 
 /**
  * Implementation of {@link ConditionHandler}. Conditions mean the same as in the DOPLER library: a decision is taken if
- * it is visible, or if a rule sets it. A decision that is not taken is not selected.
+ * it is visible, or if a rule of a taken decision sets it. A decision that is not taken is not selected.
  */
 public class ConditionHandlerImpl implements ConditionHandler {
 
     private final ExpressionHandler expressionHandler;
-    private final ParentFinder parentFinder;
 
     /**
      * Constructor of {@link ConditionHandlerImpl}.
      *
      * @param expressionHandler {@link ExpressionHandler}
-     * @param parentFinder      {@link ParentFinder}
      */
-    public ConditionHandlerImpl(ExpressionHandler expressionHandler, ParentFinder parentFinder) {
+    public ConditionHandlerImpl(ExpressionHandler expressionHandler) {
         this.expressionHandler = expressionHandler;
-        this.parentFinder = parentFinder;
     }
 
     @Override
@@ -72,13 +71,63 @@ public class ConditionHandlerImpl implements ConditionHandler {
     }
 
     @Override
-    public Condition handleTaken(DecisionFeatures features, IDecision<?> decision) {
-        return translateTaken(features, decision, new HashSet<>());
+    public Condition handleRule(DecisionFeatures features, OwnedRule rule) {
+        return translateRule(features, rule, new HashSet<>());
     }
 
     @Override
-    public Condition handleReasons(DecisionFeatures features, IDecision<?> decision) {
-        return translateReasons(features, decision, new HashSet<>());
+    public Condition handleReasons(DecisionFeatures features, IDecision<?> decision, boolean withOwnRules) {
+        Condition feature = createLiteral(features, decision);
+        Set<String> open = new HashSet<>(Set.of(decision.getDisplayId()));
+        Condition reasons = translate(features, decision.getVisibilityCondition(), open);
+        for (OwnedRule rule : features.findEnforcingRules(decision)) {
+            if (!rule.selects(decision) || !withOwnRules && decision == rule.owner()) {
+                continue;
+            }
+            Condition reason = translateReason(features, rule, decision, open);
+            if (withOwnRules && features.isImplied(feature, reason)) {
+                return new Condition(true);
+            }
+            reasons = addReason(features, reasons, reason);
+        }
+        return reasons;
+    }
+
+    @Override
+    public boolean isOnlySelectedIfVisible(DecisionFeatures features, IDecision<?> decision) {
+        Condition visibility = handleCondition(features, decision.getVisibilityCondition());
+        Set<String> open = new HashSet<>(Set.of(decision.getDisplayId()));
+        return features.findEnforcingRules(decision).stream().filter(rule -> rule.selects(decision)).allMatch(rule -> {
+            Condition others = translateOtherSelections(features, rule, decision);
+            return features.isImplied(translate(features, rule.rule().getCondition(), open).and(others), visibility) ||
+                    features.isImplied(translateReason(features, rule, decision, open).and(others), visibility);
+        });
+    }
+
+    /** A rule can also select the parent of the decision. */
+    private Condition translateOtherSelections(DecisionFeatures features, OwnedRule rule, IDecision<?> decision) {
+        Condition selected = new Condition(true);
+        for (IAction action : rule.rule().getActions()) {
+            if (action instanceof BooleanEnforce enforce && decision != enforce.getDecision() &&
+                    Boolean.TRUE.equals(enforce.getValue().getValue())) {
+                selected = selected.and(createLiteral(features, enforce.getDecision()));
+            } else if (action instanceof EnumEnforce enforce && decision != enforce.getDecision()) {
+                String value = enforce.getValue().toString();
+                selected = selected.and(createLiteral(features.findFeature(enforce.getDecision(), value), value));
+            }
+        }
+        return selected;
+    }
+
+    /** A decision that is selected is also taken, so its own rules do not need to check this. */
+    private Condition translateReason(DecisionFeatures features, OwnedRule rule, IDecision<?> decision,
+                                      Set<String> open) {
+        return decision == rule.owner() ? translate(features, rule.rule().getCondition(), open) :
+                translateRule(features, rule, open);
+    }
+
+    private Condition addReason(DecisionFeatures features, Condition reasons, Condition reason) {
+        return features.isImplied(reason, reasons) ? reasons : reasons.or(reason);
     }
 
     /** @param open ids of the decisions that are translated at the moment, to find cycles */
@@ -87,10 +136,7 @@ public class ConditionHandlerImpl implements ConditionHandler {
             case BooleanLiteralExpression literal -> new Condition(literal.getLiteral());
             // Covers: 'someDecision', the short form of 'getValue(someDecision) = true'
             case DecisionValueCallExpression call -> createLiteral(features, call.getDecision());
-            // 'isTaken' would depend on itself
-            case IsTaken isTaken when open.contains(isTaken.getDecision().getDisplayId()) ->
-                    throw new CanNotBeTranslatedException(isTaken);
-            case IsTaken isTaken -> translateTaken(features, isTaken.getDecision(), open);
+            case IsTaken isTaken -> translateIsTaken(features, isTaken, open);
             case NOT not -> translate(features, not.getOperand(), open).not();
             case AND and -> translate(features, and.getLeftExpression(), open)
                     .and(translate(features, and.getRightExpression(), open));
@@ -105,6 +151,17 @@ public class ConditionHandlerImpl implements ConditionHandler {
                     new Condition(left.getLiteral() < right.getLiteral());
             case null, default -> throw new UnexpectedTypeException(condition);
         };
+    }
+
+    private Condition translateIsTaken(DecisionFeatures features, IsTaken isTaken, Set<String> open) {
+        IDecision<?> decision = isTaken.getDecision();
+        if (decision.getVisibilityCondition() instanceof BooleanLiteralExpression literal && literal.getLiteral()) {
+            return new Condition(true);
+        }
+        if (open.contains(decision.getDisplayId())) {
+            throw new CanNotBeTranslatedException(isTaken); //It would depend on itself
+        }
+        return translateTaken(features, decision, open);
     }
 
     private Condition translateEquals(DecisionFeatures features, Equals equals, Set<String> open) {
@@ -159,42 +216,72 @@ public class ConditionHandlerImpl implements ConditionHandler {
         return new Condition(new ParenthesisConstraint(new GreaterEquationConstraint(left.get(), right.get())));
     }
 
-    /**
-     * A boolean decision can be taken without being selected, so its feature does not help. The other decisions have a
-     * feature that is selected exactly when they are taken. Only with one way, most enumeration decisions have none.
-     */
+    private Condition translateRule(DecisionFeatures features, OwnedRule rule, Set<String> open) {
+        IDecision<?> owner = rule.owner();
+        Condition condition = translate(features, rule.rule().getCondition(), open);
+
+        //Most of the time, the tree already guarantees that the decision is taken
+        if (hasFeature(features, owner) && features.isImplied(condition, createLiteral(features, owner)) ||
+                !open.contains(owner.getDisplayId()) && features.isImplied(condition,
+                        translateWithout(features, owner.getVisibilityCondition(), owner, open))) {
+            return condition;
+        }
+        return translateTaken(features, owner, !rule.onlySelectsOwner(), open).and(condition);
+    }
+
+    private Condition translateWithout(DecisionFeatures features, IExpression condition, IDecision<?> decision,
+                                       Set<String> open) {
+        open.add(decision.getDisplayId());
+        Condition result = translate(features, condition, open);
+        open.remove(decision.getDisplayId());
+        return result;
+    }
+
     private Condition translateTaken(DecisionFeatures features, IDecision<?> decision, Set<String> open) {
+        return translateTaken(features, decision, true, open);
+    }
+
+    /**
+     * A boolean decision can be taken without being selected, so its feature is not enough. The other decisions have a
+     * feature that is selected exactly when they are taken. Only with one way, most enumeration decisions have none.
+     *
+     * @param withOwnRules false if the own rules of the decision do not matter
+     */
+    private Condition translateTaken(DecisionFeatures features, IDecision<?> decision, boolean withOwnRules,
+                                     Set<String> open) {
         boolean isBoolean = decision instanceof BooleanDecision;
-        boolean hasFeature = isBoolean || features.findFeature(decision).map(Feature::getParentGroup).isPresent();
 
         //The decision is a reason for itself, e.g., its own rule sets it
         if (open.contains(decision.getDisplayId())) {
-            return hasFeature ? createLiteral(features, decision) : new Condition(false);
+            return hasFeature(features, decision) ? createLiteral(features, decision) : new Condition(false);
         }
 
-        Condition reasons = translateReasons(features, decision, open);
-        return hasFeature && !isBoolean && !reasons.isTrue() ? createLiteral(features, decision) : reasons;
-    }
+        Condition reasons = translateWithout(features, decision.getVisibilityCondition(), decision, open);
+        if (reasons.isTrue()) {
+            return reasons;
+        }
+        if (!isBoolean && hasFeature(features, decision)) {
+            return createLiteral(features, decision);
+        }
 
-    private Condition translateReasons(DecisionFeatures features, IDecision<?> decision, Set<String> open) {
         open.add(decision.getDisplayId());
-        Condition reasons = translate(features, decision.getVisibilityCondition(), open);
         for (OwnedRule rule : features.findEnforcingRules(decision)) {
-            if (!reasons.isTrue()) {
-                reasons = reasons.or(translateRule(features, rule, open));
+            if (decision != rule.owner()) {
+                Condition condition = translate(features, rule.rule().getCondition(), open);
+                if (!features.isImplied(condition, reasons)) {
+                    reasons = addReason(features, reasons, translateRule(features, rule, open));
+                }
+            } else if (withOwnRules && isBoolean && rule.selects(decision)) {
+                reasons = addReason(features, reasons, createLiteral(features, decision));
             }
         }
         open.remove(decision.getDisplayId());
         return reasons;
     }
 
-    /** Like in {@link RuleHandlerImpl}, a decision with a normal parent does not have to be taken for its rules. */
-    private Condition translateRule(DecisionFeatures features, OwnedRule rule, Set<String> open) {
-        Condition condition = translate(features, rule.rule().getCondition(), open);
-        if (parentFinder.isParent(rule.owner().getVisibilityCondition())) {
-            return condition;
-        }
-        return translateTaken(features, rule.owner(), open).and(condition);
+    private boolean hasFeature(DecisionFeatures features, IDecision<?> decision) {
+        return decision instanceof BooleanDecision ||
+                features.findFeature(decision).map(Feature::getParentGroup).isPresent();
     }
 
     private Condition createLiteral(DecisionFeatures features, IDecision<?> decision) {

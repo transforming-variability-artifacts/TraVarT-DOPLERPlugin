@@ -93,12 +93,18 @@ features
                                         Paradata177
                                         SkipJack178
                                         Verisign_Payflow_Pro179
+                        Preferences
+                                or
+                                        Language45
+                                        List_size44
+                                        Site_layout43
                         Procurement
                                 optional
                                         Automatic
                         Product_variants
                                 optional
                                         Complex_product_configuration77
+                        Quick_checkout_profile
                         Registration
                                 optional
                                         Billing_address27
@@ -115,21 +121,11 @@ features
                                                         Education38
                                                         Income37
                                         Personal_Information40
-                                        Preferences
-                                                or
-                                                        Language45
-                                                        List_size44
-                                                        Site_layout43
-                                        Quick_checkout_profile
                                         Reminders46
                                         Shipping_address
                                                 optional
                                                         Multiple_shipping_addresses26
                                         User_behaviour_tracking_information
-                                or
-                                        None22
-                                        Register_to_browse20
-                                        Register_to_buy
                         Reporting_and_analysis
                         Searching88
                                 or
@@ -145,6 +141,47 @@ features
                         Targeting239
                                 optional
                                         Campaigns298
+                                or
+                                        Assignment_to_page_types_for_display293
+                                        E_mails295
+                                                optional
+                                                        Personalized
+                                                        Response_tracking297
+                                        Product_flagging294
+                                or
+                                        Custom_target_criteria250
+                                        Customer_preferences
+                                        Date_and_time249
+                                        Demographics244
+                                        Personal_information243
+                                        Previously_visited_pages
+                                        Shopping_cart_content246
+                                        Wish_list_content
+                                        targeting_criteria_previous_purchases
+                        User_behaviour_tracking
+                        Warranty_information
+                        Weight
+                        Wish_list
+                                optional
+                                        E_mail_wish_list
+                                        Multiple_wish_lists109
+                                        Permissions
+                                                or
+                                                        Private_access114
+                                                        Public_access112
+                                                        Restricted_access113
+                        Wish_list_save_after_session
+                        sg_Behaviour_tracked204205
+                                or
+                                        External_referring_pages
+                                        Locally_visited_pages
+                                        Previous_purchases
+                        sg_Registration_enforcement19
+                                or
+                                        None22
+                                        Register_to_browse20
+                                        Register_to_buy
+                        sg_Targeting_mechanisms251252
                                 or
                                         Advertisements253
                                                 optional
@@ -174,40 +211,6 @@ features
                                                         Cross_selling289
                                                         Product_kitting286
                                                         Up_selling287
-                                or
-                                        Assignment_to_page_types_for_display293
-                                        E_mails295
-                                                optional
-                                                        Personalized
-                                                        Response_tracking297
-                                        Product_flagging294
-                                or
-                                        Custom_target_criteria250
-                                        Customer_preferences
-                                        Date_and_time249
-                                        Demographics244
-                                        Personal_information243
-                                        Previously_visited_pages
-                                        Shopping_cart_content246
-                                        Wish_list_content
-                                        targeting_criteria_previous_purchases
-                        User_behaviour_tracking
-                                or
-                                        External_referring_pages
-                                        Locally_visited_pages
-                                        Previous_purchases
-                        Warranty_information
-                        Weight
-                        Wish_list
-                                optional
-                                        E_mail_wish_list
-                                        Multiple_wish_lists109
-                                        Permissions
-                                                or
-                                                        Private_access114
-                                                        Public_access112
-                                                        Restricted_access113
-                                        Wish_list_save_after_session
                 or
                         COD162
                         Credit_card163
@@ -279,11 +282,14 @@ features
                                                         Enable_profile_update_on_checkout_126
 
 constraints
-        !(External_referring_pages | !Previously_visited_pages) => Locally_visited_pages
-        !Registration => Wish_list_save_after_session
+        (Registration & Customer_preferences) => Preferences
+        (Registration & Quick_checkout) => Quick_checkout_profile
+        (Wish_list & !Registration) => Wish_list_save_after_session
+        (sg_Behaviour_tracked204205 & !(External_referring_pages | !Previously_visited_pages)) => Locally_visited_pages
+        (sg_Registration_enforcement19 & Registered_checkout) => Register_to_buy
+        (sg_Targeting_mechanisms251252 & Special_offers) => Discounts
         Availability => Inventory_tracking
         Category_page => Categories
-        Customer_preferences => Preferences
         E_mail_wish_list => Registration
         Eletronic_goods => Eletronic_goods_fulfillment
         Eletronic_goods => Size
@@ -291,12 +297,18 @@ constraints
         Physical_goods => Physical_goods_fulfillment
         Physical_goods => Size
         Physical_goods => Weight
-        Quick_checkout => Quick_checkout_profile
-        Registered_checkout => Register_to_buy
+        Preferences => (Registration | Customer_preferences)
+        Quick_checkout_profile => (Registration | Quick_checkout)
         Registered_checkout => Registration
+        Registration => sg_Registration_enforcement19
         Services => Services_fulfillment
         Shipping_options => Physical_goods_fulfillment
-        Special_offers => Discounts
+        Targeting239 => sg_Targeting_mechanisms251252
+        User_behaviour_tracking => sg_Behaviour_tracked204205
         User_behaviour_tracking_information => User_behaviour_tracking
         Wish_list => Wish_list_save_after_session
         Wish_list_content => Wish_list
+        Wish_list_save_after_session => (Wish_list | !Registration)
+        sg_Behaviour_tracked204205 => (User_behaviour_tracking | !(External_referring_pages | !Previously_visited_pages))
+        sg_Registration_enforcement19 => (Registration | Registered_checkout)
+        sg_Targeting_mechanisms251252 => (Targeting239 | Special_offers)

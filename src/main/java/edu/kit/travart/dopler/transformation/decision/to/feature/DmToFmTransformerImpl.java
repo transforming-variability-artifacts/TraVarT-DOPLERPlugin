@@ -22,6 +22,7 @@ import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ImpliedFeatures;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.RuleHandler;
 
 import java.util.ArrayList;
@@ -61,6 +62,8 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
 
         FeatureTree tree = treeBuilder.buildTree(allDecisions, allActions, level);
         Feature newRoot = treeBeautifier.beautify(tree.root(), level);
+
+        tree.features().setImpliedFeatures(new ImpliedFeatures(newRoot));
 
         FeatureModel featureModel = new FeatureModel();
         featureModel.setRootFeature(newRoot);

@@ -60,10 +60,7 @@ public class RuleHandlerImpl implements RuleHandler {
     }
 
     private void handleRule(FeatureModel featureModel, DecisionFeatures features, OwnedRule ownedRule) {
-        Condition left = conditionHandler.handleCondition(features, ownedRule.rule().getCondition());
-        if (features.getConditionalDecisions().contains(ownedRule.owner())) {
-            left = addOwner(featureModel, features, ownedRule.owner(), left);
-        }
+        Condition left = conditionHandler.handleRule(features, ownedRule);
         if (left.isFalse()) {
             return;
         }
@@ -71,18 +68,6 @@ public class RuleHandlerImpl implements RuleHandler {
         Constraint right = actionHandler.createRight(featureModel, features, ownedRule.rule().getActions());
         // constraint: 'left -> right', or only 'right' if the rule always has an effect
         addConstraint(featureModel, left.isTrue() ? right : new ImplicationConstraint(left.constraint(), right));
-    }
-
-    /** The rule only has an effect if its decision is taken. The tree can already guarantee this. */
-    private Condition addOwner(FeatureModel featureModel, DecisionFeatures features, IDecision<?> owner,
-                               Condition condition) {
-        ImpliedFeatures impliedFeatures = new ImpliedFeatures(featureModel);
-        Condition taken = conditionHandler.handleTaken(features, owner);
-        if (impliedFeatures.isImplied(condition, createFeatureCondition(features, owner)) ||
-                impliedFeatures.isImplied(condition, taken)) {
-            return condition;
-        }
-        return taken.and(condition);
     }
 
     private Condition createFeatureCondition(DecisionFeatures features, IDecision<?> decision) {
@@ -93,14 +78,28 @@ public class RuleHandlerImpl implements RuleHandler {
     /** The feature of a boolean decision can stay unselected. The others are selected exactly when they are taken. */
     private void handleVisibility(FeatureModel featureModel, DecisionFeatures features, IDecision<?> decision) {
         Condition feature = createFeatureCondition(features, decision);
-        Condition reasons = conditionHandler.handleReasons(features, decision);
+        Condition allowed = conditionHandler.handleReasons(features, decision, true);
+        Condition required = decision instanceof BooleanDecision ? new Condition(false) :
+                conditionHandler.handleReasons(features, decision, false);
 
-        if (reasons.isFalse()) {
-            addConstraint(featureModel, feature.not().constraint());
-        } else if (decision instanceof BooleanDecision) {
-            addConstraint(featureModel, new ImplicationConstraint(feature.constraint(), reasons.constraint()));
+        if (!allowed.isTrue() && !allowed.isFalse() && allowed.hasSameConstraint(required)) {
+            addConstraint(featureModel, new EquivalenceConstraint(feature.constraint(), allowed.constraint()));
+            return;
+        }
+        addImplication(featureModel, feature, allowed);
+        addImplication(featureModel, required, feature);
+    }
+
+    private void addImplication(FeatureModel featureModel, Condition left, Condition right) {
+        if (left.isFalse() || right.isTrue()) {
+            return;
+        }
+        if (left.isTrue()) {
+            addConstraint(featureModel, right.constraint());
+        } else if (right.isFalse()) {
+            addConstraint(featureModel, left.not().constraint());
         } else {
-            addConstraint(featureModel, new EquivalenceConstraint(feature.constraint(), reasons.constraint()));
+            addConstraint(featureModel, new ImplicationConstraint(left.constraint(), right.constraint()));
         }
     }
 

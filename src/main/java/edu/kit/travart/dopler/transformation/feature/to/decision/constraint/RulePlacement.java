@@ -1,0 +1,167 @@
+/*******************************************************************************
+ * SPDX-License-Identifier: MPL-2.0
+ * <p>
+ * This Source Code Form is subject to the terms of the Mozilla
+ * Public License, v. 2.0. If a copy of the MPL was not distributed
+ * with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ * <p>
+ * Contributors:
+ *    @author Kevin Feichtinger
+ * <p>
+ * Copyright 2026 Karlsruhe Institute of Technology (KIT)
+ * KASTEL - Dependability of Software-intensive Systems
+ *******************************************************************************/
+package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
+
+import at.jku.cps.travart.core.helpers.TraVarTUtils;
+import de.vill.model.Feature;
+import de.vill.model.FeatureType;
+import de.vill.model.Group;
+import de.vill.model.constraint.Constraint;
+import de.vill.model.constraint.LiteralConstraint;
+import de.vill.model.constraint.NotConstraint;
+import edu.kit.dopler.model.decisions.BooleanDecision;
+import edu.kit.dopler.model.decisions.EnumerationDecision;
+import edu.kit.dopler.model.decisions.IDecision;
+import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
+import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Knows what a rule needs because of the tree. In a decision model, a rule only has an effect if its decision is taken,
+ * and it can set a decision that is not visible. In a feature model, a constraint always has an effect, and a feature
+ * is only selected together with the features above it.
+ */
+final class RulePlacement {
+
+    private final IndexedFeatureModel featureModel;
+    private final Set<String> required = new HashSet<>();
+    private final Set<String> selected = new HashSet<>();
+
+    /**
+     * Constructor of {@link RulePlacement}.
+     *
+     * @param featureModel {@link IndexedFeatureModel}
+     * @param excluded     conjunctions that are false if the condition of the rule is true
+     */
+    RulePlacement(IndexedFeatureModel featureModel, Collection<List<Constraint>> excluded) {
+        this.featureModel = featureModel;
+        excluded.stream().filter(conjunction -> 1 == conjunction.size()).map(List::getFirst)
+                .filter(NotConstraint.class::isInstance).map(constraint -> ((NotConstraint) constraint).getContent())
+                .map(this::findFeature).flatMap(Optional::stream).forEach(this::select);
+    }
+
+    /**
+     * Finds the features that the rule also has to select, because they are above a selected one. It is not enough that
+     * the condition guarantees them because of the tree: a decision is also taken if a rule sets it, so without them,
+     * decisions could be the reason for each other.
+     *
+     * @param conclusion {@link Constraint}s that become the actions of the rule
+     *
+     * @return names of the features or decisions, without those that are in the condition
+     */
+    List<String> findMissingParents(Collection<Constraint> conclusion) {
+        List<String> parents = new ArrayList<>();
+        Set<String> known = new HashSet<>(required);
+        List<Feature> features = conclusion.stream().map(this::findFeature).flatMap(Optional::stream).toList();
+        features.forEach(feature -> known.add(feature.getFeatureName()));
+        for (Feature feature : features) {
+            Feature parent = feature.getParentFeature();
+            while (null != parent) {
+                if (isQuestion(parent.getParentGroup())) {
+                    if (!known.add(parent.getFeatureName())) {
+                        break;
+                    }
+                    parents.add(getName(parent));
+                }
+                parent = parent.getParentFeature();
+            }
+        }
+        return parents;
+    }
+
+    /** There is nothing to choose in a mandatory group, and in a group that must have its only feature. */
+    private boolean isQuestion(Group group) {
+        if (null == group) {
+            return false;
+        }
+        return switch (group.GROUPTYPE) {
+            case MANDATORY -> false;
+            case ALTERNATIVE, OR -> 1 < group.getFeatures().size();
+            default -> true;
+        };
+    }
+
+    /** An optional feature with a type has a separate decision. */
+    private String getName(Feature feature) {
+        boolean hasType = null != feature.getFeatureType() && FeatureType.BOOL != feature.getFeatureType();
+        return hasType && Group.GroupType.OPTIONAL == feature.getParentGroup().GROUPTYPE ?
+                feature.getFeatureName() + "Check" : feature.getFeatureName();
+    }
+
+    /**
+     * Checks if a decision is always taken when the condition of the rule is true.
+     *
+     * @param decision {@link IDecision}
+     *
+     * @return true if a rule at this decision has an effect
+     */
+    boolean isTaken(IDecision<?> decision) {
+        String name = decision instanceof EnumerationDecision enumeration ?
+                enumeration.getEnumeration().getEnumerationLiterals().iterator().next().getValue() :
+                decision.getDisplayId();
+        Optional<Feature> feature = featureModel.features().findFeatureByName(name);
+        if (feature.isEmpty()) {
+            return decision.getVisibilityCondition() instanceof BooleanLiteralExpression literal && literal.getLiteral();
+        }
+
+        //A boolean or enumeration decision asks for the feature, so the feature itself does not have to be selected
+        boolean hasQuestion = decision instanceof BooleanDecision || decision instanceof EnumerationDecision;
+        Feature current = hasQuestion ? feature.get().getParentFeature() : feature.get();
+        while (null != current && !selected.contains(current.getFeatureName())) {
+            if (isQuestion(current.getParentGroup())) {
+                return false;
+            }
+            current = current.getParentFeature();
+        }
+        return true;
+    }
+
+    /**
+     * Finds a decision that is always taken.
+     *
+     * @param decisionModel {@link IndexedDecisionModel}
+     *
+     * @return first {@link IDecision} that is taken. The first decision of a model is always visible
+     */
+    Optional<IDecision<?>> findTaken(IndexedDecisionModel decisionModel) {
+        for (IDecision<?> decision : decisionModel.getModel().getDecisions()) {
+            if (isTaken(decision)) {
+                return Optional.of(decision);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<Feature> findFeature(Constraint constraint) {
+        return constraint instanceof LiteralConstraint literal ?
+                featureModel.features().findFeatureByName(TraVarTUtils.getLiteralName(literal)) : Optional.empty();
+    }
+
+    private void select(Feature feature) {
+        required.add(feature.getFeatureName());
+        Feature current = feature;
+        while (null != current) {
+            selected.add(current.getFeatureName());
+            current = current.getParentFeature();
+        }
+    }
+}

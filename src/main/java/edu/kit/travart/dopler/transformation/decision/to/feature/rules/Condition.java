@@ -75,6 +75,17 @@ public final class Condition {
     }
 
     /**
+     * Compares the constraints of two conditions.
+     *
+     * @param other other {@link Condition}
+     *
+     * @return true if both have the same {@link Constraint}
+     */
+    public boolean hasSameConstraint(Condition other) {
+        return null != constraint && constraint.equals(other.constraint);
+    }
+
+    /**
      * Negates the condition.
      *
      * @return negated {@link Condition}

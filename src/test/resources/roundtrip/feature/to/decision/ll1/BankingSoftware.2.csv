@@ -87,7 +87,7 @@ LoanRepayment#;Which LoanRepayment?;Enumeration;LoanRepayment;1:1;;Loan
 LoanRepaymentEMI;LoanRepaymentEMI?;Boolean;false | true;;;LoanRepayment#.LoanRepayment
 LoanRepaymentForecloser;LoanRepaymentForecloser?;Boolean;false | true;;;LoanRepayment#.LoanRepayment
 LoanType#;Which LoanType?;Enumeration;LoanType;1:1;;Loan
-LoanType*;Which LoanType*?;Enumeration;GoldLoan | HomeLoan | LoanAgainstFD | LoanAgainstProperty | Personal | VehicleLoan;1:1;"if (LoanType*.LoanAgainstProperty) {AssetVerification = true;}if (LoanType*.HomeLoan) {AssetVerification = true;}if (LoanType*.LoanAgainstFD) {AssetVerification = true;}if (LoanType*.GoldLoan) {AssetVerification = true;}";LoanType#.LoanType
+LoanType*;Which LoanType*?;Enumeration;GoldLoan | HomeLoan | LoanAgainstFD | LoanAgainstProperty | Personal | VehicleLoan;1:1;"if (LoanType*.LoanAgainstProperty) {AssetVerification = true;Loan = true;}if (LoanType*.HomeLoan) {AssetVerification = true;Loan = true;}if (LoanType*.LoanAgainstFD) {AssetVerification = true;Loan = true;}if (LoanType*.GoldLoan) {AssetVerification = true;Loan = true;}";LoanType#.LoanType
 MapChequeBookToAccount;MapChequeBookToAccount?;Boolean;false | true;;;CoreBanking#.CoreBanking
 MapDebitCardToAccount;MapDebitCardToAccount?;Boolean;false | true;;;CoreBanking#.CoreBanking
 MarkDefaulter#;Which MarkDefaulter?;Enumeration;MarkDefaulter;1:1;;CreditCards

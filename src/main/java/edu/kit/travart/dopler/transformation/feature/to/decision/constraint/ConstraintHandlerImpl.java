@@ -15,6 +15,7 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 
+import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.FeatureModel;
 import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
@@ -121,8 +122,11 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     public void handleConstraints(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel) {
         for (Constraint constraint : getSanitizedConstraints(featureModel.model())) {
             List<List<Constraint>> dnf = convertConstraintIntoDnf(featureModel, constraint);
-            Optional<Rule> rule = createRuleFromDnf(featureModel, decisionModel, dnf);
-            rule.ifPresent(otherRule -> distributeRule(otherRule, decisionModel));
+            //The last conjunction becomes the actions, and the others are false if the rule has an effect
+            RulePlacement placement = new RulePlacement(featureModel,
+                    dnf.isEmpty() ? dnf : List.copyOf(dnf.subList(0, dnf.size() - 1)));
+            Optional<Rule> rule = createRuleFromDnf(featureModel, decisionModel, dnf, placement);
+            rule.ifPresent(otherRule -> distributeRule(otherRule, decisionModel, placement));
         }
     }
 
@@ -142,7 +146,7 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
 
     /** Converts the given constraint in DNF into a {@link Rule} from the decision model. */
     private Optional<Rule> createRuleFromDnf(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel,
-                                             List<List<Constraint>> dnf) {
+                                             List<List<Constraint>> dnf, RulePlacement placement) {
 
         //Dnf contains an ExpressionConstraint
         if (dnf.stream().flatMap(Collection::stream)
@@ -152,20 +156,14 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
 
         // DNF contains no OR
         if (1 == dnf.size()) {
-            Set<IAction> actions = new LinkedHashSet<>();
-            for (Constraint constraint : dnf.getFirst()) {
-                actions.add(actionCreator.createAction(decisionModel, constraint));
-            }
+            Set<IAction> actions = createActions(decisionModel, dnf.getFirst(), placement);
             return Optional.of(new Rule(new BooleanLiteralExpression(true), actions));
         }
 
         //DNF contains at least one OR
         if (1 < dnf.size()) {
             //Outer right conjunction contains the actions
-            Set<IAction> actions = new LinkedHashSet<>();
-            for (Constraint constraint : dnf.removeLast()) {
-                actions.add(actionCreator.createAction(decisionModel, constraint));
-            }
+            Set<IAction> actions = createActions(decisionModel, dnf.removeLast(), placement);
 
             //All the other conjunctions create the condition
             IExpression condition = conditionCreator.createCondition(decisionModel, featureModel, createLeft(dnf));
@@ -174,6 +172,18 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         }
 
         return Optional.empty();
+    }
+
+    private Set<IAction> createActions(IndexedDecisionModel decisionModel, List<Constraint> conjunction,
+                                       RulePlacement placement) {
+        Set<IAction> actions = new LinkedHashSet<>();
+        for (Constraint constraint : conjunction) {
+            actions.add(actionCreator.createAction(decisionModel, constraint));
+        }
+        for (String parent : placement.findMissingParents(conjunction)) {
+            actions.add(actionCreator.createAction(decisionModel, TraVarTUtils.createLiteral(parent)));
+        }
+        return actions;
     }
 
     /**
@@ -205,22 +215,28 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         return left;
     }
 
-    /** Distribute the generated rule to a decision */
-    private void distributeRule(Rule rule, IndexedDecisionModel decisionModel) {
+    /** Distribute the generated rule to its decisions. Without one that is always taken, it goes to another decision. */
+    private void distributeRule(Rule rule, IndexedDecisionModel decisionModel, RulePlacement placement) {
+        List<IDecision<?>> decisions = new ArrayList<>();
         // Add rule to the decisions of the condition
         // To keep rules like if(true) {decision=true}, they are need to restore to fm 
         if (rule.getCondition() instanceof BooleanLiteralExpression) {
             rule.getActions().stream()
                 .sorted(Comparator.comparing(Object::toString))
                 .filter(action -> action instanceof ValueRestrictionAction)
-                .map(action -> (ValueRestrictionAction) action).forEach(action -> action.getDecision().addRule(rule));
+                .map(action -> (ValueRestrictionAction) action).forEach(action -> decisions.add(action.getDecision()));
         } else {
             Set<String> decisionIds = getDecisionIds(rule.getCondition());
             for(String decisionId : decisionIds) {
                 Optional<IDecision<?>> decisionOptional = decisionModel.findDecisionById(decisionId);
-                decisionOptional.ifPresent(decision -> decision.addRule(rule));
+                decisionOptional.ifPresent(decisions::add);
             }
         }
+        decisions.removeIf(decision -> !placement.isTaken(decision));
+        if (decisions.isEmpty()) {
+            placement.findTaken(decisionModel).ifPresent(decisions::add);
+        }
+        decisions.forEach(decision -> decision.addRule(rule));
     }
 
 private Set<String> getDecisionIds(IExpression condition) {

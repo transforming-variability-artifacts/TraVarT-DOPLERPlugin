@@ -5,6 +5,7 @@ features
                         Solution
                 optional
                         CV
+                        "CV*"
                                 or
                                         Claims_Management
                                         Customer_Management
@@ -36,6 +37,7 @@ features
                                         BMDCRM
 
 constraints
+        "CV*" <=> (((CV | CV_Claims) | CV_Customer) | CV_Documents)
         CV => Particular_Packages
         CV_Claims => Claims_Management & Particular_Packages
         CV_Customer => Customer_Management & Particular_Packages

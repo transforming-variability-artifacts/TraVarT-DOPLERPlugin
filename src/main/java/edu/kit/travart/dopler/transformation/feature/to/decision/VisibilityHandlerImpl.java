@@ -29,7 +29,7 @@ import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentExcept
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 
-import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.Optional;
 
 /** Implementation of {@link VisibilityHandler} */
@@ -82,7 +82,7 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
                 //Insert a check decision. Visibility is this newly created check decision.
                 BooleanDecision checkDecision = new BooleanDecision(id + "Check",
                         String.format(FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION, id), "",
-                        resolveVisibility(featureModel, dopler, parentFeature, level), Collections.emptySet());
+                        resolveVisibility(featureModel, dopler, parentFeature, level), new LinkedHashSet<>());
                 dopler.addDecision(checkDecision);
                 visibility = new StringLiteralExpression(checkDecision.getDisplayId());
             }

@@ -41,6 +41,13 @@ class VisibilityTest {
             E;E?;Enumeration;x | y;1:1;;true
             D;D?;Boolean;true | false;;;""";
 
+    /** The placeholder is for more actions of the rule. */
+    private static final String CAR = """
+            Sport;Sport?;Boolean;true | false;;"if (Sport) {Bluetooth = true;%s}";true
+            Radio;Radio?;Boolean;true | false;;;true
+            Bluetooth;Bluetooth?;Boolean;true | false;;;Radio
+            """;
+
     private final IPlugin<Dopler> plugin = new DoplerPluginImpl();
 
     @ParameterizedTest
@@ -142,6 +149,99 @@ class VisibilityTest {
                 A;A?;Boolean;true | false;;;isTaken(B)
                 B;B?;Boolean;true | false;;;isTaken(A)
                 """, STRATEGY.ONE_WAY));
+    }
+
+    /** The library also allows Bluetooth without the radio, because a rule can set a decision that is not visible. */
+    @ParameterizedTest
+    @EnumSource(STRATEGY.class)
+    void aRuleCanSetADecisionWithAParent(STRATEGY strategy) throws Exception {
+        assertEquals("features STANDARD_MODEL_NAME optional Bluetooth Radio Sport " +
+                "constraints Bluetooth => (Radio | Sport) Sport => Bluetooth", toUvl(CAR.formatted(""), strategy));
+    }
+
+    @ParameterizedTest
+    @EnumSource(STRATEGY.class)
+    void theParentStaysIfTheRuleSetsItToo(STRATEGY strategy) throws Exception {
+        assertEquals("features STANDARD_MODEL_NAME optional Radio optional Bluetooth Sport " +
+                "constraints Sport => Bluetooth", toUvl(CAR.formatted("Radio = true;"), strategy));
+    }
+
+    @Test
+    void anEnumerationWithAParentGetsItsFeature() throws Exception {
+        assertEquals("features STANDARD_MODEL_NAME optional A B E alternative x y " +
+                "constraints A => x E <=> (B | A)", toUvl("""
+                A;A?;Boolean;true | false;;"if (A) {E = x;}";true
+                B;B?;Boolean;true | false;;;true
+                E;E?;Enumeration;x | y;1:1;;B
+                """, STRATEGY.ONE_WAY));
+    }
+
+    /** The own rule allows E, but it only has an effect if E is already taken. */
+    @Test
+    void theOwnRuleOfADecision() throws Exception {
+        assertEquals("features STANDARD_MODEL_NAME optional A B E alternative x y " +
+                "constraints (E & A) => x B => E E => (B | A)", toUvl("""
+                A;A?;Boolean;true | false;;;true
+                B;B?;Boolean;true | false;;;true
+                E;E?;Enumeration;x | y;1:1;"if (A) {E = x;}";B
+                """, STRATEGY.ONE_WAY));
+    }
+
+    @Test
+    void theRulesOfADecisionWithAParentNeedTheParent() throws Exception {
+        assertEquals("(A & !B) => C", getConstraints("""
+                A;A?;Boolean;true | false;;;true
+                B;B?;Boolean;true | false;;"if (!B) {C = true;}";A
+                C;C?;Boolean;true | false;;;true
+                """, STRATEGY.ONE_WAY));
+    }
+
+    @Test
+    void uvlRulesAlsoSelectTheParents() throws Exception {
+        String uvl = """
+                features
+                    Car
+                        optional
+                            Sport
+                            Radio
+                                optional
+                                    Bluetooth
+                constraints
+                    Sport => Bluetooth
+                """;
+        assertEquals("if (Sport) {Bluetooth = true;Radio = true;}", getRule(toDopler(uvl, STRATEGY.ONE_WAY), "Sport"));
+
+        String roundtrip = toDopler(uvl, STRATEGY.ROUNDTRIP);
+        assertEquals("features Car optional Radio optional Bluetooth Sport constraints Sport => Bluetooth",
+                toUvl(roundtrip.substring(roundtrip.indexOf('\n') + 1), STRATEGY.ONE_WAY));
+    }
+
+    /** B is not taken without A, so the rule can not only be there. */
+    @Test
+    void uvlRulesAreAtADecisionThatIsTaken() throws Exception {
+        String dopler = toDopler("""
+                features
+                    Car
+                        optional
+                            C
+                            A
+                                optional
+                                    B
+                constraints
+                    B | C
+                """, STRATEGY.ONE_WAY);
+        assertEquals("if (!B) {C = true;}", getRule(dopler, "C"));
+        assertEquals("", getRule(dopler, "B"));
+    }
+
+    private String toDopler(String uvl, STRATEGY strategy) throws Exception {
+        return plugin.getSerializer().serialize(plugin.getTransformer()
+                .transform(new UVLModelFactory().parse(uvl), "Car", strategy, false));
+    }
+
+    private String getRule(String dopler, String id) {
+        return dopler.lines().map(line -> line.split(";", 6)).filter(cells -> cells[0].equals(id))
+                .map(cells -> cells[5].substring(0, cells[5].lastIndexOf(';')).replace("\"", "")).findFirst().orElseThrow();
     }
 
     private String getConstraints(String decisions, STRATEGY strategy) throws Exception {

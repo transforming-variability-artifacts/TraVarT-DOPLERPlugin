@@ -26,6 +26,7 @@ import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerDeserializer;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DmToFmTransformer;
+import edu.kit.travart.dopler.transformation.util.DecisionNameHandler;
 import edu.kit.travart.dopler.transformation.util.DecisionProperty;
 import edu.kit.travart.dopler.transformation.util.FeatureModelComparator;
 import org.apache.logging.log4j.LogManager;
@@ -53,6 +54,7 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
     private final IDeserializer<Dopler> deserializer;
     private final DmToFmTransformer dmToFmTransformer;
     private final FeatureModelComparator comparator;
+    private final DecisionNameHandler nameHandler;
 
     /**
      * Constructor of {@link DecisionModelRestorerImpl}.
@@ -60,12 +62,14 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
      * @param deserializer      {@link IDeserializer} that reads decision models
      * @param dmToFmTransformer {@link DmToFmTransformer}
      * @param comparator        {@link FeatureModelComparator}
+     * @param nameHandler       {@link DecisionNameHandler}
      */
     public DecisionModelRestorerImpl(IDeserializer<Dopler> deserializer, DmToFmTransformer dmToFmTransformer,
-                                     FeatureModelComparator comparator) {
+                                     FeatureModelComparator comparator, DecisionNameHandler nameHandler) {
         this.deserializer = deserializer;
         this.dmToFmTransformer = dmToFmTransformer;
         this.comparator = comparator;
+        this.nameHandler = nameHandler;
     }
 
     @Override
@@ -133,7 +137,8 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
             case null -> "Boolean";
         };
         String rules = getString(feature, DecisionProperty.RULES);
-        return String.join(DELIMITER, feature.getFeatureName(), getString(feature, DecisionProperty.QUESTION), type,
+        return String.join(DELIMITER, getId(feature, feature.getFeatureName()),
+                getString(feature, DecisionProperty.QUESTION), type,
                 "Boolean".equals(type) ? "false | true" : getString(feature, DecisionProperty.RANGE),
                 getString(feature, DecisionProperty.CARDINALITY), rules.isEmpty() ? "" : "\"" + rules + "\"",
                 getString(feature, DecisionProperty.VISIBILITY));
@@ -142,7 +147,8 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
     /** Creates the row like the {@link AttributeHandler}, which has written the decision. */
     private String createRow(Feature feature, Attribute<?> attribute) {
         String name = attribute.getName();
-        String id = AttributeHandlerImpl.ATTRIBUTE_DECISION_IDENTIFIER.formatted(feature.getFeatureName(), name);
+        String id = AttributeHandlerImpl.ATTRIBUTE_DECISION_IDENTIFIER.formatted(
+                getId(feature, nameHandler.createId(feature.getFeatureName())), nameHandler.createId(name));
         return switch (attribute.getValue()) {
             case Boolean ignored -> String.join(DELIMITER, id,
                     FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION.formatted(name), "Boolean", "false | true", "", "",
@@ -152,6 +158,11 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
             case null, default -> String.join(DELIMITER, id,
                     FeatureAndGroupHandlerImpl.STRING_QUESTION.formatted(name), "String", "", "", "", "false");
         };
+    }
+
+    private String getId(Feature feature, String standard) {
+        String id = getString(feature, DecisionProperty.ID);
+        return id.isEmpty() ? standard : id;
     }
 
     private boolean isMetadata(Attribute<?> attribute) {

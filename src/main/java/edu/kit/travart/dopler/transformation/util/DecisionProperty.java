@@ -25,6 +25,8 @@ public enum DecisionProperty {
     VISIBILITY("doplerVisibility"),
     /** Place of the decision in the decision model, beginning with 1. UVL has another order. */
     POSITION("doplerPosition"),
+    /** Id of the decision, if the feature has another name, because the name is not possible in DOPLER. */
+    ID("doplerId"),
     /** Question of the decision. */
     QUESTION("doplerQuestion"),
     /** Range of a double or enumeration decision. */

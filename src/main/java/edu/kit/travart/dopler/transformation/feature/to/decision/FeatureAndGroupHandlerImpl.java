@@ -148,16 +148,17 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
     private void createMandatoryDecision(IndexedDecisionModel dopler, FeatureModel featureModel, Feature feature,
                                          IModelTransformer.STRATEGY level) {
         dopler.addDecision(new EnumerationDecision("%s#".formatted(idHandler.resolveId(dopler, feature)),
-                String.format(ENUM_QUESTION, idHandler.resolveId(dopler, feature)), "",
+                String.format(ENUM_QUESTION, idHandler.resolveName(dopler, feature)), "",
                 visibilityHandler.resolveVisibility(featureModel, dopler, feature.getParentFeature(), level),
                 new LinkedHashSet<>(),
-                new Enumeration(Set.of(new EnumerationLiteral(idHandler.resolveId(dopler, feature)))), 1, 1));
+                new Enumeration(Set.of(new EnumerationLiteral(idHandler.resolveName(dopler, feature)))), 1, 1));
     }
 
     private void createBooleanDecision(IndexedDecisionModel dopler, FeatureModel featureModel, Feature feature,
                                        IModelTransformer.STRATEGY level) {
         String id = idHandler.resolveId(dopler, feature);
-        dopler.addDecision(new BooleanDecision(id, String.format(BOOLEAN_QUESTION, id), "",
+        dopler.addDecision(new BooleanDecision(id,
+                String.format(BOOLEAN_QUESTION, idHandler.resolveName(dopler, feature)), "",
                 visibilityHandler.resolveVisibility(featureModel, dopler, feature.getParentFeature(), level),
                 new LinkedHashSet<>()));
     }
@@ -167,7 +168,8 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
         String id = idHandler.resolveId(dopler, feature);
         dopler.addValueDecision(feature.getFeatureName(), new NumberDecision(id,
                 String.format(NUMBER_QUESTION, feature.getFeatureName()), "",
-                visibilityHandler.resolveVisibilityForTypeDecisions(dopler, featureModel, feature, id, level),
+                visibilityHandler.resolveVisibilityForTypeDecisions(dopler, featureModel, feature, id,
+                        idHandler.resolveName(dopler, feature), level),
                 new LinkedHashSet<>(), new HashSet<>()));
     }
 
@@ -176,7 +178,8 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
         String id = idHandler.resolveId(dopler, feature);
         dopler.addValueDecision(feature.getFeatureName(), new StringDecision(id,
                 String.format(STRING_QUESTION, feature.getFeatureName()), "",
-                visibilityHandler.resolveVisibilityForTypeDecisions(dopler, featureModel, feature, id, level),
+                visibilityHandler.resolveVisibilityForTypeDecisions(dopler, featureModel, feature, id,
+                        idHandler.resolveName(dopler, feature), level),
                 new LinkedHashSet<>(), new HashSet<>()));
     }
 
@@ -184,7 +187,7 @@ public class FeatureAndGroupHandlerImpl implements FeatureAndGroupHandler {
                                     int minCardinality,
                                     int maxCardinality, IModelTransformer.STRATEGY level) {
         decisionModel.addDecision(new EnumerationDecision(idHandler.resolveId(decisionModel, group.getParentFeature()),
-                String.format(ENUM_QUESTION, idHandler.resolveId(decisionModel, group.getParentFeature())), "",
+                String.format(ENUM_QUESTION, idHandler.resolveName(decisionModel, group.getParentFeature())), "",
                 visibilityHandler.resolveVisibility(featureModel, decisionModel, group.getParentFeature(), level),
                 new LinkedHashSet<>(), new Enumeration(
                 group.getFeatures().stream().map(Feature::getFeatureName).map(EnumerationLiteral::new)

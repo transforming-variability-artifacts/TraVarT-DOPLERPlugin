@@ -73,7 +73,7 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
     @Override
     public IExpression resolveVisibilityForTypeDecisions(IndexedDecisionModel dopler, FeatureModel featureModel,
                                                          Feature feature,
-                                                         String id, IModelTransformer.STRATEGY level) {
+                                                         String id, String name, IModelTransformer.STRATEGY level) {
         IExpression visibility;
         Group parentGroup = feature.getParentGroup();
         Feature parentFeature = feature.getParentFeature();
@@ -87,7 +87,7 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
             case OPTIONAL -> {
                 //Insert a check decision. Visibility is this newly created check decision.
                 BooleanDecision checkDecision = new BooleanDecision(id + "Check",
-                        String.format(FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION, id), "",
+                        String.format(FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION, name), "",
                         resolveVisibility(featureModel, dopler, parentFeature, level), new LinkedHashSet<>());
                 dopler.addCheckDecision(feature.getFeatureName(), checkDecision);
                 visibility = new StringLiteralExpression(checkDecision.getDisplayId());
@@ -98,7 +98,7 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
                 String value = feature.getFeatureName();
                 IDecision<?> decisionByValue = dopler.findDecisionByValue(value)
                         .orElseThrow(() -> new DecisionNotPresentException(value));
-                visibility = new StringLiteralExpression(decisionByValue.getDisplayId() + "." + value);
+                visibility = dopler.createValueCondition(decisionByValue, value);
             }
             case null, default -> throw new UnexpectedTypeException(parentGroup.GROUPTYPE);
         }
@@ -118,14 +118,14 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
             return new BooleanLiteralExpression(true);
         }
 
-        return new StringLiteralExpression(parentOfParentDecision.get().getDisplayId() + "." + parent.getFeatureName());
+        return decisionModel.createValueCondition(parentOfParentDecision.get(), parent.getFeatureName());
     }
 
     private IExpression handleMandatoryFeature(IndexedDecisionModel decisionModel, Feature feature) {
         Optional<IDecision<?>> decisionByValue =
                 decisionModel.findDecisionByValue(feature.getFeatureName());
         if (decisionByValue.isPresent()) {
-            return new StringLiteralExpression(decisionByValue.get().getDisplayId() + "." + feature.getFeatureName());
+            return decisionModel.createValueCondition(decisionByValue.get(), feature.getFeatureName());
         }
 
         return handleOptionalFeature(decisionModel, feature);

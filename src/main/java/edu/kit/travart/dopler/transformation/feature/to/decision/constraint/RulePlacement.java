@@ -25,6 +25,7 @@ import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
+import edu.kit.travart.dopler.transformation.util.FeatureIds;
 import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ import java.util.Set;
 final class RulePlacement {
 
     private final IndexedFeatureModel featureModel;
+    private final FeatureIds featureIds;
     private final Set<String> required = new HashSet<>();
     private final Set<String> selected = new HashSet<>();
 
@@ -49,10 +51,12 @@ final class RulePlacement {
      * Constructor of {@link RulePlacement}.
      *
      * @param featureModel {@link IndexedFeatureModel}
+     * @param featureIds   {@link FeatureIds} of the features
      * @param excluded     conjunctions that are false if the condition of the rule is true
      */
-    RulePlacement(IndexedFeatureModel featureModel, Collection<List<Constraint>> excluded) {
+    RulePlacement(IndexedFeatureModel featureModel, FeatureIds featureIds, Collection<List<Constraint>> excluded) {
         this.featureModel = featureModel;
+        this.featureIds = featureIds;
         excluded.stream().filter(conjunction -> 1 == conjunction.size()).map(List::getFirst)
                 .filter(NotConstraint.class::isInstance).map(constraint -> ((NotConstraint) constraint).getContent())
                 .map(this::findFeature).flatMap(Optional::stream).forEach(this::select);
@@ -109,7 +113,7 @@ final class RulePlacement {
     boolean isTaken(IDecision<?> decision) {
         String name = decision instanceof EnumerationDecision enumeration ?
                 enumeration.getEnumeration().getEnumerationLiterals().iterator().next().getValue() :
-                decision.getDisplayId();
+                featureIds.getName(decision.getDisplayId());
         Optional<Feature> feature = featureModel.features().findFeatureByName(name);
         if (feature.isEmpty()) {
             return decision.getVisibilityCondition() instanceof BooleanLiteralExpression literal && literal.getLiteral();

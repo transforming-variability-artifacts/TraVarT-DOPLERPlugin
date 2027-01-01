@@ -36,6 +36,7 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
     private final TreeBuilder treeBuilder;
     private final RuleHandler ruleHandler;
     private final TreeBeautifier treeBeautifier;
+    private final NameRestorer nameRestorer;
     private final MetadataCreator metadataCreator;
 
     /**
@@ -44,13 +45,15 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
      * @param treeBuilder     {@link TreeBuilder}
      * @param ruleHandler     {@link RuleHandler}
      * @param treeBeautifier  {@link TreeBeautifier}
+     * @param nameRestorer    {@link NameRestorer}
      * @param metadataCreator {@link MetadataCreator}
      */
     public DmToFmTransformerImpl(TreeBuilder treeBuilder, RuleHandler ruleHandler, TreeBeautifier treeBeautifier,
-                                 MetadataCreator metadataCreator) {
+                                 NameRestorer nameRestorer, MetadataCreator metadataCreator) {
         this.treeBuilder = treeBuilder;
         this.ruleHandler = ruleHandler;
         this.treeBeautifier = treeBeautifier;
+        this.nameRestorer = nameRestorer;
         this.metadataCreator = metadataCreator;
     }
 
@@ -67,11 +70,16 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
         FeatureTree tree = treeBuilder.buildTree(allDecisions, allActions, level);
         Feature newRoot = treeBeautifier.beautify(tree.root(), tree.features(), level);
 
-        tree.features().setImpliedFeatures(new ImpliedFeatures(newRoot));
-
         FeatureModel featureModel = new FeatureModel();
         featureModel.setRootFeature(newRoot);
         featureModel.getFeatureMap().putAll(TraVarTUtils.getFeatureMapFromRoot(newRoot));
+
+        //The rules become constraints with the names of the features, so the names must be final
+        List<IDecision<?>> decisions = List.copyOf(decisionModel.getDecisions());
+        if (IModelTransformer.STRATEGY.ROUNDTRIP == level) {
+            nameRestorer.restoreNames(featureModel, decisions, tree.features());
+        }
+        tree.features().setImpliedFeatures(new ImpliedFeatures(newRoot));
 
         //Filter out rules, where actions were deleted. These are rules for attributes
         List<OwnedRule> filteredRules = allRules.stream()
@@ -80,7 +88,7 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
         ruleHandler.handleRules(featureModel, tree.features(), filteredRules);
 
         if (IModelTransformer.STRATEGY.ROUNDTRIP == level) {
-            metadataCreator.addMetadata(List.copyOf(decisionModel.getDecisions()), tree.features());
+            metadataCreator.addMetadata(decisions, tree.features());
         }
 
         return featureModel;

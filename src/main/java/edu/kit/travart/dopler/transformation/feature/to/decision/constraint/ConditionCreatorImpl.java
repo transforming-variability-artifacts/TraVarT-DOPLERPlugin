@@ -121,7 +121,7 @@ public class ConditionCreatorImpl implements ConditionCreator {
         Optional<IDecision<?>> decisionByValue = decisionModel.findDecisionByValue(literal);
 
         if (decisionByValue.isPresent()) {
-            return new StringLiteralExpression(decisionByValue.get().getDisplayId() + "." + literal);
+            return decisionModel.createValueCondition(decisionByValue.get(), literal);
         } else if (decisionById.isPresent()) {
             condition = new StringLiteralExpression(decisionById.get().getDisplayId());
         } else {

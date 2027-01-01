@@ -15,10 +15,13 @@
 package edu.kit.travart.dopler.transformation.util;
 
 import edu.kit.dopler.model.Dopler;
+import edu.kit.dopler.model.basic.EnumerationLiteral;
 import edu.kit.dopler.model.decisions.BooleanDecision;
 import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.decisions.ValueDecision;
+import edu.kit.dopler.model.expressions.IExpression;
+import edu.kit.dopler.model.expressions.StringLiteralExpression;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -31,6 +34,7 @@ import java.util.Optional;
 public final class IndexedDecisionModel {
 
     private final Dopler model;
+    private final FeatureIds featureIds;
     private final Map<String, IDecision<?>> decisionsById = new HashMap<>();
     private final Map<String, IDecision<?>> decisionsByValue = new HashMap<>();
     private final Map<String, ValueDecision<?>> valueDecisions = new HashMap<>();
@@ -39,10 +43,12 @@ public final class IndexedDecisionModel {
     /**
      * Constructor of {@link IndexedDecisionModel}.
      *
-     * @param model {@link Dopler} model that has no decisions yet
+     * @param model      {@link Dopler} model that has no decisions yet
+     * @param featureIds {@link FeatureIds} of the features that become decisions
      */
-    public IndexedDecisionModel(Dopler model) {
+    public IndexedDecisionModel(Dopler model, FeatureIds featureIds) {
         this.model = model;
+        this.featureIds = featureIds;
     }
 
     /**
@@ -75,12 +81,12 @@ public final class IndexedDecisionModel {
     /**
      * Finds the first {@link IDecision} with the given id.
      *
-     * @param id {@link String} id to search for
+     * @param id {@link String} id to search for, or the name of a feature
      *
      * @return Optional that contains an {@link IDecision} if one was found
      */
     public Optional<IDecision<?>> findDecisionById(String id) {
-        return Optional.ofNullable(decisionsById.get(id));
+        return Optional.ofNullable(decisionsById.get(featureIds.getId(id)));
     }
 
     /**
@@ -92,6 +98,29 @@ public final class IndexedDecisionModel {
      */
     public Optional<IDecision<?>> findDecisionByValue(String value) {
         return Optional.ofNullable(decisionsByValue.get(value));
+    }
+
+    /**
+     * Returns the ids for all features with a name that is not possible in DOPLER.
+     *
+     * @return {@link FeatureIds}
+     */
+    public FeatureIds getFeatureIds() {
+        return featureIds;
+    }
+
+    /**
+     * Creates the expression that is true if an enumeration decision has a value, e.g., {@code D.A} or
+     * {@code D.'A/B'}.
+     *
+     * @param decision {@link IDecision} that has the value
+     * @param value    name of the value
+     *
+     * @return {@link IExpression} for a condition
+     */
+    public IExpression createValueCondition(IDecision<?> decision, String value) {
+        return new StringLiteralExpression(
+                decision.getDisplayId() + "." + new EnumerationLiteral(value).getReference());
     }
 
     /**

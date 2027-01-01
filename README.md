@@ -50,6 +50,9 @@ From UVL to Dopler
 - The length of a string. Only `len(a) == 0` is possible
 - The DOPLER library cannot read a model that sets and compares strings. This happens when strings are compared, and a feature has a string attribute (roundtrip), or all decisions are strings
 
+- Values (features in an or or alternative group) with a word that starts with a minus or with digits and a minus, e.g., `1-a`, and the values `if`, `allow`, `disAllow`, `isTaken` and `getValue`. The DOPLER library cannot read them in a range
+- Values with a single quote, e.g., `driver's seat`, in a condition or rule, because they cannot be written in quotes
+
 From Dopler to UVL
 - Visibilities and rules where `isTaken` depends on itself, e.g., `A` is visible if `isTaken(B)`, and `B` if `isTaken(A)`. The transformation stops with an error
 - A decision that is not visible, and that is only taken because its own rule sets it to `false`. In the library, its other rules can then have an effect
@@ -142,6 +145,18 @@ The rules for the transformations are the following:
 > Let $G$ be a group with the cardinality $[min..max]$, e.g., $[0..2]$.\
 > Then the same decisions are created as for an or group (rule 1.1.3), but the enumeration decision has the cardinality $min : max$.\
 > When $max$ is higher than the number of features in $G$ (e.g., $[1..5]$ with three features), then the number of features is used.
+
+> ### Rule 1.1.7: Names
+> UVL allows nearly all characters in the name of a feature, but the id of a decision can only have letters, digits, spaces, and `_`, `*`, `#`, `+`, `-`.\
+> Let $a$ be a feature with a name that is not possible as an id, e.g., `LHS/RHS`.\
+> Then every character that is not possible becomes `_` in the id. Names with a special meaning, e.g., `42`, `true` or `if`, get a `_` at the beginning.\
+> When another feature already has this name, then a `*` is added. The question always has the original name:
+>|ID|Question|Type|Range|Cardinality|Constraint/Rule|Visible/relevant if  
+>|  --------  |  -------  |  -------  |  -------  |  -------  |  -------  |  -------  |
+>|LHS_RHS|LHS/RHS?|Boolean|false \| true|||true
+>
+> The value of an enumeration decision can have all characters. In conditions and rules it is written in quotes, e.g., `Engine.'1/2'`.\
+> The same is done for the names of attributes (rule 1.4.1).
 
 > ### Rule 1.2.1 Visibility (one way)
 > Let $a$ be a feature.\
@@ -430,7 +445,12 @@ The rules for the transformations are the following:
 >         String d
 > ````
 
-> ### Rule 2.1.6 Values with the same Name
+> ### Rule 2.1.6 Original Names (roundtrip)
+> Let $d$ be a decision with an id that was created with rule 1.1.7, e.g., `LHS_RHS`.\
+> Then its feature gets the original name from the question, e.g., `LHS/RHS`, if no other feature has this name.\
+> With one way, and with all other questions, the id is the name of the feature.
+
+> ### Rule 2.1.7 Values with the same Name
 > In a decision model, several decisions can have a value with the same name, or a value can have the name of a decision. In UVL, every feature needs its own name.\
 > Let $a$ be a value of the enumeration decision $d$.\
 > When another feature would have the same name, then the feature of $a$ gets the name $d\#a$. All other values keep their name.\
@@ -823,6 +843,7 @@ The rules for the transformations are the following:
 > |  --------  |  -------  |  -------  |
 > |doplerVisibility|Visibility, e.g., `true` or `getValue(Radio)`|always. It also says that $f$ was created from a decision
 > |doplerPosition|Place of $d$ in the decision model, beginning with 1|always. UVL sorts the features by their name
+> |doplerId|ID, e.g., `LHS_RHS`|if it is not the name of $f$ (see rule 2.1.6)
 > |doplerQuestion|Question|if there is one
 > |doplerRange|Range|double decision with a range, enumeration decision
 > |doplerCardinality|Cardinality, e.g., `1:2`|enumeration decision

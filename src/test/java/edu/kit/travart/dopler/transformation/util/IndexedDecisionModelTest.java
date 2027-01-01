@@ -14,6 +14,7 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.util;
 
+import de.vill.main.UVLModelFactory;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.basic.Enumeration;
 import edu.kit.dopler.model.basic.EnumerationLiteral;
@@ -41,7 +42,8 @@ class IndexedDecisionModelTest {
     void createModel() {
         dopler = new Dopler();
         dopler.setDecisions(new LinkedHashSet<>());
-        model = new IndexedDecisionModel(dopler);
+        model = new IndexedDecisionModel(dopler,
+                new FeatureIds(new UVLModelFactory().parse("features\n    A\n"), new DecisionNameHandlerImpl()));
     }
 
     @Test

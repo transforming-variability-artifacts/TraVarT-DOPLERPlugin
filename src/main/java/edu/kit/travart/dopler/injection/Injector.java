@@ -25,6 +25,8 @@ import edu.kit.travart.dopler.transformation.decision.to.feature.DmToFmTransform
 import edu.kit.travart.dopler.transformation.decision.to.feature.DmToFmTransformerImpl;
 import edu.kit.travart.dopler.transformation.decision.to.feature.MetadataCreator;
 import edu.kit.travart.dopler.transformation.decision.to.feature.MetadataCreatorImpl;
+import edu.kit.travart.dopler.transformation.decision.to.feature.NameRestorer;
+import edu.kit.travart.dopler.transformation.decision.to.feature.NameRestorerImpl;
 import edu.kit.travart.dopler.transformation.decision.to.feature.ParentFinder;
 import edu.kit.travart.dopler.transformation.decision.to.feature.ParentFinderImpl;
 import edu.kit.travart.dopler.transformation.decision.to.feature.TreeBeautifier;
@@ -72,6 +74,8 @@ import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.rule.MorgenAndDnfRule;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.rule.MorgenOrDnfRule;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.rule.NotNotDnfRule;
+import edu.kit.travart.dopler.transformation.util.DecisionNameHandler;
+import edu.kit.travart.dopler.transformation.util.DecisionNameHandlerImpl;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 import edu.kit.travart.dopler.transformation.util.FeatureFinderImpl;
 import edu.kit.travart.dopler.transformation.util.FeatureModelComparator;
@@ -95,13 +99,15 @@ public final class Injector extends AbstractInjector {
 
     private void installTransformation() {
         install(FeatureFinder.class, new FeatureFinderImpl());
+        install(DecisionNameHandler.class, new DecisionNameHandlerImpl());
 
         installFmToDm();
         installDmToFm();
 
         install(FeatureModelComparator.class, new FeatureModelComparatorImpl());
         install(DecisionModelRestorer.class, new DecisionModelRestorerImpl(getInstance(DoplerDeserializer.class),
-                getInstance(DmToFmTransformer.class), getInstance(FeatureModelComparator.class)));
+                getInstance(DmToFmTransformer.class), getInstance(FeatureModelComparator.class),
+                getInstance(DecisionNameHandler.class)));
         install(Transformer.class,
                 new Transformer(getInstance(DmToFmTransformer.class), getInstance(FmToDmTransformer.class),
                         getInstance(DecisionModelRestorer.class)));
@@ -112,7 +118,8 @@ public final class Injector extends AbstractInjector {
         install(ComparisonHandler.class, new ComparisonHandlerImpl());
         install(ConditionHandler.class, new ConditionHandlerImpl(getInstance(ComparisonHandler.class)));
         install(TreeBeautifier.class, new TreeBeautifierImpl(getInstance(FeatureFinder.class)));
-        install(AttributeCreator.class, new AttributeCreatorImpl(getInstance(FeatureFinder.class)));
+        install(AttributeCreator.class, new AttributeCreatorImpl(getInstance(FeatureFinder.class),
+                getInstance(DecisionNameHandler.class)));
         install(TreeBuilder.class,
                 new TreeBuilderImpl(getInstance(ParentFinder.class), getInstance(AttributeCreator.class),
                         getInstance(ConditionHandler.class)));
@@ -120,10 +127,12 @@ public final class Injector extends AbstractInjector {
         install(RuleHandler.class,
                 new RuleHandlerImpl(getInstance(ConditionHandler.class), getInstance(ActionHandler.class),
                         getInstance(ComparisonHandler.class)));
+        install(NameRestorer.class, new NameRestorerImpl(getInstance(DecisionNameHandler.class)));
         install(MetadataCreator.class, new MetadataCreatorImpl());
         install(DmToFmTransformer.class,
                 new DmToFmTransformerImpl(getInstance(TreeBuilder.class), getInstance(RuleHandler.class),
-                        getInstance(TreeBeautifier.class), getInstance(MetadataCreator.class)));
+                        getInstance(TreeBeautifier.class), getInstance(NameRestorer.class),
+                        getInstance(MetadataCreator.class)));
     }
 
     private void installFmToDm() {
@@ -136,7 +145,8 @@ public final class Injector extends AbstractInjector {
                 new DnfAlwaysTrueAndFalseRemoverImpl(getInstance(FeatureFinder.class)));
         install(ConditionCreator.class, new ConditionCreatorImpl(getInstance(FeatureFinder.class)));
         install(VisibilityHandler.class, new VisibilityHandlerImpl(getInstance(FeatureFinder.class)));
-        install(AttributeHandler.class, new AttributeHandlerImpl(getInstance(ConditionCreator.class)));
+        install(AttributeHandler.class, new AttributeHandlerImpl(getInstance(ConditionCreator.class),
+                getInstance(DecisionNameHandler.class)));
         install(FeatureAndGroupHandler.class,
                 new FeatureAndGroupHandlerImpl(getInstance(VisibilityHandler.class), getInstance(IdHandler.class)));
         install(TreeToDnfConverter.class, new TreeToDnfConverterImpl(getInstance(UnwantedConstraintsReplacer.class),
@@ -149,6 +159,6 @@ public final class Injector extends AbstractInjector {
                         getInstance(DnfAlwaysTrueAndFalseRemover.class)));
         install(FmToDmTransformer.class, new FmToDmTransformerImpl(getInstance(FeatureAndGroupHandler.class),
                 getInstance(ConstraintHandler.class), getInstance(AttributeHandler.class),
-                getInstance(FeatureFinder.class)));
+                getInstance(FeatureFinder.class), getInstance(DecisionNameHandler.class)));
     }
 }

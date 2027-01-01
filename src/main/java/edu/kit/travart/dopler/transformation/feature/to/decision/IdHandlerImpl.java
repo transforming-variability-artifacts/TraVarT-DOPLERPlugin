@@ -25,14 +25,23 @@ public class IdHandlerImpl implements IdHandler {
 
     @Override
     public String resolveId(IndexedDecisionModel decisionModel, Feature feature) {
-        StringBuilder featureNameBuilder = new StringBuilder(feature.getFeatureName());
+        return decisionModel.getFeatureIds().getId(feature.getFeatureName()) + findAddition(decisionModel, feature);
+    }
 
-        //If decision or value already exists then append "*" to the id.
-        while (nameExistsAlready(decisionModel, featureNameBuilder.toString())) {
-            featureNameBuilder.append("*");
+    @Override
+    public String resolveName(IndexedDecisionModel decisionModel, Feature feature) {
+        return feature.getFeatureName() + findAddition(decisionModel, feature);
+    }
+
+    /** If decision or value already exists then append "*" to the id. */
+    private String findAddition(IndexedDecisionModel decisionModel, Feature feature) {
+        String id = decisionModel.getFeatureIds().getId(feature.getFeatureName());
+        StringBuilder addition = new StringBuilder();
+        while (nameExistsAlready(decisionModel, id + addition) ||
+                nameExistsAlready(decisionModel, feature.getFeatureName() + addition)) {
+            addition.append("*");
         }
-
-        return featureNameBuilder.toString();
+        return addition.toString();
     }
 
     private boolean nameExistsAlready(IndexedDecisionModel decisionModel, String featureName) {

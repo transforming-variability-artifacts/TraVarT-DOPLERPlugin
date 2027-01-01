@@ -21,7 +21,9 @@ import de.vill.model.FeatureModel;
 import de.vill.model.Group;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConstraintHandler;
+import edu.kit.travart.dopler.transformation.util.DecisionNameHandler;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
+import edu.kit.travart.dopler.transformation.util.FeatureIds;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
 
@@ -37,6 +39,7 @@ public class FmToDmTransformerImpl implements FmToDmTransformer {
     private final ConstraintHandler constraintHandler;
     private final AttributeHandler attributeHandler;
     private final FeatureFinder featureFinder;
+    private final DecisionNameHandler nameHandler;
 
     /**
      * Constructor of {@link FmToDmTransformer}.
@@ -45,13 +48,16 @@ public class FmToDmTransformerImpl implements FmToDmTransformer {
      * @param constraintHandler      {@link ConstraintHandler}
      * @param attributeHandler       {@link AttributeHandler}
      * @param featureFinder          {@link FeatureFinder}
+     * @param nameHandler            {@link DecisionNameHandler}
      */
     public FmToDmTransformerImpl(FeatureAndGroupHandler featureAndGroupHandler, ConstraintHandler constraintHandler,
-                                 AttributeHandler attributeHandler, FeatureFinder featureFinder) {
+                                 AttributeHandler attributeHandler, FeatureFinder featureFinder,
+                                 DecisionNameHandler nameHandler) {
         this.featureAndGroupHandler = featureAndGroupHandler;
         this.constraintHandler = constraintHandler;
         this.attributeHandler = attributeHandler;
         this.featureFinder = featureFinder;
+        this.nameHandler = nameHandler;
     }
 
     @Override
@@ -61,7 +67,8 @@ public class FmToDmTransformerImpl implements FmToDmTransformer {
         dopler.setDecisions(new LinkedHashSet<>());
 
         // Both indexes only exist during this transformation
-        IndexedDecisionModel decisionModel = new IndexedDecisionModel(dopler);
+        FeatureIds featureIds = new FeatureIds(featureModel, nameHandler);
+        IndexedDecisionModel decisionModel = new IndexedDecisionModel(dopler, featureIds);
         IndexedFeatureModel indexedFeatureModel = featureFinder.createIndex(featureModel);
 
         Feature rootFeature = featureModel.getRootFeature();

@@ -44,6 +44,8 @@ public class MetadataCreatorImpl implements MetadataCreator {
     private void addMetadata(Feature feature, IDecision<?> decision, int position) {
         addString(feature, DecisionProperty.VISIBILITY, decision.getVisibilityCondition().toString());
         addAttribute(feature, DecisionProperty.POSITION, position);
+        addString(feature, DecisionProperty.ID,
+                feature.getFeatureName().equals(decision.getDisplayId()) ? "" : decision.getDisplayId());
         addString(feature, DecisionProperty.QUESTION, decision.getQuestion());
         addString(feature, DecisionProperty.RANGE, createRange(decision));
         addString(feature, DecisionProperty.CARDINALITY, createCardinality(decision));

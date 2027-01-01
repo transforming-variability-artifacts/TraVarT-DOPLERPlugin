@@ -129,7 +129,7 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         for (Constraint constraint : getSanitizedConstraints(featureModel.model())) {
             List<List<Constraint>> dnf = convertConstraintIntoDnf(featureModel, constraint);
             //The last conjunction becomes the actions, and the others are false if the rule has an effect
-            RulePlacement placement = new RulePlacement(featureModel,
+            RulePlacement placement = new RulePlacement(featureModel, decisionModel.getFeatureIds(),
                     dnf.isEmpty() ? dnf : List.copyOf(dnf.subList(0, dnf.size() - 1)));
             Optional<Rule> rule = createRuleFromDnf(featureModel, decisionModel, dnf, placement);
             rule.ifPresent(otherRule -> distributeRule(otherRule, decisionModel, placement));
@@ -282,11 +282,11 @@ private Set<String> getDecisionIds(IExpression condition) {
     }
     // Other Expression types are ignored (e.g. Boolean, Double) and these do not contain decision IDs.
 
-    // Strip part after last dot to get the correct ID
+    // Strip part after first dot to get the correct ID
     decisionIds =  decisionIds.stream()
         .map(id -> {
-            int lastIndex = id.lastIndexOf('.');
-            return (lastIndex != -1) ? id.substring(0, lastIndex) : id;
+            int firstIndex = id.indexOf('.');
+            return (firstIndex != -1) ? id.substring(0, firstIndex) : id;
         })
         .collect(Collectors.toSet());
 

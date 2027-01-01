@@ -32,4 +32,15 @@ public interface IdHandler {
      * @return Identifier of the {@link IDecision}
      */
     String resolveId(IndexedDecisionModel decisionModel, Feature feature);
+
+    /**
+     * Creates the name of a {@link IDecision} for its question and for values. It is the same as the identifier, but it
+     * can contain characters that are not possible in an identifier.
+     *
+     * @param decisionModel {@link Dopler} model that will contain the {@link IDecision}
+     * @param feature       {@link Feature} from which the {@link IDecision} is created
+     *
+     * @return name of the feature, if necessary with the same addition as the identifier
+     */
+    String resolveName(IndexedDecisionModel decisionModel, Feature feature);
 }

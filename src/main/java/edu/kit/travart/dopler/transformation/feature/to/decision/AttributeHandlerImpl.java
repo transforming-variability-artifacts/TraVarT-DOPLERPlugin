@@ -39,6 +39,7 @@ import edu.kit.dopler.model.values.StringValue;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConditionCreator;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
+import edu.kit.travart.dopler.transformation.util.DecisionNameHandler;
 import edu.kit.travart.dopler.transformation.util.DecisionProperty;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
@@ -58,14 +59,17 @@ public class AttributeHandlerImpl implements AttributeHandler {
     static final String ATTRIBUTE_DECISION_IDENTIFIER = "%s#%s#Attribute";
 
     private final ConditionCreator conditionCreator;
+    private final DecisionNameHandler nameHandler;
 
     /**
      * Constructor of {@link AttributeHandlerImpl}.
      *
      * @param conditionCreator {@link ConditionCreator}
+     * @param nameHandler      {@link DecisionNameHandler}
      */
-    public AttributeHandlerImpl(ConditionCreator conditionCreator) {
+    public AttributeHandlerImpl(ConditionCreator conditionCreator, DecisionNameHandler nameHandler) {
         this.conditionCreator = conditionCreator;
+        this.nameHandler = nameHandler;
     }
 
     @Override
@@ -115,7 +119,7 @@ public class AttributeHandlerImpl implements AttributeHandler {
                 //Belongs to the original decision model, not to the feature
                 continue;
             }
-            IDecision<?> attributeDecision = createAttributeDecision(feature, attribute);
+            IDecision<?> attributeDecision = createAttributeDecision(decisionModel, feature, attribute);
             decisionModel.addDecision(attributeDecision);
 
             IDecision<?> targetDecision = getTargetDecision(decisionModel, feature);
@@ -162,19 +166,20 @@ public class AttributeHandlerImpl implements AttributeHandler {
     }
 
     /** Creates a new {@link IDecision} fot the given {@link Attribute}. */
-    private IDecision<?> createAttributeDecision(Feature feature, Attribute<?> attribute) {
+    private IDecision<?> createAttributeDecision(IndexedDecisionModel decisionModel, Feature feature,
+                                                 Attribute<?> attribute) {
+        String id = ATTRIBUTE_DECISION_IDENTIFIER.formatted(
+                decisionModel.getFeatureIds().getId(feature.getFeatureName()),
+                nameHandler.createId(attribute.getName()));
         return switch (attribute.getType()) {
             case "number" -> new NumberDecision(
-                    ATTRIBUTE_DECISION_IDENTIFIER.formatted(feature.getFeatureName(), attribute.getName()),
-                    String.format(FeatureAndGroupHandlerImpl.NUMBER_QUESTION, attribute.getName()), "",
+                    id, String.format(FeatureAndGroupHandlerImpl.NUMBER_QUESTION, attribute.getName()), "",
                     new BooleanLiteralExpression(false), new LinkedHashSet<>(), new HashSet<>());
             case "string" -> new StringDecision(
-                    ATTRIBUTE_DECISION_IDENTIFIER.formatted(feature.getFeatureName(), attribute.getName()),
-                    String.format(FeatureAndGroupHandlerImpl.STRING_QUESTION, attribute.getName()), "",
+                    id, String.format(FeatureAndGroupHandlerImpl.STRING_QUESTION, attribute.getName()), "",
                     new BooleanLiteralExpression(false), new LinkedHashSet<>(), new HashSet<>());
             case "boolean" -> new BooleanDecision(
-                    ATTRIBUTE_DECISION_IDENTIFIER.formatted(feature.getFeatureName(), attribute.getName()),
-                    String.format(FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION, attribute.getName()), "",
+                    id, String.format(FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION, attribute.getName()), "",
                     new BooleanLiteralExpression(false), new LinkedHashSet<>());
             default -> throw new UnexpectedTypeException(attribute);
         };

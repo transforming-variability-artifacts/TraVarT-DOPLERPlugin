@@ -52,12 +52,13 @@ public interface VisibilityHandler {
      * @param feature      {@link Feature} that was used to generate the {@link IDecision} for which the visibility *
      *                     should be resolved.
      * @param id           Identifier of the {@link IDecision} that will have the resolved visibility
+     * @param name         Name of the {@link IDecision} for a question
      * @param level        {@link IModelTransformer.STRATEGY} to use
      *
      * @return Visibility as an {@link IExpression}
      */
     IExpression resolveVisibilityForTypeDecisions(IndexedDecisionModel dopler, FeatureModel featureModel,
                                                   Feature feature,
-                                                  String id,
+                                                  String id, String name,
                                                   IModelTransformer.STRATEGY level);
 }

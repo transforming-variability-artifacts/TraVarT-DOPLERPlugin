@@ -16,7 +16,6 @@
 package edu.kit.travart.dopler.transformation.exceptions;
 
 import de.vill.model.constraint.Constraint;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,8 +32,8 @@ public class DnfAlwaysTrueException extends Exception {
      * @param conjunctionAlwaysTrueException Cause of this exception.
      * @param dnf                            DNF that is always true
      */
-    public DnfAlwaysTrueException(ConjunctionAlwaysTrueException conjunctionAlwaysTrueException,
-                                  List<List<Constraint>> dnf) {
+    public DnfAlwaysTrueException(
+            ConjunctionAlwaysTrueException conjunctionAlwaysTrueException, List<List<Constraint>> dnf) {
         super(conjunctionAlwaysTrueException);
         this.dnf = new ArrayList<>();
         for (List<Constraint> constraints : dnf) {
@@ -47,4 +46,3 @@ public class DnfAlwaysTrueException extends Exception {
         return "Constraint is always true. DNF: " + dnf;
     }
 }
-

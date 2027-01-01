@@ -41,7 +41,6 @@ import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeature
 import edu.kit.travart.dopler.transformation.decision.to.feature.OwnedRule;
 import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
-
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -95,25 +94,34 @@ public class ConditionHandlerImpl implements ConditionHandler {
     public boolean isOnlySelectedIfVisible(DecisionFeatures features, IDecision<?> decision) {
         Condition visibility = handleCondition(features, decision.getVisibilityCondition());
         Set<String> open = new HashSet<>(Set.of(decision.getDisplayId()));
-        return features.findEnforcingRules(decision).stream().filter(rule -> rule.selects(decision)).allMatch(rule -> {
-            Condition others = translateOtherSelections(features, rule, decision);
-            return features.isImplied(translate(features, rule.rule().getCondition(), open).and(others), visibility) ||
-                    features.isImplied(translateReason(features, rule, decision, open).and(others), visibility);
-        });
+        return features.findEnforcingRules(decision).stream()
+                .filter(rule -> rule.selects(decision))
+                .allMatch(rule -> {
+                    Condition others = translateOtherSelections(features, rule, decision);
+                    return features.isImplied(
+                                    translate(features, rule.rule().getCondition(), open)
+                                            .and(others),
+                                    visibility)
+                            || features.isImplied(
+                                    translateReason(features, rule, decision, open)
+                                            .and(others),
+                                    visibility);
+                });
     }
 
     /** A rule can also select the parent of the decision. */
     private Condition translateOtherSelections(DecisionFeatures features, OwnedRule rule, IDecision<?> decision) {
         Condition selected = new Condition(true);
         for (IAction action : rule.rule().getActions()) {
-            if (action instanceof BooleanEnforce enforce && decision != enforce.getDecision() &&
-                    Boolean.TRUE.equals(enforce.getValue().getValue())) {
+            if (action instanceof BooleanEnforce enforce
+                    && decision != enforce.getDecision()
+                    && Boolean.TRUE.equals(enforce.getValue().getValue())) {
                 selected = selected.and(createLiteral(features, enforce.getDecision()));
             } else if (action instanceof EnumEnforce enforce && decision != enforce.getDecision()) {
                 String value = enforce.getValue().toString();
                 selected = selected.and(createLiteral(features.findFeature(enforce.getDecision(), value), value));
-            } else if ((action instanceof NumberEnforce || action instanceof StringEnforce) &&
-                    decision != ((Enforce) action).getDecision()) {
+            } else if ((action instanceof NumberEnforce || action instanceof StringEnforce)
+                    && decision != ((Enforce) action).getDecision()) {
                 selected = selected.and(createLiteral(features, ((Enforce) action).getDecision()));
             }
         }
@@ -121,10 +129,11 @@ public class ConditionHandlerImpl implements ConditionHandler {
     }
 
     /** A decision that is selected is also taken, so its own rules do not need to check this. */
-    private Condition translateReason(DecisionFeatures features, OwnedRule rule, IDecision<?> decision,
-                                      Set<String> open) {
-        return decision == rule.owner() ? translate(features, rule.rule().getCondition(), open) :
-                translateRule(features, rule, open);
+    private Condition translateReason(
+            DecisionFeatures features, OwnedRule rule, IDecision<?> decision, Set<String> open) {
+        return decision == rule.owner()
+                ? translate(features, rule.rule().getCondition(), open)
+                : translateRule(features, rule, open);
     }
 
     private Condition addReason(DecisionFeatures features, Condition reasons, Condition reason) {
@@ -145,12 +154,16 @@ public class ConditionHandlerImpl implements ConditionHandler {
             case DecisionValueCallExpression call -> createLiteral(features, call.getDecision());
             case IsTaken isTaken -> translateIsTaken(features, isTaken, open);
             case NOT not -> translate(features, not.getOperand(), open).not();
-            case AND and -> translate(features, and.getLeftExpression(), open)
-                    .and(translate(features, and.getRightExpression(), open));
-            case OR or -> translate(features, or.getLeftExpression(), open)
-                    .or(translate(features, or.getRightExpression(), open));
-            case XOR xor -> translate(features, xor.getLeftExpression(), open)
-                    .isEqualTo(translate(features, xor.getRightExpression(), open)).not();
+            case AND and ->
+                translate(features, and.getLeftExpression(), open)
+                        .and(translate(features, and.getRightExpression(), open));
+            case OR or ->
+                translate(features, or.getLeftExpression(), open)
+                        .or(translate(features, or.getRightExpression(), open));
+            case XOR xor ->
+                translate(features, xor.getLeftExpression(), open)
+                        .isEqualTo(translate(features, xor.getRightExpression(), open))
+                        .not();
             case Equals equals -> translateEquals(features, equals, open);
             case null, default -> throw new UnexpectedTypeException(condition);
         };
@@ -162,7 +175,7 @@ public class ConditionHandlerImpl implements ConditionHandler {
             return new Condition(true);
         }
         if (open.contains(decision.getDisplayId())) {
-            throw new CanNotBeTranslatedException(isTaken); //It would depend on itself
+            throw new CanNotBeTranslatedException(isTaken); // It would depend on itself
         }
         return translateTaken(features, decision, open);
     }
@@ -201,17 +214,18 @@ public class ConditionHandlerImpl implements ConditionHandler {
         IDecision<?> owner = rule.owner();
         Condition condition = translate(features, rule.rule().getCondition(), open);
 
-        //Most of the time, the tree already guarantees that the decision is taken
-        if (hasFeature(features, owner) && features.isImplied(condition, createLiteral(features, owner)) ||
-                !open.contains(owner.getDisplayId()) && features.isImplied(condition,
-                        translateWithout(features, owner.getVisibilityCondition(), owner, open))) {
+        // Most of the time, the tree already guarantees that the decision is taken
+        if (hasFeature(features, owner) && features.isImplied(condition, createLiteral(features, owner))
+                || !open.contains(owner.getDisplayId())
+                        && features.isImplied(
+                                condition, translateWithout(features, owner.getVisibilityCondition(), owner, open))) {
             return condition;
         }
         return translateTaken(features, owner, !rule.onlySelectsOwner(), open).and(condition);
     }
 
-    private Condition translateWithout(DecisionFeatures features, IExpression condition, IDecision<?> decision,
-                                       Set<String> open) {
+    private Condition translateWithout(
+            DecisionFeatures features, IExpression condition, IDecision<?> decision, Set<String> open) {
         open.add(decision.getDisplayId());
         Condition result = translate(features, condition, open);
         open.remove(decision.getDisplayId());
@@ -228,11 +242,11 @@ public class ConditionHandlerImpl implements ConditionHandler {
      *
      * @param withOwnRules false if the own rules of the decision do not matter
      */
-    private Condition translateTaken(DecisionFeatures features, IDecision<?> decision, boolean withOwnRules,
-                                     Set<String> open) {
+    private Condition translateTaken(
+            DecisionFeatures features, IDecision<?> decision, boolean withOwnRules, Set<String> open) {
         boolean isBoolean = decision instanceof BooleanDecision;
 
-        //The decision is a reason for itself, e.g., its own rule sets it
+        // The decision is a reason for itself, e.g., its own rule sets it
         if (open.contains(decision.getDisplayId())) {
             return hasFeature(features, decision) ? createLiteral(features, decision) : new Condition(false);
         }
@@ -261,21 +275,22 @@ public class ConditionHandlerImpl implements ConditionHandler {
     }
 
     private boolean hasFeature(DecisionFeatures features, IDecision<?> decision) {
-        return decision instanceof BooleanDecision ||
-                features.findFeature(decision).map(Feature::getParentGroup).isPresent();
+        return decision instanceof BooleanDecision
+                || features.findFeature(decision).map(Feature::getParentGroup).isPresent();
     }
 
     private Condition createLiteral(DecisionFeatures features, IDecision<?> decision) {
         return createLiteral(features.findFeature(decision), decision.getDisplayId());
     }
 
-    private Condition createLiteral(DecisionFeatures features, IDecision<?> decision,
-                                           EnumeratorLiteralExpression literal) {
+    private Condition createLiteral(
+            DecisionFeatures features, IDecision<?> decision, EnumeratorLiteralExpression literal) {
         String value = literal.getEnumerationLiteral().getValue();
         return createLiteral(features.findFeature(decision, value), value);
     }
 
     private Condition createLiteral(Optional<Feature> feature, String name) {
-        return new Condition(TraVarTUtils.createLiteral(feature.map(Feature::getFeatureName).orElse(name)));
+        return new Condition(
+                TraVarTUtils.createLiteral(feature.map(Feature::getFeatureName).orElse(name)));
     }
 }

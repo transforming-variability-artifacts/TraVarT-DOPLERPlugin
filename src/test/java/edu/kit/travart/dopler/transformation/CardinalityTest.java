@@ -21,19 +21,38 @@ class CardinalityTest {
     private final IPlugin<Dopler> plugin = new DoplerPluginImpl();
 
     @ParameterizedTest
-    @CsvSource({"1:1, alternative", "1:3, or", "1:4, or", "0:1, [0..1]", "0:2, [0..2]", "0:3, [0..3]", "0:4, [0..3]",
-            "1:2, [1..2]", "2:2, [2..2]", "2:3, [2..3]", "3:3, [3..3]"})
+    @CsvSource({
+        "1:1, alternative",
+        "1:3, or",
+        "1:4, or",
+        "0:1, [0..1]",
+        "0:2, [0..2]",
+        "0:3, [0..3]",
+        "0:4, [0..3]",
+        "1:2, [1..2]",
+        "2:2, [2..2]",
+        "2:3, [2..3]",
+        "3:3, [3..3]"
+    })
     void enumerationToGroup(String cardinality, String group) throws Exception {
         String decision = "Extras;Which Extras?;Enumeration;A | B | C;" + cardinality + ";;true";
-        Assertions.assertEquals("features STANDARD_MODEL_NAME " + group + " A B C",
-                toText(toUvl(HEADER + decision, STRATEGY.ONE_WAY)));
-        Assertions.assertEquals("features Extras " + group + " A B C",
-                toText(toUvl(HEADER + decision, STRATEGY.ROUNDTRIP)));
+        Assertions.assertEquals(
+                "features STANDARD_MODEL_NAME " + group + " A B C", toText(toUvl(HEADER + decision, STRATEGY.ONE_WAY)));
+        Assertions.assertEquals(
+                "features Extras " + group + " A B C", toText(toUvl(HEADER + decision, STRATEGY.ROUNDTRIP)));
     }
 
     @ParameterizedTest
-    @CsvSource({"alternative, 1:1", "or, 1:3", "[0..1], 0:1", "[0..2], 0:2", "[1..2], 1:2", "[2], 2:2", "[1..5], 1:3",
-            "[2..5], 2:3"})
+    @CsvSource({
+        "alternative, 1:1",
+        "or, 1:3",
+        "[0..1], 0:1",
+        "[0..2], 0:2",
+        "[1..2], 1:2",
+        "[2], 2:2",
+        "[1..5], 1:3",
+        "[2..5], 2:3"
+    })
     void groupToEnumeration(String group, String cardinality) throws Exception {
         for (STRATEGY strategy : STRATEGY.values()) {
             String csv = toCsv("features\n\tCar\n\t\t" + group + "\n\t\t\tA\n\t\t\tB\n\t\t\tC\n", strategy);
@@ -66,8 +85,8 @@ class CardinalityTest {
         Assertions.assertTrue(csv.contains(";String;;;;Car.C"), csv);
 
         String back = toText(toUvl(csv, STRATEGY.ONE_WAY));
-        Assertions.assertEquals("features STANDARD_MODEL_NAME [0..2] A optional D B [0..1] E F String C " +
-                "constraints D => B", back);
+        Assertions.assertEquals(
+                "features STANDARD_MODEL_NAME [0..2] A optional D B [0..1] E F String C " + "constraints D => B", back);
     }
 
     @Test

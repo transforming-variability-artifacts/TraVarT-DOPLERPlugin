@@ -20,5 +20,10 @@ transforms DOPLER decision models to UVL and back.
 
 ## Contributing
 
-Pull requests and issues are welcome. Please run `mvn verify` before you open a pull request.
+Pull requests and issues are welcome. Before you open a pull request, please:
+
+1. Format the code with `mvn spotless:apply` (Java 25, it does not work with Java 27 yet).
+2. Check names and Javadoc with `mvn checkstyle:check`.
+3. Run the tests with `mvn verify`.
+
 Some tests fail at the moment, because the UVL library writes `!(A)` instead of `!A`. Your change should not add new failures.

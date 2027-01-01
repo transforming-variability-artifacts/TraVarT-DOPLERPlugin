@@ -22,7 +22,6 @@ import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.NotConstraint;
 import de.vill.model.constraint.OrConstraint;
 import de.vill.model.constraint.ParenthesisConstraint;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -101,8 +100,9 @@ public final class ImpliedFeatures {
         if (result.isTrue() || condition.isFalse()) {
             return true;
         }
-        return !result.isFalse() && isSelected(result.constraint(),
-                condition.isTrue() ? Set.of() : findSelected(condition.constraint()));
+        return !result.isFalse()
+                && isSelected(
+                        result.constraint(), condition.isTrue() ? Set.of() : findSelected(condition.constraint()));
     }
 
     /** Finds the names of the features in a constraint that must be selected, and of all features above them. */
@@ -124,7 +124,7 @@ public final class ImpliedFeatures {
             }
             case NotConstraint not -> selected.addAll(findSelectedIfFalse(not.getContent()));
             default -> {
-                //No feature must be selected
+                // No feature must be selected
             }
         }
         return selected;
@@ -142,7 +142,7 @@ public final class ImpliedFeatures {
                 and.getChildren().forEach(child -> selected.retainAll(findSelectedIfFalse(child)));
             }
             default -> {
-                //No feature must be selected
+                // No feature must be selected
             }
         }
         return selected;
@@ -166,7 +166,7 @@ public final class ImpliedFeatures {
         Feature current = feature;
         while (!selected.contains(current.getFeatureName())) {
             if (null == current.getParentGroup()) {
-                return true; //The root is always selected
+                return true; // The root is always selected
             }
             if (!isMandatory(current.getParentGroup())) {
                 return false;

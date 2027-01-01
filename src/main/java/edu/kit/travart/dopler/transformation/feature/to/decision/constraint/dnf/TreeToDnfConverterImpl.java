@@ -18,7 +18,6 @@ package edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.ParenthesisConstraint;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.rule.DnfRule;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -27,6 +26,7 @@ public class TreeToDnfConverterImpl implements TreeToDnfConverter {
 
     /** Saves the rules that are needed to convert a logical formula into DNF. */
     private final List<DnfRule> dnfRules;
+
     private final UnwantedConstraintsReplacer unwantedConstraintsReplacer;
     private final DnfSimplifier dnfSimplifier;
 
@@ -37,8 +37,10 @@ public class TreeToDnfConverterImpl implements TreeToDnfConverter {
      * @param dnfSimplifier               {@link DnfSimplifier}
      * @param dnfRules                    {@link List} of {@link DnfRule}s
      */
-    public TreeToDnfConverterImpl(UnwantedConstraintsReplacer unwantedConstraintsReplacer, DnfSimplifier dnfSimplifier,
-                                  List<DnfRule> dnfRules) {
+    public TreeToDnfConverterImpl(
+            UnwantedConstraintsReplacer unwantedConstraintsReplacer,
+            DnfSimplifier dnfSimplifier,
+            List<DnfRule> dnfRules) {
         this.dnfRules = List.copyOf(dnfRules);
         this.unwantedConstraintsReplacer = unwantedConstraintsReplacer;
         this.dnfSimplifier = dnfSimplifier;
@@ -90,6 +92,10 @@ public class TreeToDnfConverterImpl implements TreeToDnfConverter {
 
     /** Calculate the depth of the given constraint. */
     private int getDepth(Constraint constraint) {
-        return 1 + constraint.getConstraintSubParts().stream().mapToInt(this::getDepth).max().orElse(1);
+        return 1
+                + constraint.getConstraintSubParts().stream()
+                        .mapToInt(this::getDepth)
+                        .max()
+                        .orElse(1);
     }
 }

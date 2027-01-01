@@ -15,21 +15,20 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.decision.to.feature;
 
+import static de.vill.model.Group.GroupType.ALTERNATIVE;
+import static de.vill.model.Group.GroupType.MANDATORY;
+import static de.vill.model.Group.GroupType.OPTIONAL;
+
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.model.Feature;
 import de.vill.model.Group;
 import de.vill.util.Util;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
-import static de.vill.model.Group.GroupType.ALTERNATIVE;
-import static de.vill.model.Group.GroupType.MANDATORY;
-import static de.vill.model.Group.GroupType.OPTIONAL;
 
 /** Implementation of {@link TreeBeautifier} */
 public class TreeBeautifierImpl implements TreeBeautifier {
@@ -75,15 +74,16 @@ public class TreeBeautifierImpl implements TreeBeautifier {
     }
 
     private static void groupFeaturesTogether(Feature feature) {
-        //Only mandatory and optional features can be grouped together
+        // Only mandatory and optional features can be grouped together
         List<Group> groups = feature.getChildren().stream()
-                .filter(child -> MANDATORY == child.GROUPTYPE || OPTIONAL == child.GROUPTYPE).toList();
+                .filter(child -> MANDATORY == child.GROUPTYPE || OPTIONAL == child.GROUPTYPE)
+                .toList();
 
-        //Remove existing mandatory and optional groups
+        // Remove existing mandatory and optional groups
         groups.forEach(group -> removeGroup(feature.getChildren(), group));
         groups.forEach(group -> group.setParentFeature(null));
 
-        //Reconstruct groups
+        // Reconstruct groups
         Map<Group.GroupType, List<Feature>> groupTypesWithFeatures = new LinkedHashMap<>();
         groupTypesWithFeatures.put(MANDATORY, new ArrayList<>());
         groupTypesWithFeatures.put(OPTIONAL, new ArrayList<>());
@@ -91,7 +91,7 @@ public class TreeBeautifierImpl implements TreeBeautifier {
             groupTypesWithFeatures.get(group.GROUPTYPE).addAll(group.getFeatures());
         }
 
-        //Add groups back to feature
+        // Add groups back to feature
         for (Map.Entry<Group.GroupType, List<Feature>> entry : groupTypesWithFeatures.entrySet()) {
             if (!entry.getValue().isEmpty()) {
                 Group newGroup = new Group(entry.getKey());
@@ -107,8 +107,8 @@ public class TreeBeautifierImpl implements TreeBeautifier {
      * the root of a feature model is always selected.
      */
     private static Feature removeStandardRoot(Feature rootFeature) {
-        boolean isStandardRoot = null == rootFeature.getParentGroup() &&
-                rootFeature.getFeatureName().equals(STANDARD_MODEL_NAME);
+        boolean isStandardRoot = null == rootFeature.getParentGroup()
+                && rootFeature.getFeatureName().equals(STANDARD_MODEL_NAME);
         if (!isStandardRoot || 1 != rootFeature.getChildren().size()) {
             return rootFeature;
         }
@@ -141,8 +141,8 @@ public class TreeBeautifierImpl implements TreeBeautifier {
         }
     }
 
-    private void beautifyRecursively(Feature root, Feature feature, DecisionFeatures features,
-                                     IModelTransformer.STRATEGY strategy) {
+    private void beautifyRecursively(
+            Feature root, Feature feature, DecisionFeatures features, IModelTransformer.STRATEGY strategy) {
         if (IModelTransformer.STRATEGY.ONE_WAY == strategy) {
             replaceSingleAlternativeWithMandatoryGroups(feature);
             simplifyTypeFeatures(root, feature, features);
@@ -150,20 +150,21 @@ public class TreeBeautifierImpl implements TreeBeautifier {
         }
         groupFeaturesTogether(feature);
 
-        //Recursively beautify children
+        // Recursively beautify children
         for (Group group : new ArrayList<>(feature.getChildren())) {
             for (Feature childFeature : new ArrayList<>(group.getFeatures())) {
                 beautifyRecursively(root, childFeature, features, strategy);
             }
         }
 
-        //Sort features in groups
+        // Sort features in groups
         feature.getChildren()
                 .forEach(group -> sort(group.getFeatures(), Comparator.comparing(Feature::getFeatureName)));
 
-        //Sort groups
-        sort(feature.getChildren(), Comparator.comparing(TreeBeautifierImpl::getSortKey)
-                .thenComparing(group -> group.toString(true, "")));
+        // Sort groups
+        sort(
+                feature.getChildren(),
+                Comparator.comparing(TreeBeautifierImpl::getSortKey).thenComparing(group -> group.toString(true, "")));
     }
 
     /**
@@ -183,8 +184,10 @@ public class TreeBeautifierImpl implements TreeBeautifier {
      */
     private static String getSortKey(Group group) {
         String type = group.toString(true, "").lines().findFirst().orElse("");
-        String firstFeature = group.getFeatures().stream().findFirst()
-                .map(first -> Util.addNecessaryQuotes(first.getFeatureName() + "_")).orElse("");
+        String firstFeature = group.getFeatures().stream()
+                .findFirst()
+                .map(first -> Util.addNecessaryQuotes(first.getFeatureName() + "_"))
+                .orElse("");
         return type + " " + firstFeature;
     }
 
@@ -205,7 +208,7 @@ public class TreeBeautifierImpl implements TreeBeautifier {
         List<Group> groups = feature.getChildren();
         for (Group group : new ArrayList<>(groups)) {
 
-            //We need a mandatory group with a single child
+            // We need a mandatory group with a single child
             if (MANDATORY != group.GROUPTYPE || 1 != group.getFeatures().size()) {
                 continue;
             }
@@ -213,13 +216,16 @@ public class TreeBeautifierImpl implements TreeBeautifier {
             Feature first = group.getFeatures().getFirst();
             Group parentGroup = feature.getParentGroup();
 
-            //child feature should have a type and the 'feature' should have a parent, but no type, because it is deleted
-            if (null == first.getFeatureType() || null != feature.getFeatureType() || null == parentGroup ||
-                    MANDATORY == parentGroup.GROUPTYPE) {
+            // child feature should have a type and the 'feature' should have a parent, but no type, because it is
+            // deleted
+            if (null == first.getFeatureType()
+                    || null != feature.getFeatureType()
+                    || null == parentGroup
+                    || MANDATORY == parentGroup.GROUPTYPE) {
                 continue;
             }
 
-            //Put 'first' at the position of 'feature'. 'feature' is deleted.
+            // Put 'first' at the position of 'feature'. 'feature' is deleted.
             parentGroup.getFeatures().remove(feature);
             parentGroup.getFeatures().add(first);
             first.setParentGroup(parentGroup);
@@ -227,10 +233,10 @@ public class TreeBeautifierImpl implements TreeBeautifier {
             first.getChildren().addAll(groups);
             features.replaceFeature(feature, first);
 
-            //Beautify here because the feature is put up in the tree
+            // Beautify here because the feature is put up in the tree
             beautifyRecursively(root, first, features, IModelTransformer.STRATEGY.ONE_WAY);
 
-            //'feature' can only be replaced once. All its other groups are now below 'first'.
+            // 'feature' can only be replaced once. All its other groups are now below 'first'.
             return;
         }
     }

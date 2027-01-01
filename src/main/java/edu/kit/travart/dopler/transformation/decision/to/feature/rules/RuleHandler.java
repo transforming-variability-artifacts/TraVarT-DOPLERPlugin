@@ -20,7 +20,6 @@ import de.vill.model.constraint.Constraint;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 import edu.kit.travart.dopler.transformation.decision.to.feature.OwnedRule;
-
 import java.util.List;
 
 /**

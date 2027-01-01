@@ -40,6 +40,9 @@ jobs:
         java-version: '25'
         distribution: 'temurin'
         cache: maven
+    - name: Check format, names and Javadoc
+      run: mvn -B spotless:check checkstyle:check
+      working-directory: plugin
     - name: Install TraVarT core
       run: mvn -B install -DskipTests
       working-directory: core

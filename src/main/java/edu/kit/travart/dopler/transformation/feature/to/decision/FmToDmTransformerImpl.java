@@ -15,6 +15,9 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.feature.to.decision;
 
+import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY.ONE_WAY;
+import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY.ROUNDTRIP;
+
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
@@ -26,11 +29,7 @@ import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 import edu.kit.travart.dopler.transformation.util.FeatureIds;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
-
 import java.util.LinkedHashSet;
-
-import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY.ONE_WAY;
-import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY.ROUNDTRIP;
 
 /** Implementation of {@link FmToDmTransformer} */
 public class FmToDmTransformerImpl implements FmToDmTransformer {
@@ -50,9 +49,12 @@ public class FmToDmTransformerImpl implements FmToDmTransformer {
      * @param featureFinder          {@link FeatureFinder}
      * @param nameHandler            {@link DecisionNameHandler}
      */
-    public FmToDmTransformerImpl(FeatureAndGroupHandler featureAndGroupHandler, ConstraintHandler constraintHandler,
-                                 AttributeHandler attributeHandler, FeatureFinder featureFinder,
-                                 DecisionNameHandler nameHandler) {
+    public FmToDmTransformerImpl(
+            FeatureAndGroupHandler featureAndGroupHandler,
+            ConstraintHandler constraintHandler,
+            AttributeHandler attributeHandler,
+            FeatureFinder featureFinder,
+            DecisionNameHandler nameHandler) {
         this.featureAndGroupHandler = featureAndGroupHandler;
         this.constraintHandler = constraintHandler;
         this.attributeHandler = attributeHandler;
@@ -73,10 +75,10 @@ public class FmToDmTransformerImpl implements FmToDmTransformer {
 
         Feature rootFeature = featureModel.getRootFeature();
         if (ONE_WAY == level) {
-            //Do not keep root feature
+            // Do not keep root feature
             featureAndGroupHandler.handleFeature(featureModel, decisionModel, rootFeature, ONE_WAY);
         } else if (ROUNDTRIP == level) {
-            //Keep root feature in DM
+            // Keep root feature in DM
             Group group = new Group(Group.GroupType.MANDATORY);
             group.getFeatures().add(rootFeature);
             featureAndGroupHandler.handleGroup(featureModel, decisionModel, group, ROUNDTRIP);

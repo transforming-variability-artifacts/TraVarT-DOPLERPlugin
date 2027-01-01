@@ -30,13 +30,12 @@ import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.DnfToTreeConverter;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.TreeToDnfConverter;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.UnwantedConstraintsReplacer;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 class DnfTest {
 
@@ -109,20 +108,20 @@ class DnfTest {
 
     @Test
     void toDnf9() {
-        Constraint given = new NotConstraint(
-                new EquivalenceConstraint(new ImplicationConstraint(new AndConstraint(A, B), B),
-                        new OrConstraint(C, A)));
+        Constraint given = new NotConstraint(new EquivalenceConstraint(
+                new ImplicationConstraint(new AndConstraint(A, B), B), new OrConstraint(C, A)));
         assertDnf("!A & !C", given);
     }
 
     @Test
     void toDnf10() {
-        Constraint given = new AndConstraint(new OrConstraint(
-                new ImplicationConstraint(new NotConstraint(A), new AndConstraint(new NotConstraint(B), C)),
-                new NotConstraint(G)),
+        Constraint given = new AndConstraint(
+                new OrConstraint(
+                        new ImplicationConstraint(new NotConstraint(A), new AndConstraint(new NotConstraint(B), C)),
+                        new NotConstraint(G)),
                 new NotConstraint(new EquivalenceConstraint(new ImplicationConstraint(D, E), new OrConstraint(O, G))));
-        String expected = "(!D & !G & !O) | (!G & !O & E) | (!E & !G & D & O) | (!E & A & D & O) | (!E & A & D & G) " +
-                "| (!B & !E & C & D & O) | (!B & !E & C & D & G)";
+        String expected = "(!D & !G & !O) | (!G & !O & E) | (!E & !G & D & O) | (!E & A & D & O) | (!E & A & D & G) "
+                + "| (!B & !E & C & D & O) | (!B & !E & C & D & G)";
         assertDnf(expected, given);
     }
 
@@ -136,7 +135,7 @@ class DnfTest {
 
     @Test
     void testReplace2() {
-        //A <=> B
+        // A <=> B
         Constraint givenConstraint = new EquivalenceConstraint(A, B);
         Constraint real = replacer.replaceUnwantedConstraints(givenConstraint);
         Assertions.assertEquals("(!A | B) & (!B | A)", real.toString());
@@ -144,51 +143,56 @@ class DnfTest {
 
     @Test
     void testReplace3() {
-        //(A => B) => (C => D)
+        // (A => B) => (C => D)
         Constraint givenConstraint =
                 new ImplicationConstraint(new ImplicationConstraint(A, B), new ImplicationConstraint(C, D));
         Constraint real = replacer.replaceUnwantedConstraints(givenConstraint);
-        Constraint expected = new OrConstraint((new NotConstraint(new OrConstraint(new NotConstraint(A), B))),
+        Constraint expected = new OrConstraint(
+                (new NotConstraint(new OrConstraint(new NotConstraint(A), B))),
                 new OrConstraint(new NotConstraint(C), D));
         Assertions.assertEquals(expected, real);
     }
 
     @Test
     void testReplace4() {
-        //(A => B) => (C => D)
+        // (A => B) => (C => D)
         Constraint givenConstraint =
                 new AndConstraint(new EquivalenceConstraint(A, B), new EquivalenceConstraint(B, C));
         Constraint real = replacer.replaceUnwantedConstraints(givenConstraint);
         Constraint expected = new AndConstraint(
                 new AndConstraint(new OrConstraint(new NotConstraint(A), B), new OrConstraint(new NotConstraint(B), A)),
-                new AndConstraint(new OrConstraint(new NotConstraint(B), C),
-                        new OrConstraint(new NotConstraint(C), B)));
+                new AndConstraint(
+                        new OrConstraint(new NotConstraint(B), C), new OrConstraint(new NotConstraint(C), B)));
 
         Assertions.assertEquals(expected, real);
     }
 
     @Test
     void testReplace5() {
-        //(A => B) & (A => B)
-        Constraint given = new AndConstraint(new ParenthesisConstraint(new ImplicationConstraint(A, B)),
+        // (A => B) & (A => B)
+        Constraint given = new AndConstraint(
+                new ParenthesisConstraint(new ImplicationConstraint(A, B)),
                 new ParenthesisConstraint(new ImplicationConstraint(A, C)));
-        Assertions.assertEquals("((!(A) | B) & (!(A) | C))",
-                constraintToString(replacer.replaceUnwantedConstraints(given)));
+        Assertions.assertEquals(
+                "((!(A) | B) & (!(A) | C))", constraintToString(replacer.replaceUnwantedConstraints(given)));
     }
 
     @Test
     void testReplace6() {
-        //(Changeover2 => Rocker1_1) & (Changeover2 => Rocker1_2)
+        // (Changeover2 => Rocker1_1) & (Changeover2 => Rocker1_2)
         Constraint given = new AndConstraint(
-                new ImplicationConstraint(TraVarTUtils.createLiteral("Changeover2"), TraVarTUtils.createLiteral("Rocker1_1")),
-                new ImplicationConstraint(TraVarTUtils.createLiteral("Changeover2"), TraVarTUtils.createLiteral("Rocker1_2")));
-        Assertions.assertEquals("((!(Changeover2) | Rocker1_1) & (!(Changeover2) | Rocker1_2))",
+                new ImplicationConstraint(
+                        TraVarTUtils.createLiteral("Changeover2"), TraVarTUtils.createLiteral("Rocker1_1")),
+                new ImplicationConstraint(
+                        TraVarTUtils.createLiteral("Changeover2"), TraVarTUtils.createLiteral("Rocker1_2")));
+        Assertions.assertEquals(
+                "((!(Changeover2) | Rocker1_1) & (!(Changeover2) | Rocker1_2))",
                 constraintToString(replacer.replaceUnwantedConstraints(given)));
     }
 
     @Test
     void testThreePartsAreKept() {
-        //!(A | B | C), the parts are in one constraint and not nested
+        // !(A | B | C), the parts are in one constraint and not nested
         assertLiterals("!A & !B & !C", " & ", new NotConstraint(new OrConstraint(A, B, C)));
         assertLiterals("A | B | C", " | ", new OrConstraint(A, B, C));
         assertLiterals("A & B & C", " & ", new AndConstraint(A, B, C));
@@ -196,8 +200,10 @@ class DnfTest {
 
     /** Compares the literals of a DNF that uses only one operator. The order of the literals does not matter. */
     private void assertLiterals(String expected, String operator, Constraint given) {
-        String dnf = constraintToStringDnf(dnfToTreeConverter.createDnfFromList(treeToDnfConverter.convertToDnf(given)));
-        Assertions.assertEquals(expected,
+        String dnf =
+                constraintToStringDnf(dnfToTreeConverter.createDnfFromList(treeToDnfConverter.convertToDnf(given)));
+        Assertions.assertEquals(
+                expected,
                 Arrays.stream(dnf.split(Pattern.quote(operator))).sorted().collect(Collectors.joining(operator)));
     }
 
@@ -209,7 +215,8 @@ class DnfTest {
         Function<String, String> sanitise =
                 s -> s.replace(" ", "").replace("|", " | ").replace("(", "").replace(")", "");
 
-        String message = String.format("""
+        String message = String.format(
+                """
 
                         Given:
                         %s
@@ -220,7 +227,9 @@ class DnfTest {
                         Expected:
                         %s
 
-                        """, constraintToString(given).replace("!", "~"), dnfToString(dnf).replace("!", "~"),
+                        """,
+                constraintToString(given).replace("!", "~"),
+                dnfToString(dnf).replace("!", "~"),
                 expected.replace("!", "~"));
 
         Assertions.assertEquals(sanitise.apply(expected), sanitise.apply(realString), message);
@@ -233,10 +242,14 @@ class DnfTest {
 
     private String constraintToStringDnf(Constraint constraint) {
         return switch (constraint) {
-            case AndConstraint andConstraint -> andConstraint.getConstraintSubParts().stream()
-                    .map(this::constraintToStringDnf).collect(Collectors.joining(" & "));
-            case OrConstraint orConstraint -> orConstraint.getConstraintSubParts().stream()
-                    .map(this::constraintToStringDnf).collect(Collectors.joining(" | "));
+            case AndConstraint andConstraint ->
+                andConstraint.getConstraintSubParts().stream()
+                        .map(this::constraintToStringDnf)
+                        .collect(Collectors.joining(" & "));
+            case OrConstraint orConstraint ->
+                orConstraint.getConstraintSubParts().stream()
+                        .map(this::constraintToStringDnf)
+                        .collect(Collectors.joining(" | "));
             case NotConstraint notConstraint -> String.format("!%s", constraintToStringDnf(notConstraint.getContent()));
             case LiteralConstraint ignored -> constraint.toString();
             case ExpressionConstraint ignored -> constraint.toString();
@@ -246,16 +259,24 @@ class DnfTest {
 
     private String constraintToString(Constraint constraint) {
         return switch (constraint) {
-            case AndConstraint andConstraint -> andConstraint.getConstraintSubParts().stream()
-                    .map(this::constraintToString).collect(Collectors.joining(" & ", "(", ")"));
-            case OrConstraint orConstraint -> orConstraint.getConstraintSubParts().stream()
-                    .map(this::constraintToString).collect(Collectors.joining(" | ", "(", ")"));
+            case AndConstraint andConstraint ->
+                andConstraint.getConstraintSubParts().stream()
+                        .map(this::constraintToString)
+                        .collect(Collectors.joining(" & ", "(", ")"));
+            case OrConstraint orConstraint ->
+                orConstraint.getConstraintSubParts().stream()
+                        .map(this::constraintToString)
+                        .collect(Collectors.joining(" | ", "(", ")"));
             case ImplicationConstraint implicationConstraint ->
-                    String.format("(%s -> %s)", constraintToString(implicationConstraint.getLeft()),
-                            constraintToString(implicationConstraint.getRight()));
+                String.format(
+                        "(%s -> %s)",
+                        constraintToString(implicationConstraint.getLeft()),
+                        constraintToString(implicationConstraint.getRight()));
             case EquivalenceConstraint equivalenceConstraint ->
-                    String.format("(%s <-> %s)", constraintToString(equivalenceConstraint.getLeft()),
-                            constraintToString(equivalenceConstraint.getRight()));
+                String.format(
+                        "(%s <-> %s)",
+                        constraintToString(equivalenceConstraint.getLeft()),
+                        constraintToString(equivalenceConstraint.getRight()));
             case NotConstraint notConstraint -> String.format("!(%s)", constraintToString(notConstraint.getContent()));
             case LiteralConstraint ignored -> constraint.toString();
             case ExpressionConstraint ignored -> constraint.toString();

@@ -19,7 +19,6 @@ import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import de.vill.model.Group;
 import de.vill.model.constraint.LiteralConstraint;
-
 import java.util.Collection;
 import java.util.Optional;
 
@@ -53,8 +52,8 @@ public interface FeatureFinder {
      * @return Optional containing nothing if there is no non-mandatory parent or containing the non-mandatory parent as
      * a {@link LiteralConstraint} if one was found
      */
-    Optional<LiteralConstraint> findFirstNonMandatoryParent(IndexedFeatureModel featureModel,
-                                                            LiteralConstraint literalConstraint);
+    Optional<LiteralConstraint> findFirstNonMandatoryParent(
+            IndexedFeatureModel featureModel, LiteralConstraint literalConstraint);
 
     /**
      * Finds a {@link Feature} with the given name inside a collection of {@link Feature}s.

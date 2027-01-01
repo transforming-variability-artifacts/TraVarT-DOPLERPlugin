@@ -22,7 +22,6 @@ import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.decisions.NumberDecision;
 import edu.kit.travart.dopler.transformation.util.DecisionProperty;
-
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,14 +38,21 @@ public class MetadataCreatorImpl implements MetadataCreator {
     }
 
     private void addMetadata(Feature feature, IDecision<?> decision, int position) {
-        addString(feature, DecisionProperty.VISIBILITY, decision.getVisibilityCondition().toString());
+        addString(
+                feature,
+                DecisionProperty.VISIBILITY,
+                decision.getVisibilityCondition().toString());
         addAttribute(feature, DecisionProperty.POSITION, position);
-        addString(feature, DecisionProperty.ID,
+        addString(
+                feature,
+                DecisionProperty.ID,
                 feature.getFeatureName().equals(decision.getDisplayId()) ? "" : decision.getDisplayId());
         addString(feature, DecisionProperty.QUESTION, decision.getQuestion());
         addString(feature, DecisionProperty.RANGE, createRange(decision));
         addString(feature, DecisionProperty.CARDINALITY, createCardinality(decision));
-        addString(feature, DecisionProperty.RULES,
+        addString(
+                feature,
+                DecisionProperty.RULES,
                 decision.getRules().stream().map(Object::toString).collect(Collectors.joining()));
     }
 
@@ -64,16 +70,19 @@ public class MetadataCreatorImpl implements MetadataCreator {
 
     private String createRange(IDecision<?> decision) {
         return switch (decision) {
-            case EnumerationDecision enumeration -> enumeration.getEnumeration().getEnumerationLiterals().stream()
-                    .map(EnumerationLiteral::getValue).collect(Collectors.joining(" | "));
-            case NumberDecision number -> number.getRanges().stream()
-                    .map(NumberRange::toString).collect(Collectors.joining(" | "));
+            case EnumerationDecision enumeration ->
+                enumeration.getEnumeration().getEnumerationLiterals().stream()
+                        .map(EnumerationLiteral::getValue)
+                        .collect(Collectors.joining(" | "));
+            case NumberDecision number ->
+                number.getRanges().stream().map(NumberRange::toString).collect(Collectors.joining(" | "));
             default -> "";
         };
     }
 
     private String createCardinality(IDecision<?> decision) {
-        return decision instanceof EnumerationDecision enumeration ?
-                enumeration.getMinCardinality() + ":" + enumeration.getMaxCardinality() : "";
+        return decision instanceof EnumerationDecision enumeration
+                ? enumeration.getMinCardinality() + ":" + enumeration.getMaxCardinality()
+                : "";
     }
 }

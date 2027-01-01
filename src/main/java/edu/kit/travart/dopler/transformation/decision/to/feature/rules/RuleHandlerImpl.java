@@ -26,7 +26,6 @@ import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.decisions.NumberDecision;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 import edu.kit.travart.dopler.transformation.decision.to.feature.OwnedRule;
-
 import java.util.Comparator;
 import java.util.List;
 
@@ -44,8 +43,8 @@ public class RuleHandlerImpl implements RuleHandler {
      * @param actionHandler     {@link ActionHandler}
      * @param comparisonHandler {@link ComparisonHandler}
      */
-    public RuleHandlerImpl(ConditionHandler conditionHandler, ActionHandler actionHandler,
-                           ComparisonHandler comparisonHandler) {
+    public RuleHandlerImpl(
+            ConditionHandler conditionHandler, ActionHandler actionHandler, ComparisonHandler comparisonHandler) {
         this.conditionHandler = conditionHandler;
         this.actionHandler = actionHandler;
         this.comparisonHandler = comparisonHandler;
@@ -65,7 +64,7 @@ public class RuleHandlerImpl implements RuleHandler {
             }
         }
 
-        //Sort constraints
+        // Sort constraints
         featureModel.getOwnConstraints().sort(Comparator.comparing(constraint -> constraint.toString(true, "")));
     }
 
@@ -75,20 +74,22 @@ public class RuleHandlerImpl implements RuleHandler {
             return;
         }
 
-        Condition right = actionHandler.createRight(featureModel, features, ownedRule.rule().getActions());
+        Condition right = actionHandler.createRight(
+                featureModel, features, ownedRule.rule().getActions());
         if (left.isTrue() && right.isFalse()) {
-            //The model has no configuration. UVL has no constraint that is always false.
+            // The model has no configuration. UVL has no constraint that is always false.
             right = createRootCondition(featureModel).not();
         }
         if (features.isImplied(left, right)) {
-            return; //The tree already guarantees it
+            return; // The tree already guarantees it
         }
         // constraint: 'left -> right', or only 'right' if the rule always has an effect
         addImplication(featureModel, left, right);
     }
 
     private Condition createRootCondition(FeatureModel featureModel) {
-        return new Condition(TraVarTUtils.createLiteral(featureModel.getRootFeature().getFeatureName()));
+        return new Condition(
+                TraVarTUtils.createLiteral(featureModel.getRootFeature().getFeatureName()));
     }
 
     private Condition createFeatureCondition(DecisionFeatures features, IDecision<?> decision) {
@@ -100,8 +101,9 @@ public class RuleHandlerImpl implements RuleHandler {
     private void handleVisibility(FeatureModel featureModel, DecisionFeatures features, IDecision<?> decision) {
         Condition feature = createFeatureCondition(features, decision);
         Condition allowed = conditionHandler.handleReasons(features, decision, true);
-        Condition required = decision instanceof BooleanDecision ? new Condition(false) :
-                conditionHandler.handleReasons(features, decision, false);
+        Condition required = decision instanceof BooleanDecision
+                ? new Condition(false)
+                : conditionHandler.handleReasons(features, decision, false);
 
         if (!allowed.isTrue() && !allowed.isFalse() && allowed.hasSameConstraint(required)) {
             addConstraint(featureModel, new EquivalenceConstraint(feature.constraint(), allowed.constraint()));
@@ -127,7 +129,7 @@ public class RuleHandlerImpl implements RuleHandler {
     private void addConstraint(FeatureModel featureModel, Constraint newConstraint) {
         // Check if constraint already exists before adding
         boolean constraintExists = featureModel.getOwnConstraints().stream()
-            .anyMatch(existingConstraint -> existingConstraint.equals(newConstraint));
+                .anyMatch(existingConstraint -> existingConstraint.equals(newConstraint));
         if (!constraintExists) {
             featureModel.getOwnConstraints().add(newConstraint);
         }

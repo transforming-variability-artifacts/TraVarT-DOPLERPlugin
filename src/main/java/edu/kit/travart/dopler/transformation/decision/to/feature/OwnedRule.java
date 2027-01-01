@@ -48,8 +48,8 @@ public record OwnedRule(IDecision<?> owner, Rule rule) {
     }
 
     private boolean selects(IAction action, IDecision<?> decision) {
-        return action instanceof Enforce enforce &&
-                decision.getDisplayId().equals(enforce.getDecision().getDisplayId()) &&
-                !Boolean.FALSE.equals(enforce.getValue().getValue());
+        return action instanceof Enforce enforce
+                && decision.getDisplayId().equals(enforce.getDecision().getDisplayId())
+                && !Boolean.FALSE.equals(enforce.getValue().getValue());
     }
 }

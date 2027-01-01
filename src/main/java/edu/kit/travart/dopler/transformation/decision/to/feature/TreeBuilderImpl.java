@@ -15,6 +15,12 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.decision.to.feature;
 
+import static de.vill.model.Group.GroupType.ALTERNATIVE;
+import static de.vill.model.Group.GroupType.GROUP_CARDINALITY;
+import static de.vill.model.Group.GroupType.MANDATORY;
+import static de.vill.model.Group.GroupType.OPTIONAL;
+import static de.vill.model.Group.GroupType.OR;
+
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.model.Cardinality;
 import de.vill.model.Feature;
@@ -32,7 +38,6 @@ import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ConditionHandler;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ImpliedFeatures;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -42,12 +47,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
-import static de.vill.model.Group.GroupType.ALTERNATIVE;
-import static de.vill.model.Group.GroupType.GROUP_CARDINALITY;
-import static de.vill.model.Group.GroupType.MANDATORY;
-import static de.vill.model.Group.GroupType.OPTIONAL;
-import static de.vill.model.Group.GroupType.OR;
 
 /** Implementation of {@link TreeBuilder} */
 public class TreeBuilderImpl implements TreeBuilder {
@@ -64,16 +63,16 @@ public class TreeBuilderImpl implements TreeBuilder {
      * @param attributeHandler {@link AttributeCreator}
      * @param conditionHandler {@link ConditionHandler}
      */
-    public TreeBuilderImpl(ParentFinder parentFinder, AttributeCreator attributeHandler,
-                           ConditionHandler conditionHandler) {
+    public TreeBuilderImpl(
+            ParentFinder parentFinder, AttributeCreator attributeHandler, ConditionHandler conditionHandler) {
         this.parentFinder = parentFinder;
         this.attributeHandler = attributeHandler;
         this.conditionHandler = conditionHandler;
     }
 
     @Override
-    public FeatureTree buildTree(List<IDecision<?>> allDecisions, List<IAction> allActions,
-                                 IModelTransformer.STRATEGY strategy) {
+    public FeatureTree buildTree(
+            List<IDecision<?>> allDecisions, List<IAction> allActions, IModelTransformer.STRATEGY strategy) {
         Feature rootFeature = new Feature(TreeBeautifier.STANDARD_MODEL_NAME);
 
         List<IDecision<?>> attributeDecisions = filterAttributeDecisions(allDecisions);
@@ -82,35 +81,35 @@ public class TreeBuilderImpl implements TreeBuilder {
         DecisionFeatures features = new DecisionFeatures(allDecisions);
         ValueNames valueNames = new ValueNames(allDecisions, strategy, parentFinder, features);
 
-        //Group the decisions by their type
+        // Group the decisions by their type
         List<BooleanDecision> booleanDecisions = filterDecisions(allDecisions, BooleanDecision.class);
         List<EnumerationDecision> enumerationDecisions = filterDecisions(allDecisions, EnumerationDecision.class);
         List<NumberDecision> numberDecisions = filterDecisions(allDecisions, NumberDecision.class);
         List<StringDecision> stringDecisions = filterDecisions(allDecisions, StringDecision.class);
 
-        //Create features from the decisions
+        // Create features from the decisions
         Map<Feature, IExpression> booleanFeatures = createBooleanFeatures(booleanDecisions, features);
         Map<Feature, IExpression> enumFeatures = createEnumFeatures(enumerationDecisions, valueNames, features);
         Map<Feature, IExpression> numberFeatures = createNumberFeatures(numberDecisions, features);
         Map<Feature, IExpression> stringFeatures = createStringFeatures(stringDecisions, features);
 
-        //The allFeatures map has the visibility of each feature
+        // The allFeatures map has the visibility of each feature
         Map<Feature, IExpression> allFeatures = new LinkedHashMap<>();
         allFeatures.putAll(booleanFeatures);
         allFeatures.putAll(enumFeatures);
         allFeatures.putAll(numberFeatures);
         allFeatures.putAll(stringFeatures);
 
-        //Decisions with a visibility such as '!A' are below the root and need a constraint
+        // Decisions with a visibility such as '!A' are below the root and need a constraint
         Set<Feature> conditional = findConditionalFeatures(decisions, features);
 
-        //Link the features together (only top to bottom)
+        // Link the features together (only top to bottom)
         linkBooleanFeatures(features, allFeatures, booleanFeatures.keySet(), rootFeature);
         linkEnumFeatures(features, allFeatures, enumFeatures.keySet(), rootFeature, strategy, conditional);
         linkTypeFeatures(features, allFeatures, numberFeatures.keySet(), rootFeature, conditional);
         linkTypeFeatures(features, allFeatures, stringFeatures.keySet(), rootFeature, conditional);
 
-        //set links from bottom to top
+        // set links from bottom to top
         setBottomToTopLinks(rootFeature);
 
         moveDecisions(decisions, features, rootFeature);
@@ -124,8 +123,10 @@ public class TreeBuilderImpl implements TreeBuilder {
     private Set<Feature> findConditionalFeatures(List<IDecision<?>> decisions, DecisionFeatures features) {
         Set<Feature> conditional = Collections.newSetFromMap(new IdentityHashMap<>());
         for (IDecision<?> decision : decisions) {
-            if (!parentFinder.isParent(decision.getVisibilityCondition()) &&
-                    !conditionHandler.handleReasons(features, decision, false).isTrue()) {
+            if (!parentFinder.isParent(decision.getVisibilityCondition())
+                    && !conditionHandler
+                            .handleReasons(features, decision, false)
+                            .isTrue()) {
                 features.addConditionalDecision(decision);
                 conditional.add(features.findFeature(decision).orElseThrow());
             }
@@ -144,10 +145,12 @@ public class TreeBuilderImpl implements TreeBuilder {
 
         List<IDecision<?>> open = new ArrayList<>();
         for (IDecision<?> decision : decisions) {
-            if (!features.isConditional(decision) && parentFinder.isParent(decision.getVisibilityCondition()) &&
-                    !(decision.getVisibilityCondition() instanceof BooleanLiteralExpression) &&
-                    (!features.findEnforcingRules(decision).isEmpty() ||
-                            !impliedFeatures.contains(findFeaturesInTree(decision, features).getFirst()))) {
+            if (!features.isConditional(decision)
+                    && parentFinder.isParent(decision.getVisibilityCondition())
+                    && !(decision.getVisibilityCondition() instanceof BooleanLiteralExpression)
+                    && (!features.findEnforcingRules(decision).isEmpty()
+                            || !impliedFeatures.contains(
+                                    findFeaturesInTree(decision, features).getFirst()))) {
                 open.add(decision);
                 impliedFeatures.open(findFeaturesInTree(decision, features));
             }
@@ -158,8 +161,8 @@ public class TreeBuilderImpl implements TreeBuilder {
             changed = false;
             for (IDecision<?> decision : List.copyOf(open)) {
                 List<Feature> featuresInTree = findFeaturesInTree(decision, features);
-                if (impliedFeatures.contains(featuresInTree.getFirst()) &&
-                        conditionHandler.isOnlySelectedIfVisible(features, decision)) {
+                if (impliedFeatures.contains(featuresInTree.getFirst())
+                        && conditionHandler.isOnlySelectedIfVisible(features, decision)) {
                     impliedFeatures.close(featuresInTree);
                     open.remove(decision);
                     changed = true;
@@ -176,18 +179,20 @@ public class TreeBuilderImpl implements TreeBuilder {
     /** With one way, only the values of an enumeration decision are in the tree. */
     private List<Feature> findFeaturesInTree(IDecision<?> decision, DecisionFeatures features) {
         Feature feature = features.findFeature(decision).orElseThrow();
-        return null == feature.getParentGroup() && !feature.getChildren().isEmpty() ?
-                feature.getChildren().getFirst().getFeatures() : List.of(feature);
+        return null == feature.getParentGroup() && !feature.getChildren().isEmpty()
+                ? feature.getChildren().getFirst().getFeatures()
+                : List.of(feature);
     }
 
     private void moveToRoot(Feature feature, Feature rootFeature) {
         boolean isInTree = null != feature.getParentGroup();
-        Group group = isInTree ? feature.getParentGroup() : feature.getChildren().getFirst();
+        Group group =
+                isInTree ? feature.getParentGroup() : feature.getChildren().getFirst();
         if (null != group.getParentFeature()) {
             group.getParentFeature().getChildren().removeIf(child -> child == group);
         }
         if (!isInTree) {
-            //With one way, only the group with the values was in the tree. Now it needs the feature of the decision.
+            // With one way, only the group with the values was in the tree. Now it needs the feature of the decision.
             if (feature.getChildren().stream().noneMatch(child -> child == group)) {
                 feature.getChildren().add(group);
             }
@@ -205,9 +210,9 @@ public class TreeBuilderImpl implements TreeBuilder {
     private List<IDecision<?>> filterAttributeDecisions(List<IDecision<?>> allDecisions) {
         List<IDecision<?>> attributeDecisions = new ArrayList<>();
         for (IDecision<?> decision : new ArrayList<>(allDecisions)) {
-            if (ATTRIBUTE_PATTERN.matcher(decision.getDisplayId()).matches() &&
-                    decision.getVisibilityCondition() instanceof BooleanLiteralExpression booleanLiteralExpression &&
-                    !booleanLiteralExpression.getLiteral()) {
+            if (ATTRIBUTE_PATTERN.matcher(decision.getDisplayId()).matches()
+                    && decision.getVisibilityCondition() instanceof BooleanLiteralExpression booleanLiteralExpression
+                    && !booleanLiteralExpression.getLiteral()) {
                 allDecisions.remove(decision);
                 attributeDecisions.add(decision);
             }
@@ -233,26 +238,36 @@ public class TreeBuilderImpl implements TreeBuilder {
         }
     }
 
-    private void linkTypeFeatures(DecisionFeatures features, Map<Feature, IExpression> allFeatures,
-                                  Set<Feature> typeFeatures, Feature rootFeature, Set<Feature> conditional) {
+    private void linkTypeFeatures(
+            DecisionFeatures features,
+            Map<Feature, IExpression> allFeatures,
+            Set<Feature> typeFeatures,
+            Feature rootFeature,
+            Set<Feature> conditional) {
         for (Feature feature : typeFeatures) {
             Group child = new Group(conditional.contains(feature) ? OPTIONAL : MANDATORY);
             child.getFeatures().add(feature);
-            Feature parent = parentFinder.getParentFromVisibility(features, allFeatures.get(feature))
+            Feature parent = parentFinder
+                    .getParentFromVisibility(features, allFeatures.get(feature))
                     .orElse(rootFeature);
             parent.addChildren(child);
         }
     }
 
-    private void linkEnumFeatures(DecisionFeatures features, Map<Feature, IExpression> allFeatures,
-                                  Set<Feature> enumFeatures, Feature rootFeature,
-                                  IModelTransformer.STRATEGY strategy, Set<Feature> conditional) {
+    private void linkEnumFeatures(
+            DecisionFeatures features,
+            Map<Feature, IExpression> allFeatures,
+            Set<Feature> enumFeatures,
+            Feature rootFeature,
+            IModelTransformer.STRATEGY strategy,
+            Set<Feature> conditional) {
         for (Feature feature : enumFeatures) {
-            Feature parent = parentFinder.getParentFromVisibility(features, allFeatures.get(feature))
+            Feature parent = parentFinder
+                    .getParentFromVisibility(features, allFeatures.get(feature))
                     .orElse(rootFeature);
 
             if (conditional.contains(feature)) {
-                //The feature says if the decision is taken, so it stays with both strategies
+                // The feature says if the decision is taken, so it stays with both strategies
                 Group optional = new Group(OPTIONAL);
                 optional.getFeatures().add(feature);
                 parent.addChildren(optional);
@@ -265,7 +280,7 @@ public class TreeBuilderImpl implements TreeBuilder {
                     parent.addChildren(group);
                 }
                 case ROUNDTRIP -> {
-                    //Insert a mandatory feature to keep the name of the enum decision
+                    // Insert a mandatory feature to keep the name of the enum decision
                     Group mandatory = new Group(MANDATORY);
                     mandatory.getFeatures().add(feature);
                     parent.addChildren(mandatory);
@@ -275,12 +290,16 @@ public class TreeBuilderImpl implements TreeBuilder {
         }
     }
 
-    private void linkBooleanFeatures(DecisionFeatures features, Map<Feature, IExpression> allFeatures,
-                                     Set<Feature> booleanFeatures, Feature rootFeature) {
+    private void linkBooleanFeatures(
+            DecisionFeatures features,
+            Map<Feature, IExpression> allFeatures,
+            Set<Feature> booleanFeatures,
+            Feature rootFeature) {
         for (Feature feature : booleanFeatures) {
             Group optionalGroup = new Group(OPTIONAL);
             optionalGroup.getFeatures().add(feature);
-            Feature parent = parentFinder.getParentFromVisibility(features, allFeatures.get(feature))
+            Feature parent = parentFinder
+                    .getParentFromVisibility(features, allFeatures.get(feature))
                     .orElse(rootFeature);
             parent.addChildren(optionalGroup);
         }
@@ -291,8 +310,8 @@ public class TreeBuilderImpl implements TreeBuilder {
      * decision. The parent of the group has the name of the given decision. The children of the group are the enum
      * values of the decision.
      */
-    private Map<Feature, IExpression> createEnumFeatures(List<EnumerationDecision> enumerationDecisions,
-                                                         ValueNames valueNames, DecisionFeatures features) {
+    private Map<Feature, IExpression> createEnumFeatures(
+            List<EnumerationDecision> enumerationDecisions, ValueNames valueNames, DecisionFeatures features) {
         Map<Feature, IExpression> visibilities = new LinkedHashMap<>();
         for (EnumerationDecision decision : enumerationDecisions) {
             Feature feature = new Feature(decision.getDisplayId());
@@ -331,8 +350,8 @@ public class TreeBuilderImpl implements TreeBuilder {
     }
 
     /** For each {@link BooleanDecision} a single {@link Feature} is created. */
-    private Map<Feature, IExpression> createBooleanFeatures(List<BooleanDecision> booleanDecisions,
-                                                            DecisionFeatures features) {
+    private Map<Feature, IExpression> createBooleanFeatures(
+            List<BooleanDecision> booleanDecisions, DecisionFeatures features) {
         Map<Feature, IExpression> visibilities = new LinkedHashMap<>();
         for (IDecision<?> decision : booleanDecisions) {
             Feature feature = new Feature(decision.getDisplayId());
@@ -343,8 +362,8 @@ public class TreeBuilderImpl implements TreeBuilder {
     }
 
     /** For each given number-decision a single real {@link Feature} is created. */
-    private Map<Feature, IExpression> createNumberFeatures(List<NumberDecision> numberDecisions,
-                                                           DecisionFeatures features) {
+    private Map<Feature, IExpression> createNumberFeatures(
+            List<NumberDecision> numberDecisions, DecisionFeatures features) {
         Map<Feature, IExpression> visibilities = new LinkedHashMap<>();
         for (IDecision<?> decision : numberDecisions) {
             Feature feature = new Feature(decision.getDisplayId());
@@ -356,8 +375,8 @@ public class TreeBuilderImpl implements TreeBuilder {
     }
 
     /** For each given string-decision a single string {@link Feature} is created. */
-    private Map<Feature, IExpression> createStringFeatures(List<StringDecision> stringDecisions,
-                                                           DecisionFeatures features) {
+    private Map<Feature, IExpression> createStringFeatures(
+            List<StringDecision> stringDecisions, DecisionFeatures features) {
         Map<Feature, IExpression> visibilities = new LinkedHashMap<>();
         for (IDecision<?> decision : stringDecisions) {
             Feature feature = new Feature(decision.getDisplayId());

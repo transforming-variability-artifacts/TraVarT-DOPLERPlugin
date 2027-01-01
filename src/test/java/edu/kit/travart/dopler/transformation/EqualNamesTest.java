@@ -14,6 +14,10 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import at.jku.cps.travart.core.common.IModelTransformer.STRATEGY;
 import at.jku.cps.travart.core.common.IPlugin;
 import de.vill.main.UVLModelFactory;
@@ -26,10 +30,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 /** In a decision model, a value can have the same name as another value or decision. In UVL, all names are unique. */
 class EqualNamesTest {
 
@@ -41,14 +41,16 @@ class EqualNamesTest {
 
     @Test
     void valuesWithTheSameNameGetTheirDecisionInFront() throws Exception {
-        assertEquals("features STANDARD_MODEL_NAME alternative \"Delivery#None\" Post alternative Card \"Payment#None\"",
+        assertEquals(
+                "features STANDARD_MODEL_NAME alternative \"Delivery#None\" Post alternative Card \"Payment#None\"",
                 toUvl(PAYMENT + DELIVERY, STRATEGY.ONE_WAY));
     }
 
     @Test
     void theParentIsTheValueOfTheRightDecision() throws Exception {
-        assertEquals("features STANDARD_MODEL_NAME alternative \"Delivery#None\" Post " +
-                        "alternative Card \"Payment#None\" optional Reason",
+        assertEquals(
+                "features STANDARD_MODEL_NAME alternative \"Delivery#None\" Post "
+                        + "alternative Card \"Payment#None\" optional Reason",
                 toUvl(PAYMENT + DELIVERY + "Reason;Reason?;Boolean;true | false;;;Payment.None", STRATEGY.ONE_WAY));
     }
 
@@ -59,9 +61,10 @@ class EqualNamesTest {
                 Payment;Which payment?;Enumeration;Card | None;1:1;"if (Payment.None) {disAllow(Delivery.None);}";true
                 Delivery;Which delivery?;Enumeration;Post | None;1:1;"if (Delivery.Post) {Payment = None;}";true
                 """, strategy);
-        assertTrue(uvl.endsWith(
-                "constraints \"Payment#None\" => !(\"Delivery#None\") Post => \"Payment#None\"") || uvl.endsWith(
-                "constraints \"Payment#None\" => !\"Delivery#None\" Post => \"Payment#None\""), uvl);
+        assertTrue(
+                uvl.endsWith("constraints \"Payment#None\" => !(\"Delivery#None\") Post => \"Payment#None\"")
+                        || uvl.endsWith("constraints \"Payment#None\" => !\"Delivery#None\" Post => \"Payment#None\""),
+                uvl);
     }
 
     /** With one way, an enumeration decision has no own feature, so the name of the value stays. */
@@ -71,16 +74,19 @@ class EqualNamesTest {
                 Engine;Which engine?;Enumeration;Gas | Electro;1:1;;true
                 Electro;Which electro engine?;Enumeration;Small | Big;1:1;;Engine.Electro
                 """;
-        assertEquals("features STANDARD_MODEL_NAME alternative Electro alternative Big Small Gas",
+        assertEquals(
+                "features STANDARD_MODEL_NAME alternative Electro alternative Big Small Gas",
                 toUvl(decisions, STRATEGY.ONE_WAY));
-        assertEquals("features Engine alternative \"Engine#Electro\" mandatory Electro alternative Big Small Gas",
+        assertEquals(
+                "features Engine alternative \"Engine#Electro\" mandatory Electro alternative Big Small Gas",
                 toUvl(decisions, STRATEGY.ROUNDTRIP));
     }
 
     /** Before, Size was below its own value Small, so it was not in the result. */
     @Test
     void noDecisionIsMissing() throws Exception {
-        assertEquals("features STANDARD_MODEL_NAME alternative Big \"Engine#Small\" alternative Large \"Size#Small\"",
+        assertEquals(
+                "features STANDARD_MODEL_NAME alternative Big \"Engine#Small\" alternative Large \"Size#Small\"",
                 toUvl("""
                         Engine;Which engine?;Enumeration;Small | Big;1:1;;true
                         Size;Which size?;Enumeration;Small | Large;1:1;;Engine.Small
@@ -89,9 +95,11 @@ class EqualNamesTest {
 
     @Test
     void aNewNameIsUniqueToo() throws Exception {
-        assertEquals("features STANDARD_MODEL_NAME alternative \"Delivery#None\" Post " +
-                        "alternative \"Other#None\" \"Payment#None\" alternative Card \"Payment#None*\"",
-                toUvl(PAYMENT + DELIVERY + "Other;Which other?;Enumeration;Payment#None | None;1:1;;true",
+        assertEquals(
+                "features STANDARD_MODEL_NAME alternative \"Delivery#None\" Post "
+                        + "alternative \"Other#None\" \"Payment#None\" alternative Card \"Payment#None*\"",
+                toUvl(
+                        PAYMENT + DELIVERY + "Other;Which other?;Enumeration;Payment#None | None;1:1;;true",
                         STRATEGY.ONE_WAY));
     }
 
@@ -107,8 +115,9 @@ class EqualNamesTest {
                 """);
         Dopler decisionModel = plugin.getTransformer().transform(model, "Car", STRATEGY.ROUNDTRIP, false);
         String csv = plugin.getSerializer().serialize(decisionModel);
-        FeatureModel back = plugin.getTransformer().transform(
-                plugin.getDeserializer().deserialize(csv, new CsvFormat()), "Car", STRATEGY.ROUNDTRIP, false);
+        FeatureModel back = plugin.getTransformer()
+                .transform(
+                        plugin.getDeserializer().deserialize(csv, new CsvFormat()), "Car", STRATEGY.ROUNDTRIP, false);
         assertEquals(2, back.getFeatureMap().get("Payment#None").getAttributes().size());
     }
 

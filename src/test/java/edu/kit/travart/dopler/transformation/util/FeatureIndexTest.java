@@ -14,14 +14,13 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.util;
 
-import de.vill.model.Feature;
-import de.vill.model.Group;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import de.vill.model.Feature;
+import de.vill.model.Group;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class FeatureIndexTest {
 
@@ -64,7 +63,8 @@ class FeatureIndexTest {
 
         List<Feature> features = List.of(root);
         assertSame(right, finder.findFeatureByName(features, "Twice").orElseThrow());
-        assertSame(right, finder.createIndex(features).findFeatureByName("Twice").orElseThrow());
+        assertSame(
+                right, finder.createIndex(features).findFeatureByName("Twice").orElseThrow());
     }
 
     @Test

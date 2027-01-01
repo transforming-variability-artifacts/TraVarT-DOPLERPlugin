@@ -14,24 +14,23 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import at.jku.cps.travart.core.common.IModelTransformer.STRATEGY;
 import at.jku.cps.travart.core.common.IPlugin;
 import de.vill.main.UVLModelFactory;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /** The DNF of these constraints does not fit into the memory. */
 @Timeout(60)
@@ -47,20 +46,25 @@ class LargeConstraintTest {
     void wayBackWithNumbers() throws Exception {
         String csv = Files.readString(ATTRIBUTE_CONSTRAINTS);
         Dopler original = plugin.getDeserializer().deserialize(csv, new CsvFormat());
-        String uvl = plugin.getTransformer().transform(original, "Car", STRATEGY.ONE_WAY, false).toString();
+        String uvl = plugin.getTransformer()
+                .transform(original, "Car", STRATEGY.ONE_WAY, false)
+                .toString();
         assertTrue(toDopler(uvl, STRATEGY.ONE_WAY).contains("\nA;How much A?;Double;"));
     }
 
     @ParameterizedTest
     @EnumSource(STRATEGY.class)
     void brackets(STRATEGY strategy) throws Exception {
-        String features = IntStream.range(0, 50).mapToObj(i -> "\n\t\t\tA" + i + "\n\t\t\tB" + i)
+        String features = IntStream.range(0, 50)
+                .mapToObj(i -> "\n\t\t\tA" + i + "\n\t\t\tB" + i)
                 .collect(Collectors.joining());
-        String brackets = IntStream.range(0, 50).mapToObj(i -> "(A" + i + " | B" + i + ")")
+        String brackets = IntStream.range(0, 50)
+                .mapToObj(i -> "(A" + i + " | B" + i + ")")
                 .collect(Collectors.joining(" & "));
         String uvl = "features\n\tCar\n\t\toptional\n\t\t\tX" + features + "\nconstraints\n\tX => " + brackets + "\n";
         String csv = toDopler(uvl, strategy);
-        String row = csv.lines().filter(line -> line.startsWith("X;")).findFirst().orElseThrow();
+        String row =
+                csv.lines().filter(line -> line.startsWith("X;")).findFirst().orElseThrow();
         assertEquals(50, row.split("if \\(").length - 1, row);
     }
 
@@ -81,7 +85,7 @@ class LargeConstraintTest {
     }
 
     private String toDopler(String uvl, STRATEGY strategy) throws Exception {
-        return plugin.getSerializer().serialize(
-                plugin.getTransformer().transform(new UVLModelFactory().parse(uvl), "Car", strategy, false));
+        return plugin.getSerializer()
+                .serialize(plugin.getTransformer().transform(new UVLModelFactory().parse(uvl), "Car", strategy, false));
     }
 }

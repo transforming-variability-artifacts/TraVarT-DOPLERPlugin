@@ -18,7 +18,6 @@ package edu.kit.travart.dopler.transformation.decision.to.feature;
 import de.vill.model.Feature;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.expressions.IExpression;
-
 import java.util.Optional;
 
 /**

@@ -22,5 +22,4 @@ import de.vill.model.FeatureModel;
  * @param model    {@link FeatureModel} that does not change during the transformation
  * @param features {@link FeatureIndex} of all features in the model
  */
-public record IndexedFeatureModel(FeatureModel model, FeatureIndex features) {
-}
+public record IndexedFeatureModel(FeatureModel model, FeatureIndex features) {}

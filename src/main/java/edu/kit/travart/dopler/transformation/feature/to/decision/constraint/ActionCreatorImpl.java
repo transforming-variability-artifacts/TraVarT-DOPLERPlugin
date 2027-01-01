@@ -31,14 +31,12 @@ import edu.kit.dopler.model.values.StringValue;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
-
 import java.util.Optional;
 
 /**
  * Implementation of {@link ActionCreator}
  */
 public class ActionCreatorImpl implements ActionCreator {
-
 
     @Override
     public IAction createAction(IndexedDecisionModel decisionModel, Constraint constraint) {
@@ -60,9 +58,10 @@ public class ActionCreatorImpl implements ActionCreator {
         } else if (decisionById.isPresent()) {
             action = switch (decisionById.get().getDecisionType()) {
                 case BOOLEAN ->
-                        new BooleanEnforce((BooleanDecision) decisionById.get(), new BooleanValue(Boolean.TRUE));
+                    new BooleanEnforce((BooleanDecision) decisionById.get(), new BooleanValue(Boolean.TRUE));
                 case ENUM -> new EnumEnforce((EnumerationDecision) decisionById.get(), new StringValue(literal));
-                case null, default -> throw new UnexpectedTypeException(decisionById.get().getDecisionType());
+                case null, default ->
+                    throw new UnexpectedTypeException(decisionById.get().getDecisionType());
             };
         } else {
             throw new DecisionNotPresentException(literal);
@@ -73,7 +72,7 @@ public class ActionCreatorImpl implements ActionCreator {
 
     private IAction handleNot(IndexedDecisionModel decisionModel, NotConstraint notConstraint) {
 
-        //NotConstraint should contain a literal (thanks to working on DNFs)
+        // NotConstraint should contain a literal (thanks to working on DNFs)
         if (!(notConstraint.getContent() instanceof LiteralConstraint literalConstraint)) {
             throw new UnexpectedTypeException(notConstraint.getContent());
         }
@@ -88,7 +87,8 @@ public class ActionCreatorImpl implements ActionCreator {
         } else if (decisionById.isPresent()) {
             action = switch (decisionById.get().getDecisionType()) {
                 case BOOLEAN -> new BooleanEnforce((BooleanDecision) decisionById.get(), BooleanValue.getFalse());
-                case null, default -> throw new UnexpectedTypeException(decisionById.get().getDecisionType());
+                case null, default ->
+                    throw new UnexpectedTypeException(decisionById.get().getDecisionType());
             };
         } else {
             throw new DecisionNotPresentException(literal);

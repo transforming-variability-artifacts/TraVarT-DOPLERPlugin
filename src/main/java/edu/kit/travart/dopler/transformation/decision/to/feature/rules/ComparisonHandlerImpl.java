@@ -46,7 +46,6 @@ import edu.kit.dopler.model.expressions.StringLiteralExpression;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 import edu.kit.travart.dopler.transformation.exceptions.FeatureNotPresentException;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -58,32 +57,38 @@ import java.util.Optional;
 public class ComparisonHandlerImpl implements ComparisonHandler {
 
     private enum Operator {
-        LESS, LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL, GREATER
+        LESS,
+        LESS_OR_EQUAL,
+        EQUAL,
+        GREATER_OR_EQUAL,
+        GREATER
     }
 
     /** One side of a comparison. It is a value, or the feature of a decision. */
-    private record Operand(ValueDecision<?> decision, Object value) {
-    }
+    private record Operand(ValueDecision<?> decision, Object value) {}
 
     /** A possible value of an {@link Operand}: a constant, or a feature that is selected. */
-    private record Case(Condition condition, Feature feature, Object value) {
-    }
+    private record Case(Condition condition, Feature feature, Object value) {}
 
-    private record Comparison(Operand left, Operator operator, Operand right) {
-    }
+    private record Comparison(Operand left, Operator operator, Operand right) {}
 
     @Override
     public Optional<Condition> handleComparison(DecisionFeatures features, IExpression expression) {
-        return findComparison(expression).map(comparison -> compare(expression, comparison.operator(),
-                findCases(features, comparison.left()), findCases(features, comparison.right())));
+        return findComparison(expression)
+                .map(comparison -> compare(
+                        expression,
+                        comparison.operator(),
+                        findCases(features, comparison.left()),
+                        findCases(features, comparison.right())));
     }
 
     @Override
     public Condition handleValue(DecisionFeatures features, ValueDecision<?> decision, Object value) {
         Condition isEqual = compareSelected(Operator.EQUAL, findFeature(features, decision), value);
         Condition isSelected = createLiteral(features, decision);
-        return features.isImplied(new Condition(true), isSelected) ? isEqual :
-                new Condition(new AndConstraint(isSelected.constraint(), isEqual.constraint()));
+        return features.isImplied(new Condition(true), isSelected)
+                ? isEqual
+                : new Condition(new AndConstraint(isSelected.constraint(), isEqual.constraint()));
     }
 
     @Override
@@ -93,19 +98,26 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
         }
 
         Feature feature = findFeature(features, decision);
-        List<Constraint> ranges = decision.getRanges().stream().map(range -> createRange(feature, range)).toList();
-        Constraint range = 1 == ranges.size() ? ranges.getFirst() :
-                new OrConstraint(ranges.stream().map(this::addParentheses).toArray(Constraint[]::new));
+        List<Constraint> ranges = decision.getRanges().stream()
+                .map(range -> createRange(feature, range))
+                .toList();
+        Constraint range = 1 == ranges.size()
+                ? ranges.getFirst()
+                : new OrConstraint(ranges.stream().map(this::addParentheses).toArray(Constraint[]::new));
         Condition isSelected = createLiteral(features, decision);
-        return new Condition(features.isImplied(new Condition(true), isSelected) ? range :
-                new ImplicationConstraint(isSelected.constraint(), new ParenthesisConstraint(range)));
+        return new Condition(
+                features.isImplied(new Condition(true), isSelected)
+                        ? range
+                        : new ImplicationConstraint(isSelected.constraint(), new ParenthesisConstraint(range)));
     }
 
     private Constraint createRange(Feature feature, NumberRange range) {
         if (range.isSingleValue()) {
             return compareSelected(Operator.EQUAL, feature, range.lower()).constraint();
         }
-        return new AndConstraint(compareSelected(Operator.GREATER_OR_EQUAL, feature, range.lower()).constraint(),
+        return new AndConstraint(
+                compareSelected(Operator.GREATER_OR_EQUAL, feature, range.lower())
+                        .constraint(),
                 compareSelected(Operator.LESS_OR_EQUAL, feature, range.upper()).constraint());
     }
 
@@ -118,12 +130,13 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
         if (operator.isEmpty()) {
             return Optional.empty();
         }
-        BinaryExpression comparison = (BinaryExpression) (expression instanceof OR or ? or.getLeftExpression() :
-                expression);
+        BinaryExpression comparison =
+                (BinaryExpression) (expression instanceof OR or ? or.getLeftExpression() : expression);
         Optional<Operand> left = findOperand(comparison.getLeftExpression());
         Optional<Operand> right = findOperand(comparison.getRightExpression());
-        return left.isPresent() && right.isPresent() ?
-                Optional.of(new Comparison(left.get(), operator.get(), right.get())) : Optional.empty();
+        return left.isPresent() && right.isPresent()
+                ? Optional.of(new Comparison(left.get(), operator.get(), right.get()))
+                : Optional.empty();
     }
 
     /** The library has no operators for 'less or equal' and 'greater or equal', so they are two comparisons. */
@@ -142,28 +155,31 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
                 if (!both.contains(Operator.EQUAL)) {
                     yield Optional.empty();
                 }
-                yield both.contains(Operator.LESS) ? Optional.of(Operator.LESS_OR_EQUAL) :
-                        both.contains(Operator.GREATER) ? Optional.of(Operator.GREATER_OR_EQUAL) : Optional.empty();
+                yield both.contains(Operator.LESS)
+                        ? Optional.of(Operator.LESS_OR_EQUAL)
+                        : both.contains(Operator.GREATER) ? Optional.of(Operator.GREATER_OR_EQUAL) : Optional.empty();
             }
             default -> Optional.empty();
         };
     }
 
     private boolean hasSameOperands(OR or) {
-        return or.getLeftExpression() instanceof BinaryExpression first && !(first instanceof OR) &&
-                or.getRightExpression() instanceof BinaryExpression second && !(second instanceof OR) &&
-                findOperand(first.getLeftExpression()).isPresent() &&
-                findOperand(first.getRightExpression()).isPresent() &&
-                Objects.equals(findOperand(first.getLeftExpression()), findOperand(second.getLeftExpression())) &&
-                Objects.equals(findOperand(first.getRightExpression()), findOperand(second.getRightExpression()));
+        return or.getLeftExpression() instanceof BinaryExpression first
+                && !(first instanceof OR)
+                && or.getRightExpression() instanceof BinaryExpression second
+                && !(second instanceof OR)
+                && findOperand(first.getLeftExpression()).isPresent()
+                && findOperand(first.getRightExpression()).isPresent()
+                && Objects.equals(findOperand(first.getLeftExpression()), findOperand(second.getLeftExpression()))
+                && Objects.equals(findOperand(first.getRightExpression()), findOperand(second.getRightExpression()));
     }
 
     private Optional<Operand> findOperand(IExpression expression) {
         return switch (expression) {
             case DoubleLiteralExpression literal -> Optional.of(new Operand(null, literal.getLiteral()));
             case StringLiteralExpression literal -> Optional.of(new Operand(null, removeQuotes(literal.getLiteral())));
-            case DecisionValueCallExpression call when call.getDecision() instanceof ValueDecision<?> decision ->
-                    Optional.of(new Operand(decision, null));
+            case DecisionValueCallExpression call
+            when call.getDecision() instanceof ValueDecision<?> decision -> Optional.of(new Operand(decision, null));
             default -> Optional.empty();
         };
     }
@@ -182,9 +198,10 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
 
         Condition isSelected = createLiteral(features, decision);
         Feature feature = findFeature(features, decision);
-        return features.isImplied(new Condition(true), isSelected) ?
-                List.of(new Case(new Condition(true), feature, null)) :
-                List.of(new Case(isSelected, feature, null),
+        return features.isImplied(new Condition(true), isSelected)
+                ? List.of(new Case(new Condition(true), feature, null))
+                : List.of(
+                        new Case(isSelected, feature, null),
                         new Case(isSelected.not(), null, decision.getStandardValue()));
     }
 
@@ -201,8 +218,8 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
 
     private Condition compare(IExpression expression, Operator operator, Case left, Case right) {
         if (null != left.feature() && null != right.feature()) {
-            return new Condition(createConstraint(operator, new LiteralExpression(left.feature()),
-                    new LiteralExpression(right.feature())));
+            return new Condition(createConstraint(
+                    operator, new LiteralExpression(left.feature()), new LiteralExpression(right.feature())));
         }
         if (null != left.feature()) {
             return compareSelected(operator, left.feature(), right.value());
@@ -215,7 +232,7 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
 
     private boolean compareValues(IExpression expression, Operator operator, Object left, Object right) {
         if (left instanceof Double first && right instanceof Double second) {
-            int result = Double.compare(first + 0.0, second + 0.0); //0.0 and -0.0 are the same
+            int result = Double.compare(first + 0.0, second + 0.0); // 0.0 and -0.0 are the same
             return switch (operator) {
                 case LESS -> 0 > result;
                 case LESS_OR_EQUAL -> 0 >= result;
@@ -233,10 +250,12 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
     private Condition compareSelected(Operator operator, Feature feature, Object value) {
         Expression expression = new LiteralExpression(feature);
         if (value instanceof String stringValue) {
-            //UVL has no empty string
-            return new Condition(stringValue.isEmpty() ?
-                    createConstraint(operator, new LengthAggregateFunctionExpression(feature), new NumberExpression(0)) :
-                    createConstraint(operator, expression, new StringExpression(stringValue)));
+            // UVL has no empty string
+            return new Condition(
+                    stringValue.isEmpty()
+                            ? createConstraint(
+                                    operator, new LengthAggregateFunctionExpression(feature), new NumberExpression(0))
+                            : createConstraint(operator, expression, new StringExpression(stringValue)));
         }
         return new Condition(createConstraint(operator, expression, new NumberExpression((Double) value)));
     }
@@ -267,6 +286,7 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
     }
 
     private Condition createLiteral(DecisionFeatures features, ValueDecision<?> decision) {
-        return new Condition(TraVarTUtils.createLiteral(findFeature(features, decision).getFeatureName()));
+        return new Condition(
+                TraVarTUtils.createLiteral(findFeature(features, decision).getFeatureName()));
     }
 }

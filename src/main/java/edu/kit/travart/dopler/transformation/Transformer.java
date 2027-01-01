@@ -21,7 +21,6 @@ import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DmToFmTransformer;
 import edu.kit.travart.dopler.transformation.feature.to.decision.DecisionModelRestorer;
 import edu.kit.travart.dopler.transformation.feature.to.decision.FmToDmTransformer;
-
 import java.util.Optional;
 
 /**
@@ -41,8 +40,10 @@ public class Transformer implements IModelTransformer<Dopler> {
      * @param fmToDmTransformer     {@link FmToDmTransformer}
      * @param decisionModelRestorer {@link DecisionModelRestorer}
      */
-    public Transformer(DmToFmTransformer dmToFmTransformer, FmToDmTransformer fmToDmTransformer,
-                       DecisionModelRestorer decisionModelRestorer) {
+    public Transformer(
+            DmToFmTransformer dmToFmTransformer,
+            FmToDmTransformer fmToDmTransformer,
+            DecisionModelRestorer decisionModelRestorer) {
         this.dmToFmTransformer = dmToFmTransformer;
         this.fmToDmTransformer = fmToDmTransformer;
         this.decisionModelRestorer = decisionModelRestorer;
@@ -55,9 +56,9 @@ public class Transformer implements IModelTransformer<Dopler> {
 
     @Override
     public Dopler transform(FeatureModel featureModel, String s, STRATEGY strategy, boolean intermediate) {
-        //One way ignores the metadata of the original decision model
-        Optional<Dopler> original = STRATEGY.ROUNDTRIP == strategy ? decisionModelRestorer.restore(featureModel) :
-                Optional.empty();
+        // One way ignores the metadata of the original decision model
+        Optional<Dopler> original =
+                STRATEGY.ROUNDTRIP == strategy ? decisionModelRestorer.restore(featureModel) : Optional.empty();
         return original.orElseGet(() -> fmToDmTransformer.transform(featureModel, strategy));
     }
 }

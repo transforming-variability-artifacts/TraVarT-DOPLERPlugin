@@ -22,7 +22,6 @@ import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.NotConstraint;
 import de.vill.model.constraint.OrConstraint;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -35,8 +34,8 @@ public class DnfSimplifierImpl implements DnfSimplifier {
 
     private static void handleBranchInConjunction(Constraint constraint, List<Constraint> conjunction) {
         switch (constraint) {
-            case AndConstraint andConstraint -> andConstraint.getConstraintSubParts()
-                    .forEach(child -> handleBranchInConjunction(child, conjunction));
+            case AndConstraint andConstraint ->
+                andConstraint.getConstraintSubParts().forEach(child -> handleBranchInConjunction(child, conjunction));
             case NotConstraint notConstraint -> conjunction.add(notConstraint);
             case LiteralConstraint literalConstraint -> conjunction.add(literalConstraint);
             case ExpressionConstraint expressionConstraint -> conjunction.add(expressionConstraint);
@@ -49,8 +48,8 @@ public class DnfSimplifierImpl implements DnfSimplifier {
         for (List<Constraint> constraints : new ArrayList<>(dnf)) {
             boolean isAlwaysFalse = false;
             for (Constraint constraint : constraints) {
-                if (constraint instanceof NotConstraint &&
-                        new HashSet<>(constraints).contains(((NotConstraint) constraint).getContent())) {
+                if (constraint instanceof NotConstraint
+                        && new HashSet<>(constraints).contains(((NotConstraint) constraint).getContent())) {
                     isAlwaysFalse = true;
                 }
 
@@ -70,23 +69,24 @@ public class DnfSimplifierImpl implements DnfSimplifier {
         List<List<Constraint>> dnf = new ArrayList<>();
 
         if (constraint instanceof AndConstraint andConstraint) {
-            //Early return of dnf is only an AND
+            // Early return of dnf is only an AND
             List<Constraint> conjunction = new ArrayList<>();
             dnf.add(conjunction);
             andConstraint.getConstraintSubParts().forEach(subPart -> handleBranchInConjunction(subPart, conjunction));
-        } else if (constraint instanceof LiteralConstraint || constraint instanceof ExpressionConstraint ||
-                (constraint instanceof NotConstraint notConstraint &&
-                        (notConstraint.getContent() instanceof LiteralConstraint ||
-                                notConstraint.getContent() instanceof ExpressionConstraint))) {
-            //Early return of dnf is only a LITERAL
+        } else if (constraint instanceof LiteralConstraint
+                || constraint instanceof ExpressionConstraint
+                || (constraint instanceof NotConstraint notConstraint
+                        && (notConstraint.getContent() instanceof LiteralConstraint
+                                || notConstraint.getContent() instanceof ExpressionConstraint))) {
+            // Early return of dnf is only a LITERAL
             List<Constraint> conjunction = new ArrayList<>();
             conjunction.add(constraint);
             dnf.add(conjunction);
         } else {
-            //Convert dnf to list to better work on it
+            // Convert dnf to list to better work on it
             dnf = convertDnfToList(constraint);
 
-            //Simplify DNF
+            // Simplify DNF
             removeLiteralsThatAppearMultipleTimesInSameConjunction(dnf);
             removeAlwaysFalseConjunctions(dnf);
             removeAlreadyCoveredConjunctions(dnf);
@@ -107,7 +107,7 @@ public class DnfSimplifierImpl implements DnfSimplifier {
                     case NotConstraint notConstraint -> dnf.add(new ArrayList<>(List.of(notConstraint)));
                     case LiteralConstraint literalConstraint -> dnf.add(new ArrayList<>(List.of(literalConstraint)));
                     case ExpressionConstraint expressionConstraint ->
-                            dnf.add(new ArrayList<>(List.of(expressionConstraint)));
+                        dnf.add(new ArrayList<>(List.of(expressionConstraint)));
                     case null, default -> throw new UnexpectedTypeException(child);
                 }
             }

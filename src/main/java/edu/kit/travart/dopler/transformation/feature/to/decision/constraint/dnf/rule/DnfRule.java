@@ -16,7 +16,6 @@
 package edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.rule;
 
 import de.vill.model.constraint.Constraint;
-
 import java.util.Optional;
 
 /**

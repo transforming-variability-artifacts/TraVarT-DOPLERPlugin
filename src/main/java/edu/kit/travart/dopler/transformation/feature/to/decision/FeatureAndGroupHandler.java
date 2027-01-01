@@ -15,6 +15,8 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.feature.to.decision;
 
+import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY;
+
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import de.vill.model.Group;
@@ -24,8 +26,6 @@ import edu.kit.dopler.model.decisions.Decision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConstraintHandler;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
-
-import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY;
 
 /**
  * This interface is responsible for creating the {@link Decision}s. The rules are only later filled into the model (see

@@ -23,13 +23,12 @@ import at.jku.cps.travart.core.common.IPlugin;
 import at.jku.cps.travart.core.common.IPrettyPrinter;
 import at.jku.cps.travart.core.common.ISerializer;
 import at.jku.cps.travart.core.common.IStatistics;
+import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.injection.Injector;
 import edu.kit.travart.dopler.transformation.Transformer;
 import edu.kit.travart.dopler.transformation.util.DoplerStatistics;
-import edu.kit.dopler.model.Dopler;
-import org.pf4j.Extension;
-
 import java.util.List;
+import org.pf4j.Extension;
 
 /**
  * Implementation of {@link IPlugin}  with the {@link Dopler} model as type variable.

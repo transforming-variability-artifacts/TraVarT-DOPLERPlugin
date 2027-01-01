@@ -20,7 +20,6 @@ import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import de.vill.model.Attribute;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
-import de.vill.model.FeatureType;
 import de.vill.model.Group;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.plugin.CsvFormat;
@@ -29,9 +28,6 @@ import edu.kit.travart.dopler.transformation.decision.to.feature.DmToFmTransform
 import edu.kit.travart.dopler.transformation.util.DecisionNameHandler;
 import edu.kit.travart.dopler.transformation.util.DecisionProperty;
 import edu.kit.travart.dopler.transformation.util.FeatureModelComparator;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,6 +37,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Implementation of {@link DecisionModelRestorer}. The restored decision model is transformed again. If the result is
@@ -64,8 +62,11 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
      * @param comparator        {@link FeatureModelComparator}
      * @param nameHandler       {@link DecisionNameHandler}
      */
-    public DecisionModelRestorerImpl(IDeserializer<Dopler> deserializer, DmToFmTransformer dmToFmTransformer,
-                                     FeatureModelComparator comparator, DecisionNameHandler nameHandler) {
+    public DecisionModelRestorerImpl(
+            IDeserializer<Dopler> deserializer,
+            DmToFmTransformer dmToFmTransformer,
+            FeatureModelComparator comparator,
+            DecisionNameHandler nameHandler) {
         this.deserializer = deserializer;
         this.dmToFmTransformer = dmToFmTransformer;
         this.comparator = comparator;
@@ -81,8 +82,8 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
 
         Optional<Dopler> decisionModel = read(createRows(features)).filter(model -> isSame(model, featureModel));
         if (decisionModel.isEmpty()) {
-            LOGGER.warn("The feature model was changed. It is transformed without the metadata, so the questions of " +
-                    "the original decision model are lost");
+            LOGGER.warn("The feature model was changed. It is transformed without the metadata, so the questions of "
+                    + "the original decision model are lost");
         }
         return decisionModel;
     }
@@ -112,8 +113,10 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
             if (isDecision(feature) && get(feature, DecisionProperty.POSITION) instanceof Number position) {
                 rowsByPosition.put(position.intValue(), createRow(feature));
             }
-            feature.getAttributes().values().stream().filter(attribute -> !isMetadata(attribute))
-                    .map(attribute -> createRow(feature, attribute)).forEach(attributeRows::add);
+            feature.getAttributes().values().stream()
+                    .filter(attribute -> !isMetadata(attribute))
+                    .map(attribute -> createRow(feature, attribute))
+                    .forEach(attributeRows::add);
         }
 
         List<String> rows = new ArrayList<>();
@@ -130,17 +133,23 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
 
     private String createRow(Feature feature) {
         boolean isEnumeration = null != get(feature, DecisionProperty.CARDINALITY);
-        String type = isEnumeration ? "Enumeration" : switch (feature.getFeatureType()) {
-            case STRING -> "String";
-            case REAL, INT -> "Double";
-            case BOOL -> "Boolean";
-            case null -> "Boolean";
-        };
+        String type = isEnumeration
+                ? "Enumeration"
+                : switch (feature.getFeatureType()) {
+                    case STRING -> "String";
+                    case REAL, INT -> "Double";
+                    case BOOL -> "Boolean";
+                    case null -> "Boolean";
+                };
         String rules = getString(feature, DecisionProperty.RULES);
-        return String.join(DELIMITER, getId(feature, feature.getFeatureName()),
-                getString(feature, DecisionProperty.QUESTION), type,
+        return String.join(
+                DELIMITER,
+                getId(feature, feature.getFeatureName()),
+                getString(feature, DecisionProperty.QUESTION),
+                type,
                 "Boolean".equals(type) ? "false | true" : getString(feature, DecisionProperty.RANGE),
-                getString(feature, DecisionProperty.CARDINALITY), rules.isEmpty() ? "" : "\"" + rules + "\"",
+                getString(feature, DecisionProperty.CARDINALITY),
+                rules.isEmpty() ? "" : "\"" + rules + "\"",
                 getString(feature, DecisionProperty.VISIBILITY));
     }
 
@@ -150,13 +159,36 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
         String id = AttributeHandlerImpl.ATTRIBUTE_DECISION_IDENTIFIER.formatted(
                 getId(feature, nameHandler.createId(feature.getFeatureName())), nameHandler.createId(name));
         return switch (attribute.getValue()) {
-            case Boolean ignored -> String.join(DELIMITER, id,
-                    FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION.formatted(name), "Boolean", "false | true", "", "",
-                    "false");
-            case Number ignored -> String.join(DELIMITER, id,
-                    FeatureAndGroupHandlerImpl.NUMBER_QUESTION.formatted(name), "Double", "", "", "", "false");
-            case null, default -> String.join(DELIMITER, id,
-                    FeatureAndGroupHandlerImpl.STRING_QUESTION.formatted(name), "String", "", "", "", "false");
+            case Boolean ignored ->
+                String.join(
+                        DELIMITER,
+                        id,
+                        FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION.formatted(name),
+                        "Boolean",
+                        "false | true",
+                        "",
+                        "",
+                        "false");
+            case Number ignored ->
+                String.join(
+                        DELIMITER,
+                        id,
+                        FeatureAndGroupHandlerImpl.NUMBER_QUESTION.formatted(name),
+                        "Double",
+                        "",
+                        "",
+                        "",
+                        "false");
+            case null, default ->
+                String.join(
+                        DELIMITER,
+                        id,
+                        FeatureAndGroupHandlerImpl.STRING_QUESTION.formatted(name),
+                        "String",
+                        "",
+                        "",
+                        "",
+                        "false");
         };
     }
 
@@ -181,8 +213,8 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
 
     private Optional<Dopler> read(List<String> rows) {
         try {
-            return Optional.of(deserializer.deserialize(DoplerDeserializer.HEADER + "\n" + String.join("\n", rows),
-                    new CsvFormat()));
+            return Optional.of(deserializer.deserialize(
+                    DoplerDeserializer.HEADER + "\n" + String.join("\n", rows), new CsvFormat()));
         } catch (NotSupportedVariabilityTypeException e) {
             LOGGER.debug("The metadata do not fit together", e);
             return Optional.empty();
@@ -191,10 +223,10 @@ public class DecisionModelRestorerImpl implements DecisionModelRestorer {
 
     private boolean isSame(Dopler decisionModel, FeatureModel featureModel) {
         try {
-            return comparator.isSame(featureModel,
-                    dmToFmTransformer.transform(decisionModel, IModelTransformer.STRATEGY.ROUNDTRIP));
+            return comparator.isSame(
+                    featureModel, dmToFmTransformer.transform(decisionModel, IModelTransformer.STRATEGY.ROUNDTRIP));
         } catch (RuntimeException e) {
-            //For example, a new attribute has no rule that sets it
+            // For example, a new attribute has no rule that sets it
             LOGGER.debug("The metadata do not fit together", e);
             return false;
         }

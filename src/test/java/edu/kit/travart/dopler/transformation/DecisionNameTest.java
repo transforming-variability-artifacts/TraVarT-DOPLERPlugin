@@ -14,6 +14,10 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import at.jku.cps.travart.core.common.IModelTransformer.STRATEGY;
 import at.jku.cps.travart.core.common.IPlugin;
 import de.vill.main.UVLModelFactory;
@@ -21,17 +25,12 @@ import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
+import java.util.Set;
+import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
-
-import java.util.Set;
-import java.util.TreeSet;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** UVL allows more characters in the name of a feature than DOPLER in the id of a decision. */
 class DecisionNameTest {
@@ -60,14 +59,17 @@ class DecisionNameTest {
 
     /** The id is possible in DOPLER, the question has the original name, and values are in quotes. */
     @ParameterizedTest
-    @CsvSource(delimiterString = " -> ", quoteCharacter = '\0', value = {
-        "ONE_WAY -> Engine_Motor;Which Engine/Motor?;Enumeration;1/2 | a:b | Power (kW);1:1;" +
-                "\"if (Engine_Motor.'a:b') {LHS_RHS = false;}\";true",
-        "ONE_WAY -> Power _kW_*;How much Power (kW)?;Double;;;;Engine_Motor.'Power (kW)'",
-        "ONE_WAY -> Name_Id;What Name/Id?;String;;;;Name_IdCheck",
-        "ROUNDTRIP -> Engine_Motor#;Which Engine/Motor?;Enumeration;Engine/Motor;1:1;;Car _new_#.'Car (new)'",
-        "ROUNDTRIP -> LHS_RHS*#max_load#Attribute;How much max/load?;Double;;;;false"
-    })
+    @CsvSource(
+            delimiterString = " -> ",
+            quoteCharacter = '\0',
+            value = {
+                "ONE_WAY -> Engine_Motor;Which Engine/Motor?;Enumeration;1/2 | a:b | Power (kW);1:1;"
+                        + "\"if (Engine_Motor.'a:b') {LHS_RHS = false;}\";true",
+                "ONE_WAY -> Power _kW_*;How much Power (kW)?;Double;;;;Engine_Motor.'Power (kW)'",
+                "ONE_WAY -> Name_Id;What Name/Id?;String;;;;Name_IdCheck",
+                "ROUNDTRIP -> Engine_Motor#;Which Engine/Motor?;Enumeration;Engine/Motor;1:1;;Car _new_#.'Car (new)'",
+                "ROUNDTRIP -> LHS_RHS*#max_load#Attribute;How much max/load?;Double;;;;false"
+            })
     void decisions(STRATEGY strategy, String row) throws Exception {
         String csv = toDopler(CAR, strategy);
         assertTrue(csv.lines().toList().contains(row), csv);
@@ -86,19 +88,44 @@ class DecisionNameTest {
     @Test
     void oneWay() throws Exception {
         FeatureModel model = toUvl(toDopler(CAR, STRATEGY.ONE_WAY), STRATEGY.ONE_WAY);
-        assertEquals(new TreeSet<>(Set.of("STANDARD_MODEL_NAME", "1/2", "a:b", "Power _kW_", "LHS_RHS", "LHS_RHS*",
-                "Name_Id")), new TreeSet<>(model.getFeatureMap().keySet()));
+        assertEquals(
+                new TreeSet<>(
+                        Set.of("STANDARD_MODEL_NAME", "1/2", "a:b", "Power _kW_", "LHS_RHS", "LHS_RHS*", "Name_Id")),
+                new TreeSet<>(model.getFeatureMap().keySet()));
         assertTrue(model.toString().contains("\"LHS_RHS*\" => \"1/2\""), model.toString());
     }
 
     @Test
     void roundtripHasTheOriginalNames() throws Exception {
         FeatureModel model = toUvl(toDopler(CAR, STRATEGY.ROUNDTRIP), STRATEGY.ROUNDTRIP);
-        assertTrue(model.getFeatureMap().keySet().containsAll(Set.of("Car (new)", "Engine/Motor", "1/2", "a:b",
-                "Power (kW)", "LHS/RHS", "LHS_RHS", "Name/Id")), model.toString());
+        assertTrue(
+                model.getFeatureMap()
+                        .keySet()
+                        .containsAll(Set.of(
+                                "Car (new)",
+                                "Engine/Motor",
+                                "1/2",
+                                "a:b",
+                                "Power (kW)",
+                                "LHS/RHS",
+                                "LHS_RHS",
+                                "Name/Id")),
+                model.toString());
         assertTrue(model.toString().contains("\"LHS/RHS\" => \"1/2\""), model.toString());
-        assertEquals(5.0, model.getFeatureMap().get("LHS/RHS").getAttributes().get("max/load").getValue());
-        assertEquals("LHS_RHS*", model.getFeatureMap().get("LHS/RHS").getAttributes().get("doplerId").getValue());
+        assertEquals(
+                5.0,
+                model.getFeatureMap()
+                        .get("LHS/RHS")
+                        .getAttributes()
+                        .get("max/load")
+                        .getValue());
+        assertEquals(
+                "LHS_RHS*",
+                model.getFeatureMap()
+                        .get("LHS/RHS")
+                        .getAttributes()
+                        .get("doplerId")
+                        .getValue());
         assertFalse(model.getFeatureMap().get("LHS_RHS").getAttributes().containsKey("doplerId"));
     }
 
@@ -107,7 +134,8 @@ class DecisionNameTest {
     void theDecisionModelIsRestored() throws Exception {
         String csv = toDopler(CAR, STRATEGY.ROUNDTRIP);
         String restored = toDopler(toUvl(csv, STRATEGY.ROUNDTRIP).toString(), STRATEGY.ROUNDTRIP);
-        assertEquals(plugin.getSerializer().serialize(read(csv)).lines().sorted().toList(),
+        assertEquals(
+                plugin.getSerializer().serialize(read(csv)).lines().sorted().toList(),
                 restored.lines().sorted().toList());
     }
 
@@ -139,8 +167,8 @@ class DecisionNameTest {
     }
 
     private String toDopler(String uvl, STRATEGY strategy) throws Exception {
-        return plugin.getSerializer().serialize(
-                plugin.getTransformer().transform(new UVLModelFactory().parse(uvl), "Car", strategy, false));
+        return plugin.getSerializer()
+                .serialize(plugin.getTransformer().transform(new UVLModelFactory().parse(uvl), "Car", strategy, false));
     }
 
     private Dopler read(String csv) throws Exception {

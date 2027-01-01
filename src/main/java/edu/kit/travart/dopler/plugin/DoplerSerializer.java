@@ -20,7 +20,6 @@ import at.jku.cps.travart.core.common.ISerializer;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import edu.kit.dopler.io.DoplerModelWriter;
 import edu.kit.dopler.model.Dopler;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

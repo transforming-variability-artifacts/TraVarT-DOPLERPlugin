@@ -18,7 +18,6 @@ import edu.kit.dopler.model.decisions.NumberDecision;
 import edu.kit.dopler.model.decisions.ValueDecision;
 import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
-
 import java.util.Optional;
 
 /** This interface is responsible for translating comparisons of numbers and strings. */

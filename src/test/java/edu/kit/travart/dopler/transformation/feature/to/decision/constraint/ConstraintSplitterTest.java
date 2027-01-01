@@ -14,6 +14,9 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import de.vill.main.UVLModelFactory;
 import de.vill.model.Feature;
 import de.vill.model.constraint.AndConstraint;
@@ -24,20 +27,16 @@ import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.NotConstraint;
 import de.vill.model.constraint.OrConstraint;
 import de.vill.model.constraint.ParenthesisConstraint;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** A constraint is only split if this makes the DNF smaller, and the meaning stays the same. */
 class ConstraintSplitterTest {
@@ -47,8 +46,17 @@ class ConstraintSplitterTest {
     private final ConstraintSplitter splitter = new ConstraintSplitterImpl();
 
     @ParameterizedTest
-    @ValueSource(strings = {"A", "!A", "A => B", "A => B & C", "A | B | C", "A => (B | C) & (D | E)", "A <=> B",
-        "(A & B) | (C & D) | (E & F) | (G & H)"})
+    @ValueSource(
+            strings = {
+                "A",
+                "!A",
+                "A => B",
+                "A => B & C",
+                "A | B | C",
+                "A => (B | C) & (D | E)",
+                "A <=> B",
+                "(A & B) | (C & D) | (E & F) | (G & H)"
+            })
     void smallConstraintsStay(String text) throws Exception {
         Constraint constraint = parse(text);
         assertEquals(List.of(constraint), splitter.split(constraint));
@@ -88,14 +96,16 @@ class ConstraintSplitterTest {
     }
 
     private Constraint parse(String constraint) throws Exception {
-        return new UVLModelFactory().parse("features\n\tRoot\n\t\toptional\n\t\t\t" + String.join("\n\t\t\t", NAMES) +
-                "\nconstraints\n\t" + constraint + "\n").getOwnConstraints().getFirst();
+        return new UVLModelFactory()
+                .parse("features\n\tRoot\n\t\toptional\n\t\t\t" + String.join("\n\t\t\t", NAMES) + "\nconstraints\n\t"
+                        + constraint + "\n")
+                .getOwnConstraints()
+                .getFirst();
     }
 
     private Constraint createRandom(Random random, int literals) {
         if (1 == literals) {
-            return new LiteralConstraint(
-                    new Feature(NAMES.get(random.nextInt(NAMES.size()))));
+            return new LiteralConstraint(new Feature(NAMES.get(random.nextInt(NAMES.size()))));
         }
         int size = 1 + random.nextInt(literals - 1);
         Constraint left = createRandom(random, size);
@@ -116,7 +126,9 @@ class ConstraintSplitterTest {
                     selected.add(NAMES.get(j));
                 }
             }
-            assertEquals(isTrue(constraint, selected), parts.stream().allMatch(part -> isTrue(part, selected)),
+            assertEquals(
+                    isTrue(constraint, selected),
+                    parts.stream().allMatch(part -> isTrue(part, selected)),
                     constraint + " with " + selected);
         }
     }
@@ -127,11 +139,12 @@ class ConstraintSplitterTest {
             case NotConstraint not -> !isTrue(not.getContent(), selected);
             case AndConstraint and -> and.getConstraintSubParts().stream().allMatch(part -> isTrue(part, selected));
             case OrConstraint or -> or.getConstraintSubParts().stream().anyMatch(part -> isTrue(part, selected));
-            case ImplicationConstraint implication -> !isTrue(implication.getLeft(), selected) ||
-                    isTrue(implication.getRight(), selected);
+            case ImplicationConstraint implication ->
+                !isTrue(implication.getLeft(), selected) || isTrue(implication.getRight(), selected);
             case EquivalenceConstraint equivalence ->
-                    isTrue(equivalence.getLeft(), selected) == isTrue(equivalence.getRight(), selected);
-            case LiteralConstraint literal -> selected.contains(literal.getReference().getIdentifier());
+                isTrue(equivalence.getLeft(), selected) == isTrue(equivalence.getRight(), selected);
+            case LiteralConstraint literal ->
+                selected.contains(literal.getReference().getIdentifier());
             default -> throw new IllegalArgumentException(constraint.toString());
         };
     }

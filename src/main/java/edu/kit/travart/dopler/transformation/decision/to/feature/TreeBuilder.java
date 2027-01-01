@@ -19,7 +19,6 @@ import at.jku.cps.travart.core.common.IModelTransformer;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.decisions.IDecision;
-
 import java.util.List;
 
 /** This interface is responsible to build the tree structure of the feature model. */
@@ -35,6 +34,6 @@ public interface TreeBuilder {
      *
      * @return Tree of the {@link de.vill.model.FeatureModel}
      */
-    FeatureTree buildTree(List<IDecision<?>> allDecisions, List<IAction> allActions,
-                          IModelTransformer.STRATEGY strategy);
+    FeatureTree buildTree(
+            List<IDecision<?>> allDecisions, List<IAction> allActions, IModelTransformer.STRATEGY strategy);
 }

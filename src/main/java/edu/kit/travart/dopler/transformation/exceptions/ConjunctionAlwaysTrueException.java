@@ -16,7 +16,6 @@
 package edu.kit.travart.dopler.transformation.exceptions;
 
 import de.vill.model.constraint.Constraint;
-
 import java.util.ArrayList;
 import java.util.List;
 

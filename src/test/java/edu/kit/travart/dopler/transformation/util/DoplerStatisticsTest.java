@@ -1,5 +1,7 @@
 package edu.kit.travart.dopler.transformation.util;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import at.jku.cps.travart.core.common.IModelTransformer;
 import at.jku.cps.travart.core.common.IPlugin;
 import at.jku.cps.travart.core.io.UVLDeserializer;
@@ -7,14 +9,11 @@ import at.jku.cps.travart.core.io.UVLSerializer;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
-import org.apache.logging.log4j.Logger;
-import org.junit.jupiter.api.Test;
-
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.apache.logging.log4j.Logger;
+import org.junit.jupiter.api.Test;
 
 class DoplerStatisticsTest {
 
@@ -59,8 +58,11 @@ class DoplerStatisticsTest {
                     C => !D
                 """;
         Dopler model = plugin.getTransformer()
-                .transform(new UVLDeserializer().deserialize(uvl, UVLSerializer.UVL_FORMAT), "Test",
-                        IModelTransformer.STRATEGY.ONE_WAY, false);
+                .transform(
+                        new UVLDeserializer().deserialize(uvl, UVLSerializer.UVL_FORMAT),
+                        "Test",
+                        IModelTransformer.STRATEGY.ONE_WAY,
+                        false);
         assertEquals(3, statistics.getConstraintsCount(model));
 
         Dopler reread = read(plugin.getSerializer().serialize(model));
@@ -71,8 +73,8 @@ class DoplerStatisticsTest {
     @Test
     void logsAllStatistics() throws Exception {
         Map<String, String> values = new HashMap<>();
-        Logger logger = (Logger) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Logger.class},
-                (proxy, method, args) -> {
+        Logger logger = (Logger) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[] {Logger.class}, (proxy, method, args) -> {
                     values.put(((String) args[0]).replace(": {}", ""), String.valueOf(args[1]));
                     return null;
                 });

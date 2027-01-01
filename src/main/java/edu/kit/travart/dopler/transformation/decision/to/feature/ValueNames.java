@@ -19,7 +19,6 @@ import edu.kit.dopler.model.basic.EnumerationLiteral;
 import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -47,16 +46,22 @@ final class ValueNames {
      * @param parentFinder {@link ParentFinder} that knows which decisions need an own feature with one way
      * @param features {@link DecisionFeatures} that knows which decisions are set by a rule
      */
-    ValueNames(List<IDecision<?>> decisions, IModelTransformer.STRATEGY strategy, ParentFinder parentFinder,
-               DecisionFeatures features) {
+    ValueNames(
+            List<IDecision<?>> decisions,
+            IModelTransformer.STRATEGY strategy,
+            ParentFinder parentFinder,
+            DecisionFeatures features) {
         for (IDecision<?> decision : decisions) {
             if (decision instanceof EnumerationDecision enumerationDecision) {
-                enumerationDecision.getEnumeration().getEnumerationLiterals().stream().map(EnumerationLiteral::getValue)
-                        .distinct().forEach(this::addUse);
+                enumerationDecision.getEnumeration().getEnumerationLiterals().stream()
+                        .map(EnumerationLiteral::getValue)
+                        .distinct()
+                        .forEach(this::addUse);
             }
-            if (!(decision instanceof EnumerationDecision) || IModelTransformer.STRATEGY.ONE_WAY != strategy ||
-                    !parentFinder.isParent(decision.getVisibilityCondition()) ||
-                    !features.findEnforcingRules(decision).isEmpty() && !isAlwaysVisible(decision)) {
+            if (!(decision instanceof EnumerationDecision)
+                    || IModelTransformer.STRATEGY.ONE_WAY != strategy
+                    || !parentFinder.isParent(decision.getVisibilityCondition())
+                    || !features.findEnforcingRules(decision).isEmpty() && !isAlwaysVisible(decision)) {
                 addUse(decision.getDisplayId());
             }
         }

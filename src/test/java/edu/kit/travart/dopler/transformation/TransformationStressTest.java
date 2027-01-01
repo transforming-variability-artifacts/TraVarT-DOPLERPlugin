@@ -15,29 +15,27 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation;
 
+import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY.ONE_WAY;
+import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY.ROUNDTRIP;
+
 import at.jku.cps.travart.core.common.IModelTransformer;
 import de.vill.main.UVLModelFactory;
 import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
-
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.parallel.Execution;
-import org.junit.jupiter.api.parallel.ExecutionMode;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
-
-import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY.ONE_WAY;
-import static at.jku.cps.travart.core.common.IModelTransformer.STRATEGY.ROUNDTRIP;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class TransformationStressTest {
 
@@ -69,14 +67,14 @@ class TransformationStressTest {
     }
 
     private static Stream<Arguments> dataSourceMethod() throws IOException {
-        //Collect files
+        // Collect files
         List<Path> pathList;
         try (Stream<Path> filePaths = Files.walk(DATA_PATH)
                 .filter(path -> Files.isRegularFile(path) && path.toString().endsWith(".uvl"))) {
             pathList = new ArrayList<>(filePaths.toList());
         }
 
-        //Sort by size
+        // Sort by size
         pathList.sort((o1, o2) -> {
             try {
                 return Long.compare(Files.size(o1), Files.size(o2));
@@ -85,7 +83,7 @@ class TransformationStressTest {
             }
         });
 
-        //Create Arguments
+        // Create Arguments
         List<Arguments> arguments = new ArrayList<>();
         for (Path pathToBeTransformed : pathList) {
             arguments.add(Arguments.of(pathToBeTransformed));

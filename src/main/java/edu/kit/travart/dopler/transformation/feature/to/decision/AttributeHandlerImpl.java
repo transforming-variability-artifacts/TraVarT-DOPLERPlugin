@@ -15,8 +15,8 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.feature.to.decision;
 
-import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import at.jku.cps.travart.core.common.IModelTransformer;
+import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.Attribute;
 import de.vill.model.Feature;
 import de.vill.model.Group;
@@ -36,14 +36,13 @@ import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.dopler.model.values.BooleanValue;
 import edu.kit.dopler.model.values.DoubleValue;
 import edu.kit.dopler.model.values.StringValue;
-import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConditionCreator;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
+import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConditionCreator;
 import edu.kit.travart.dopler.transformation.util.DecisionNameHandler;
 import edu.kit.travart.dopler.transformation.util.DecisionProperty;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -73,9 +72,9 @@ public class AttributeHandlerImpl implements AttributeHandler {
     }
 
     @Override
-    public void handleAttributes(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
-                                 IModelTransformer.STRATEGY level) {
-        //Attributes are only important for the round trip
+    public void handleAttributes(
+            IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel, IModelTransformer.STRATEGY level) {
+        // Attributes are only important for the round trip
         if (IModelTransformer.STRATEGY.ROUNDTRIP == level) {
             Feature root = featureModel.model().getRootFeature();
             checkFeatureRecursive(decisionModel, featureModel, root);
@@ -83,8 +82,8 @@ public class AttributeHandlerImpl implements AttributeHandler {
     }
 
     /** Check the given {@link Feature} for attributes. */
-    private void checkFeatureRecursive(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
-                                       Feature feature) {
+    private void checkFeatureRecursive(
+            IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel, Feature feature) {
         if (!feature.getAttributes().isEmpty()) {
             handleFeatureWithAttribute(decisionModel, featureModel, feature);
         }
@@ -95,8 +94,8 @@ public class AttributeHandlerImpl implements AttributeHandler {
     }
 
     /** Check the given {@link Group} for features. */
-    private void checkGroupRecursive(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
-                                     Group group) {
+    private void checkGroupRecursive(
+            IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel, Group group) {
         for (Feature feature : group.getFeatures()) {
             checkFeatureRecursive(decisionModel, featureModel, feature);
         }
@@ -106,17 +105,17 @@ public class AttributeHandlerImpl implements AttributeHandler {
      * If the given {@link Feature} has {@link Attribute}s, this method created for each {@link Attribute} a new
      * {@link IDecision} and a new {@link Rule} and adds them to the {@link Dopler} model.
      */
-    private void handleFeatureWithAttribute(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
-                                            Feature feature) {
+    private void handleFeatureWithAttribute(
+            IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel, Feature feature) {
 
-        //This map saves the rules (as values) that are added to the decisions with the attributes (as keys)
+        // This map saves the rules (as values) that are added to the decisions with the attributes (as keys)
         Map<IDecision<?>, List<IAction>> rulesMap = new HashMap<>();
 
-        //Create new decisions and fill map
+        // Create new decisions and fill map
         Map<String, Attribute<?>> attributes = feature.getAttributes();
         for (Attribute<?> attribute : attributes.values()) {
             if (isMetadata(attribute)) {
-                //Belongs to the original decision model, not to the feature
+                // Belongs to the original decision model, not to the feature
                 continue;
             }
             IDecision<?> attributeDecision = createAttributeDecision(decisionModel, feature, attribute);
@@ -127,10 +126,10 @@ public class AttributeHandlerImpl implements AttributeHandler {
             rulesMap.get(targetDecision).add(createAction(attribute, attributeDecision));
         }
 
-        //Give decisions that contains the attributes new rules
+        // Give decisions that contains the attributes new rules
         for (Map.Entry<IDecision<?>, List<IAction>> entry : rulesMap.entrySet()) {
-            IExpression condition = conditionCreator.createCondition(decisionModel, featureModel,
-                    TraVarTUtils.createLiteral(feature.getFeatureName()));
+            IExpression condition = conditionCreator.createCondition(
+                    decisionModel, featureModel, TraVarTUtils.createLiteral(feature.getFeatureName()));
             LinkedHashSet<IAction> actions = new LinkedHashSet<>(entry.getValue());
             entry.getKey().addRule(new Rule(condition, actions));
         }
@@ -143,9 +142,9 @@ public class AttributeHandlerImpl implements AttributeHandler {
 
     /** This method finds in the {@link Dopler} model the decision, that gets the newly created {@link Rule}. */
     private IDecision<?> getTargetDecision(IndexedDecisionModel decisionModel, Feature feature) {
-        Optional<IDecision<?>> targetDecision =
-                decisionModel.findDecisionByValue(feature.getFeatureName())
-                        .or(() -> decisionModel.findDecisionById(feature.getFeatureName()));
+        Optional<IDecision<?>> targetDecision = decisionModel
+                .findDecisionByValue(feature.getFeatureName())
+                .or(() -> decisionModel.findDecisionById(feature.getFeatureName()));
         if (targetDecision.isEmpty()) {
             throw new DecisionNotPresentException(feature.getFeatureName());
         }
@@ -156,31 +155,50 @@ public class AttributeHandlerImpl implements AttributeHandler {
     private IAction createAction(Attribute<?> attribute, IDecision<?> attributeDecision) {
         return switch (attributeDecision) {
             case StringDecision stringDecision ->
-                    new StringEnforce(stringDecision, new StringValue(attribute.getValue().toString()));
-            case NumberDecision numberDecision -> new NumberEnforce(numberDecision,
-                    new DoubleValue(Double.parseDouble(attribute.getValue().toString())));
-            case BooleanDecision booleanDecision -> new BooleanEnforce(booleanDecision,
-                    new BooleanValue(Boolean.valueOf(attribute.getValue().toString())));
+                new StringEnforce(
+                        stringDecision, new StringValue(attribute.getValue().toString()));
+            case NumberDecision numberDecision ->
+                new NumberEnforce(
+                        numberDecision,
+                        new DoubleValue(Double.parseDouble(attribute.getValue().toString())));
+            case BooleanDecision booleanDecision ->
+                new BooleanEnforce(
+                        booleanDecision,
+                        new BooleanValue(Boolean.valueOf(attribute.getValue().toString())));
             default -> throw new UnexpectedTypeException(attributeDecision);
         };
     }
 
     /** Creates a new {@link IDecision} fot the given {@link Attribute}. */
-    private IDecision<?> createAttributeDecision(IndexedDecisionModel decisionModel, Feature feature,
-                                                 Attribute<?> attribute) {
+    private IDecision<?> createAttributeDecision(
+            IndexedDecisionModel decisionModel, Feature feature, Attribute<?> attribute) {
         String id = ATTRIBUTE_DECISION_IDENTIFIER.formatted(
                 decisionModel.getFeatureIds().getId(feature.getFeatureName()),
                 nameHandler.createId(attribute.getName()));
         return switch (attribute.getType()) {
-            case "number" -> new NumberDecision(
-                    id, String.format(FeatureAndGroupHandlerImpl.NUMBER_QUESTION, attribute.getName()), "",
-                    new BooleanLiteralExpression(false), new LinkedHashSet<>(), new HashSet<>());
-            case "string" -> new StringDecision(
-                    id, String.format(FeatureAndGroupHandlerImpl.STRING_QUESTION, attribute.getName()), "",
-                    new BooleanLiteralExpression(false), new LinkedHashSet<>(), new HashSet<>());
-            case "boolean" -> new BooleanDecision(
-                    id, String.format(FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION, attribute.getName()), "",
-                    new BooleanLiteralExpression(false), new LinkedHashSet<>());
+            case "number" ->
+                new NumberDecision(
+                        id,
+                        String.format(FeatureAndGroupHandlerImpl.NUMBER_QUESTION, attribute.getName()),
+                        "",
+                        new BooleanLiteralExpression(false),
+                        new LinkedHashSet<>(),
+                        new HashSet<>());
+            case "string" ->
+                new StringDecision(
+                        id,
+                        String.format(FeatureAndGroupHandlerImpl.STRING_QUESTION, attribute.getName()),
+                        "",
+                        new BooleanLiteralExpression(false),
+                        new LinkedHashSet<>(),
+                        new HashSet<>());
+            case "boolean" ->
+                new BooleanDecision(
+                        id,
+                        String.format(FeatureAndGroupHandlerImpl.BOOLEAN_QUESTION, attribute.getName()),
+                        "",
+                        new BooleanLiteralExpression(false),
+                        new LinkedHashSet<>());
             default -> throw new UnexpectedTypeException(attribute);
         };
     }

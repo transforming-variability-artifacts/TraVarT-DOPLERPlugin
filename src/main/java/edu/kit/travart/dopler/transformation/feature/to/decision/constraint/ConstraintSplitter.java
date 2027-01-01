@@ -15,7 +15,6 @@
 package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 
 import de.vill.model.constraint.Constraint;
-
 import java.util.List;
 
 /** Splits a {@link Constraint} into smaller ones, because the DNF of a constraint can be exponentially larger. */

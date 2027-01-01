@@ -16,7 +16,6 @@
 package edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf;
 
 import de.vill.model.constraint.Constraint;
-
 import java.util.List;
 
 /** Converts a {@link Constraint} into DNF */

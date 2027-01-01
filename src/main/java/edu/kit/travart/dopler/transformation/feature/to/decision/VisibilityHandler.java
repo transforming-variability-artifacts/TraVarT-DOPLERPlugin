@@ -41,8 +41,11 @@ public interface VisibilityHandler {
      *
      * @return Visibility as an {@link IExpression}
      */
-    IExpression resolveVisibility(FeatureModel featureModel, IndexedDecisionModel decisionModel, Feature feature,
-                                  IModelTransformer.STRATEGY level);
+    IExpression resolveVisibility(
+            FeatureModel featureModel,
+            IndexedDecisionModel decisionModel,
+            Feature feature,
+            IModelTransformer.STRATEGY level);
 
     /**
      * Resolves the visibility of a {@link ValueDecision}.
@@ -57,8 +60,11 @@ public interface VisibilityHandler {
      *
      * @return Visibility as an {@link IExpression}
      */
-    IExpression resolveVisibilityForTypeDecisions(IndexedDecisionModel dopler, FeatureModel featureModel,
-                                                  Feature feature,
-                                                  String id, String name,
-                                                  IModelTransformer.STRATEGY level);
+    IExpression resolveVisibilityForTypeDecisions(
+            IndexedDecisionModel dopler,
+            FeatureModel featureModel,
+            Feature feature,
+            String id,
+            String name,
+            IModelTransformer.STRATEGY level);
 }

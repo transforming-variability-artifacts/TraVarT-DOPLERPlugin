@@ -16,7 +16,6 @@ package edu.kit.travart.dopler.transformation.decision.to.feature;
 
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.travart.dopler.transformation.util.DecisionProperty;
-
 import java.util.List;
 
 /** This interface is responsible for storing the original decisions in the feature model. */

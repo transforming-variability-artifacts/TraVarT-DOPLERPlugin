@@ -19,7 +19,6 @@ import at.jku.cps.travart.core.common.IPrettyPrinter;
 import at.jku.cps.travart.core.common.ISerializer;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import edu.kit.dopler.model.Dopler;
-
 import java.util.Arrays;
 import java.util.List;
 

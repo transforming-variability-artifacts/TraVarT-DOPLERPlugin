@@ -8,12 +8,11 @@ import de.vill.model.Group;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /** Another plugin can use the feature model directly, without writing and reading it. So all links have to be right. */
 class ModelLinksTest {
@@ -39,7 +38,8 @@ class ModelLinksTest {
         Map<String, Feature> features = new HashMap<>();
         checkFeature(model.getRootFeature(), features);
         Assertions.assertEquals(features.keySet(), model.getFeatureMap().keySet());
-        features.forEach((name, feature) -> Assertions.assertSame(feature, model.getFeatureMap().get(name)));
+        features.forEach((name, feature) ->
+                Assertions.assertSame(feature, model.getFeatureMap().get(name)));
     }
 
     private static void checkFeature(Feature feature, Map<String, Feature> features) {

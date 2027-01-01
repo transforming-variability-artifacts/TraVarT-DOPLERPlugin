@@ -37,6 +37,6 @@ public interface ConditionCreator {
      *
      * @return Created condition as {@link IExpression}
      */
-    IExpression createCondition(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
-                                Constraint constraint);
+    IExpression createCondition(
+            IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel, Constraint constraint);
 }

@@ -28,7 +28,6 @@ import de.vill.model.expression.Expression;
 import de.vill.model.expression.LengthAggregateFunctionExpression;
 import de.vill.model.expression.LiteralExpression;
 import de.vill.model.expression.NumberExpression;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -41,9 +40,10 @@ public class FeatureModelComparatorImpl implements FeatureModelComparator {
 
     @Override
     public boolean isSame(FeatureModel first, FeatureModel second) {
-        return first.getImports().isEmpty() && second.getImports().isEmpty() &&
-                describeFeatures(first).equals(describeFeatures(second)) &&
-                describeConstraints(first).equals(describeConstraints(second));
+        return first.getImports().isEmpty()
+                && second.getImports().isEmpty()
+                && describeFeatures(first).equals(describeFeatures(second))
+                && describeConstraints(first).equals(describeConstraints(second));
     }
 
     private List<String> describeFeatures(FeatureModel model) {
@@ -53,9 +53,17 @@ public class FeatureModelComparatorImpl implements FeatureModelComparator {
     }
 
     private void addDescriptions(Feature feature, String place, List<String> descriptions) {
-        List<String> attributes = feature.getAttributes().values().stream().map(this::describe).sorted().toList();
-        descriptions.add(String.join(SEPARATOR, feature.getFeatureName(), String.valueOf(feature.getFeatureType()),
-                String.valueOf(feature.getCardinality()), place, attributes.toString()));
+        List<String> attributes = feature.getAttributes().values().stream()
+                .map(this::describe)
+                .sorted()
+                .toList();
+        descriptions.add(String.join(
+                SEPARATOR,
+                feature.getFeatureName(),
+                String.valueOf(feature.getFeatureType()),
+                String.valueOf(feature.getCardinality()),
+                place,
+                attributes.toString()));
 
         for (Group group : feature.getChildren()) {
             String groupDescription = describe(feature, group);
@@ -65,14 +73,24 @@ public class FeatureModelComparatorImpl implements FeatureModelComparator {
 
     /** It does not matter if optional or mandatory features are in one group or in several. */
     private String describe(Feature parent, Group group) {
-        boolean isGroupImportant = switch (group.GROUPTYPE) {
-            case MANDATORY, OPTIONAL -> false;
-            case OR, ALTERNATIVE, GROUP_CARDINALITY -> true;
-        };
-        String features = isGroupImportant ?
-                group.getFeatures().stream().map(Feature::getFeatureName).sorted().toList().toString() : "";
-        return String.join(SEPARATOR, parent.getFeatureName(), group.GROUPTYPE.toString(),
-                String.valueOf(group.getCardinality()), features);
+        boolean isGroupImportant =
+                switch (group.GROUPTYPE) {
+                    case MANDATORY, OPTIONAL -> false;
+                    case OR, ALTERNATIVE, GROUP_CARDINALITY -> true;
+                };
+        String features = isGroupImportant
+                ? group.getFeatures().stream()
+                        .map(Feature::getFeatureName)
+                        .sorted()
+                        .toList()
+                        .toString()
+                : "";
+        return String.join(
+                SEPARATOR,
+                parent.getFeatureName(),
+                group.GROUPTYPE.toString(),
+                String.valueOf(group.getCardinality()),
+                features);
     }
 
     private String describe(Attribute<?> attribute) {
@@ -90,10 +108,14 @@ public class FeatureModelComparatorImpl implements FeatureModelComparator {
             case LiteralConstraint literal -> literal.getReference().getIdentifier();
             case AndConstraint and -> describe("&", findParts(and, part -> part instanceof AndConstraint));
             case OrConstraint or -> describe("|", findParts(or, part -> part instanceof OrConstraint));
-            case ExpressionConstraint expression -> describe(expression.getClass().getSimpleName(),
-                    Stream.of(expression.getLeft(), expression.getRight()).map(this::describe));
-            default -> describe(constraint.getClass().getSimpleName(),
-                    constraint.getConstraintSubParts().stream().map(this::describe));
+            case ExpressionConstraint expression ->
+                describe(
+                        expression.getClass().getSimpleName(),
+                        Stream.of(expression.getLeft(), expression.getRight()).map(this::describe));
+            default ->
+                describe(
+                        constraint.getClass().getSimpleName(),
+                        constraint.getConstraintSubParts().stream().map(this::describe));
         };
     }
 
@@ -125,8 +147,10 @@ public class FeatureModelComparatorImpl implements FeatureModelComparator {
     private String describe(Expression expression) {
         return switch (expression) {
             case NumberExpression number -> String.valueOf(number.getNumber() + 0.0);
-            case LengthAggregateFunctionExpression length -> "len " + length.getReference().getIdentifier();
-            case LiteralExpression literal when null != literal.getContent() -> literal.getContent().getIdentifier();
+            case LengthAggregateFunctionExpression length ->
+                "len " + length.getReference().getIdentifier();
+            case LiteralExpression literal
+            when null != literal.getContent() -> literal.getContent().getIdentifier();
             default -> expression.toString(true, "");
         };
     }

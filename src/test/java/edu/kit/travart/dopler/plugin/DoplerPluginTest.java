@@ -20,14 +20,8 @@ import at.jku.cps.travart.core.common.IPlugin;
 import at.jku.cps.travart.core.common.IPrettyPrinter;
 import at.jku.cps.travart.core.common.ISerializer;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
-import edu.kit.travart.dopler.TestUtils;
 import edu.kit.dopler.model.Dopler;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-
+import edu.kit.travart.dopler.TestUtils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,6 +30,11 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class DoplerPluginTest {
 
@@ -63,7 +62,8 @@ class DoplerPluginTest {
         String serialisedModel = serializer.serialize(dopler);
         Dopler deserializesModel = deserializer.deserialize(serialisedModel, new CsvFormat());
         String deserilisedModelAsString = printer.toText(deserializesModel);
-        Assertions.assertEquals(TestUtils.sortDecisionModel(doplerModelAsString),
+        Assertions.assertEquals(
+                TestUtils.sortDecisionModel(doplerModelAsString),
                 TestUtils.sortDecisionModel(deserilisedModelAsString));
     }
 
@@ -91,9 +91,9 @@ class DoplerPluginTest {
         String[][] table = printer.toTable(model);
         Arrays.sort(table, Comparator.comparing(row -> row[0]));
 
-        Assertions.assertArrayEquals(new String[]{"A", "?", "String", "", "", "", "true"}, table[0]);
-        Assertions.assertArrayEquals(new String[]{"B", "?", "Double", "", "", "", "true"}, table[1]);
-        Assertions.assertArrayEquals(new String[]{"C", "?", "Boolean", "false | true", "", "", "true"}, table[2]);
-        Assertions.assertArrayEquals(new String[]{"D", "?", "Enumeration", "X | Y | Z", "1:4", "", "true"}, table[3]);
+        Assertions.assertArrayEquals(new String[] {"A", "?", "String", "", "", "", "true"}, table[0]);
+        Assertions.assertArrayEquals(new String[] {"B", "?", "Double", "", "", "", "true"}, table[1]);
+        Assertions.assertArrayEquals(new String[] {"C", "?", "Boolean", "false | true", "", "", "true"}, table[2]);
+        Assertions.assertArrayEquals(new String[] {"D", "?", "Enumeration", "X | Y | Z", "1:4", "", "true"}, table[3]);
     }
 }

@@ -18,10 +18,6 @@ package edu.kit.travart.dopler;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import edu.kit.travart.dopler.transformation.util.DecisionProperty;
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVParser;
-import org.apache.commons.csv.CSVRecord;
-
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -29,20 +25,23 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
 
 /** This class contains some utility methods for the tests */
 public final class TestUtils {
 
     private static final Pattern NEW_LINE_PATTERN = Pattern.compile("(\\\\r)?\\\\n");
-    private static final CSVFormat CSV_FORMAT = CSVFormat.DEFAULT.builder()
+    private static final CSVFormat CSV_FORMAT = CSVFormat.DEFAULT
+            .builder()
             .setDelimiter(';')
             .setHeader()
             .setSkipHeaderRecord(true)
             .get();
     private static final String ENUM_SEPARATOR = " | ";
 
-    private TestUtils() {
-    }
+    private TestUtils() {}
 
     /**
      * Sorts the given decision model
@@ -54,7 +53,7 @@ public final class TestUtils {
      * @throws IOException Gets thrown, if the model could not be transformed into the CSV format
      */
     public static String sortDecisionModel(String model) throws IOException {
-        //Sometimes \r is used as line separator
+        // Sometimes \r is used as line separator
         String sanitisedModel = NEW_LINE_PATTERN.matcher(model).replaceAll(System.lineSeparator());
         CSVParser parser = CSV_FORMAT.parse(new StringReader(sanitisedModel));
 
@@ -67,7 +66,7 @@ public final class TestUtils {
             List<String> temp2 = csvRecord.stream().toList();
             for (String value : temp2) {
 
-                //Sort enum values
+                // Sort enum values
                 String newValue = value;
                 if (value.contains(ENUM_SEPARATOR)) {
                     String[] enums = value.split(Pattern.quote(ENUM_SEPARATOR));
@@ -110,8 +109,13 @@ public final class TestUtils {
     }
 
     private enum CsvHeader {
-        ID("ID"), QUESTION("Question"), TYPE("Type"), RANGE("Range"), CARDINALITY("Cardinality"),
-        RULES("Constraint/Rule"), VISIBLITY("Visible/relevant if");
+        ID("ID"),
+        QUESTION("Question"),
+        TYPE("Type"),
+        RANGE("Range"),
+        CARDINALITY("Cardinality"),
+        RULES("Constraint/Rule"),
+        VISIBLITY("Visible/relevant if");
 
         private final String header;
 

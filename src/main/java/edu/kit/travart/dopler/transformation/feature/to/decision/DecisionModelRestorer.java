@@ -17,7 +17,6 @@ package edu.kit.travart.dopler.transformation.feature.to.decision;
 import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.transformation.util.DecisionProperty;
-
 import java.util.Optional;
 
 /** This interface is responsible for restoring the original decision model from its metadata in a feature model. */

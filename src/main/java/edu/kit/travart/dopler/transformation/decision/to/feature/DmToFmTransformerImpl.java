@@ -24,7 +24,6 @@ import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ImpliedFeatures;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.RuleHandler;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -48,8 +47,12 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
      * @param nameRestorer    {@link NameRestorer}
      * @param metadataCreator {@link MetadataCreator}
      */
-    public DmToFmTransformerImpl(TreeBuilder treeBuilder, RuleHandler ruleHandler, TreeBeautifier treeBeautifier,
-                                 NameRestorer nameRestorer, MetadataCreator metadataCreator) {
+    public DmToFmTransformerImpl(
+            TreeBuilder treeBuilder,
+            RuleHandler ruleHandler,
+            TreeBeautifier treeBeautifier,
+            NameRestorer nameRestorer,
+            MetadataCreator metadataCreator) {
         this.treeBuilder = treeBuilder;
         this.ruleHandler = ruleHandler;
         this.treeBeautifier = treeBeautifier;
@@ -63,9 +66,11 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
         // This is needed for attribute handling
         List<IDecision<?>> allDecisions = new ArrayList<>(decisionModel.getDecisions());
         List<OwnedRule> allRules = decisionModel.getDecisions().stream()
-                .flatMap(decision -> decision.getRules().stream().map(rule -> new OwnedRule(decision, rule))).toList();
-        List<IAction> allActions =
-                allRules.stream().flatMap(rule -> rule.rule().getActions().stream()).collect(Collectors.toList());
+                .flatMap(decision -> decision.getRules().stream().map(rule -> new OwnedRule(decision, rule)))
+                .toList();
+        List<IAction> allActions = allRules.stream()
+                .flatMap(rule -> rule.rule().getActions().stream())
+                .collect(Collectors.toList());
 
         FeatureTree tree = treeBuilder.buildTree(allDecisions, allActions, level);
         Feature newRoot = treeBeautifier.beautify(tree.root(), tree.features(), level);
@@ -74,16 +79,18 @@ public class DmToFmTransformerImpl implements DmToFmTransformer {
         featureModel.setRootFeature(newRoot);
         featureModel.getFeatureMap().putAll(TraVarTUtils.getFeatureMapFromRoot(newRoot));
 
-        //The rules become constraints with the names of the features, so the names must be final
+        // The rules become constraints with the names of the features, so the names must be final
         List<IDecision<?>> decisions = List.copyOf(decisionModel.getDecisions());
         if (IModelTransformer.STRATEGY.ROUNDTRIP == level) {
             nameRestorer.restoreNames(featureModel, decisions, tree.features());
         }
         tree.features().setImpliedFeatures(new ImpliedFeatures(newRoot));
 
-        //Filter out rules, where actions were deleted. These are rules for attributes
+        // Filter out rules, where actions were deleted. These are rules for attributes
         List<OwnedRule> filteredRules = allRules.stream()
-                .filter(rule -> new HashSet<>(allActions).containsAll(rule.rule().getActions())).toList();
+                .filter(rule ->
+                        new HashSet<>(allActions).containsAll(rule.rule().getActions()))
+                .toList();
 
         ruleHandler.handleRules(featureModel, tree.features(), filteredRules);
 

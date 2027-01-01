@@ -21,7 +21,6 @@ import de.vill.model.constraint.ImplicationConstraint;
 import edu.kit.dopler.model.actions.IAction;
 import edu.kit.dopler.model.basic.Rule;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
-
 import java.util.Set;
 
 /** This interface is responsible for translating the actions of a given {@link Rule}. */

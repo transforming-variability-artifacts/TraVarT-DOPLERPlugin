@@ -21,7 +21,6 @@ import de.vill.model.FeatureModel;
 import de.vill.model.Group;
 import de.vill.model.constraint.LiteralConstraint;
 import edu.kit.travart.dopler.transformation.exceptions.FeatureNotPresentException;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -33,8 +32,9 @@ public final class FeatureFinderImpl implements FeatureFinder {
     @Override
     public Optional<Feature> findFirstNonMandatoryParent(FeatureModel featureModel, Feature feature) {
         Feature parent = feature;
-        while (null != parent.getParentFeature() && null != parent.getParentGroup() &&
-                Group.GroupType.MANDATORY == parent.getParentGroup().GROUPTYPE) {
+        while (null != parent.getParentFeature()
+                && null != parent.getParentGroup()
+                && Group.GroupType.MANDATORY == parent.getParentGroup().GROUPTYPE) {
             parent = parent.getParentFeature();
         }
 
@@ -46,8 +46,8 @@ public final class FeatureFinderImpl implements FeatureFinder {
     }
 
     @Override
-    public Optional<LiteralConstraint> findFirstNonMandatoryParent(IndexedFeatureModel featureModel,
-                                                                   LiteralConstraint literalConstraint) {
+    public Optional<LiteralConstraint> findFirstNonMandatoryParent(
+            IndexedFeatureModel featureModel, LiteralConstraint literalConstraint) {
         String literal = TraVarTUtils.getLiteralName(literalConstraint);
         Optional<Feature> feature = featureModel.features().findFeatureByName(literal);
 
@@ -55,8 +55,8 @@ public final class FeatureFinderImpl implements FeatureFinder {
             throw new FeatureNotPresentException(literal);
         }
 
-        return findFirstNonMandatoryParent(featureModel.model(), feature.get()).map(
-                value -> TraVarTUtils.createLiteral(value.getFeatureName()));
+        return findFirstNonMandatoryParent(featureModel.model(), feature.get())
+                .map(value -> TraVarTUtils.createLiteral(value.getFeatureName()));
     }
 
     @Override

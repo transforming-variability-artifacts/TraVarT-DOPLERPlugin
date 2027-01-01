@@ -20,12 +20,11 @@ import at.jku.cps.travart.core.common.IPlugin;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import de.vill.main.UVLModelFactory;
 import de.vill.model.FeatureModel;
-import edu.kit.travart.dopler.TestUtils;
 import edu.kit.dopler.model.Dopler;
+import edu.kit.travart.dopler.TestUtils;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
 import edu.kit.travart.dopler.transformation.decision.to.feature.TreeBeautifier;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -88,13 +87,18 @@ class FeatureToDecisionModelTest extends TransformationTest<FeatureModel, Dopler
     @Override
     protected Dopler transformFromModelToToModel(FeatureModel modelToBeTransformed, IModelTransformer.STRATEGY strategy)
             throws NotSupportedVariabilityTypeException {
-        return plugin.getTransformer().transform(modelToBeTransformed, TreeBeautifier.STANDARD_MODEL_NAME, strategy, false);
+        return plugin.getTransformer()
+                .transform(modelToBeTransformed, TreeBeautifier.STANDARD_MODEL_NAME, strategy, false);
     }
 
     @Override
     protected FeatureModel transformToModelToFromModel(Dopler modelToBeTransformed)
             throws NotSupportedVariabilityTypeException {
-        return plugin.getTransformer().transform(modelToBeTransformed, TreeBeautifier.STANDARD_MODEL_NAME,
-                IModelTransformer.STRATEGY.ONE_WAY, false);
+        return plugin.getTransformer()
+                .transform(
+                        modelToBeTransformed,
+                        TreeBeautifier.STANDARD_MODEL_NAME,
+                        IModelTransformer.STRATEGY.ONE_WAY,
+                        false);
     }
 }

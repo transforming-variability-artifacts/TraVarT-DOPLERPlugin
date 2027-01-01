@@ -18,7 +18,6 @@ import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.travart.dopler.transformation.util.DecisionNameHandler;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

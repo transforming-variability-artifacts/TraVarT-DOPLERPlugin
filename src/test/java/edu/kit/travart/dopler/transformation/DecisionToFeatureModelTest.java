@@ -20,14 +20,13 @@ import at.jku.cps.travart.core.common.IPlugin;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import de.vill.main.UVLModelFactory;
 import de.vill.model.FeatureModel;
+import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.TestUtils;
 import edu.kit.travart.dopler.injection.Injector;
-import edu.kit.dopler.model.Dopler;
 import edu.kit.travart.dopler.plugin.CsvFormat;
 import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
 import edu.kit.travart.dopler.plugin.DoplerSerializer;
 import edu.kit.travart.dopler.transformation.decision.to.feature.TreeBeautifier;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -54,7 +53,8 @@ class DecisionToFeatureModelTest extends TransformationTest<Dopler, FeatureModel
 
     @Override
     protected String convertFromModelToString(Dopler toModel) throws Exception {
-        return TestUtils.sortDecisionModel(new Injector().getInstance(DoplerSerializer.class).serialize(toModel));
+        return TestUtils.sortDecisionModel(
+                new Injector().getInstance(DoplerSerializer.class).serialize(toModel));
     }
 
     @Override
@@ -70,14 +70,19 @@ class DecisionToFeatureModelTest extends TransformationTest<Dopler, FeatureModel
     @Override
     protected FeatureModel transformFromModelToToModel(Dopler modelToBeTransformed, IModelTransformer.STRATEGY strategy)
             throws NotSupportedVariabilityTypeException {
-        return plugin.getTransformer().transform(modelToBeTransformed, TreeBeautifier.STANDARD_MODEL_NAME, strategy, false);
+        return plugin.getTransformer()
+                .transform(modelToBeTransformed, TreeBeautifier.STANDARD_MODEL_NAME, strategy, false);
     }
 
     @Override
     protected Dopler transformToModelToFromModel(FeatureModel modelToBeTransformed)
             throws NotSupportedVariabilityTypeException {
-        return plugin.getTransformer().transform(modelToBeTransformed, TreeBeautifier.STANDARD_MODEL_NAME,
-                IModelTransformer.STRATEGY.ONE_WAY, false);
+        return plugin.getTransformer()
+                .transform(
+                        modelToBeTransformed,
+                        TreeBeautifier.STANDARD_MODEL_NAME,
+                        IModelTransformer.STRATEGY.ONE_WAY,
+                        false);
     }
 
     @Override

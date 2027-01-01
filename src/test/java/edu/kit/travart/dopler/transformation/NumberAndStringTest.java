@@ -14,6 +14,9 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import at.jku.cps.travart.core.common.IModelTransformer.STRATEGY;
 import at.jku.cps.travart.core.common.IPlugin;
 import de.vill.main.UVLModelFactory;
@@ -24,9 +27,6 @@ import edu.kit.travart.dopler.plugin.DoplerPluginImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Numbers and strings in rules, visibilities and ranges of a decision model become UVL constraints. */
 class NumberAndStringTest {
@@ -45,23 +45,26 @@ class NumberAndStringTest {
 
     /** N and M are always taken, O only with A. */
     @ParameterizedTest
-    @CsvSource(delimiter = ';', quoteCharacter = '"', value = {
-        "N > 5;D => N > 5",
-        "N < 5;D => N < 5",
-        "N = 5;D => N == 5",
-        "5 < N;D => N > 5",
-        "N = 5 || N > 5;D => N >= 5",
-        "N < 5 || N = 5;D => N <= 5",
-        "!(N > 5);D => !(N > 5)",
-        "N > M;D => N > M",
-        "T = 'a b';D => T == 'a b'",
-        "O > 5;D => (O & O > 5)",
-        "O < 5;D => ((O & O < 5) | !O)",
-        "O = 0;D => ((O & O == 0) | !O)",
-        "O < N;D => ((O & O < N) | (!O & N > 0))",
-        "2.0 > 1.0;\"\"",
-        "1.0 = 2.0;!D"
-    })
+    @CsvSource(
+            delimiter = ';',
+            quoteCharacter = '"',
+            value = {
+                "N > 5;D => N > 5",
+                "N < 5;D => N < 5",
+                "N = 5;D => N == 5",
+                "5 < N;D => N > 5",
+                "N = 5 || N > 5;D => N >= 5",
+                "N < 5 || N = 5;D => N <= 5",
+                "!(N > 5);D => !(N > 5)",
+                "N > M;D => N > M",
+                "T = 'a b';D => T == 'a b'",
+                "O > 5;D => (O & O > 5)",
+                "O < 5;D => ((O & O < 5) | !O)",
+                "O = 0;D => ((O & O == 0) | !O)",
+                "O < N;D => ((O & O < N) | (!O & N > 0))",
+                "2.0 > 1.0;\"\"",
+                "1.0 = 2.0;!D"
+            })
     void comparisons(String condition, String constraint) throws Exception {
         assertEquals(constraint, getConstraints("""
                 A;A?;Boolean;true | false;;;true
@@ -73,17 +76,21 @@ class NumberAndStringTest {
     }
 
     @ParameterizedTest
-    @CsvSource(delimiter = ';', quoteCharacter = '"', value = {
-        "N = 5;A => N == 5",
-        "T = 'a b';A => T == 'a b'",
-        "T = '';A => len(T) == 0",
-        "O = 5;A => O & O == 5",
-        "N = 1.5;A => N == 1.5"
-    })
+    @CsvSource(
+            delimiter = ';',
+            quoteCharacter = '"',
+            value = {
+                "N = 5;A => N == 5",
+                "T = 'a b';A => T == 'a b'",
+                "T = '';A => len(T) == 0",
+                "O = 5;A => O & O == 5",
+                "N = 1.5;A => N == 1.5"
+            })
     void actions(String action, String constraint) throws Exception {
-        //If the rule sets O, then O also gets a constraint for its visibility
-        assertEquals(constraint, getConstraints(DECISIONS.formatted("if (A) {" + action + ";}"))
-                .replace(" O <=> (B | A)", ""));
+        // If the rule sets O, then O also gets a constraint for its visibility
+        assertEquals(
+                constraint,
+                getConstraints(DECISIONS.formatted("if (A) {" + action + ";}")).replace(" O <=> (B | A)", ""));
     }
 
     /** This is how a UVL constraint with an attribute is written in DOPLER. */
@@ -112,15 +119,17 @@ class NumberAndStringTest {
 
     /** O is only taken when A is true. */
     @ParameterizedTest
-    @CsvSource(delimiterString = " -> ", value = {
-        "0 - 2 | 5 - 8 -> (N >= 0 & N <= 2) | (N >= 5 & N <= 8) O => ((O >= 0 & O <= 2) | (O >= 5 & O <= 8))",
-        "0 - 2 | 5 -> (N >= 0 & N <= 2) | N == 5 O => ((O >= 0 & O <= 2) | O == 5)",
-        "1 | 3 | 5 -> N == 1 | N == 3 | N == 5 O => (O == 1 | O == 3 | O == 5)",
-        "5 -> N == 5 O => (O == 5)",
-        "-5 - -2 -> N >= -5 & N <= -2 O => (O >= -5 & O <= -2)",
-        "-5 - 2 | 4 -> (N >= -5 & N <= 2) | N == 4 O => ((O >= -5 & O <= 2) | O == 4)",
-        "-3 | -1 -> N == -3 | N == -1 O => (O == -3 | O == -1)"
-    })
+    @CsvSource(
+            delimiterString = " -> ",
+            value = {
+                "0 - 2 | 5 - 8 -> (N >= 0 & N <= 2) | (N >= 5 & N <= 8) O => ((O >= 0 & O <= 2) | (O >= 5 & O <= 8))",
+                "0 - 2 | 5 -> (N >= 0 & N <= 2) | N == 5 O => ((O >= 0 & O <= 2) | O == 5)",
+                "1 | 3 | 5 -> N == 1 | N == 3 | N == 5 O => (O == 1 | O == 3 | O == 5)",
+                "5 -> N == 5 O => (O == 5)",
+                "-5 - -2 -> N >= -5 & N <= -2 O => (O >= -5 & O <= -2)",
+                "-5 - 2 | 4 -> (N >= -5 & N <= 2) | N == 4 O => ((O >= -5 & O <= 2) | O == 4)",
+                "-3 | -1 -> N == -3 | N == -1 O => (O == -3 | O == -1)"
+            })
     void severalRanges(String range, String constraints) throws Exception {
         assertEquals(constraints, getConstraints("""
                 A;A?;Boolean;true | false;;;true
@@ -131,8 +140,10 @@ class NumberAndStringTest {
 
     @Test
     void theExampleOfTheReadme() throws Exception {
-        assertEquals("features STANDARD_MODEL_NAME mandatory Real Limit optional Discount String Name constraints " +
-                "Discount => (Name & Name == 'KIT') Limit > 50 => Name Limit >= 0 & Limit <= 100", toUvl("""
+        assertEquals(
+                "features STANDARD_MODEL_NAME mandatory Real Limit optional Discount String Name constraints "
+                        + "Discount => (Name & Name == 'KIT') Limit > 50 => Name Limit >= 0 & Limit <= 100",
+                toUvl("""
                 Limit;How much?;Double;0 - 100;;"if (Limit > 50) {Insurance = true;}";true
                 Insurance;Insurance?;Boolean;true | false;;;true
                 Name;What name?;String;;;;Insurance
@@ -160,6 +171,9 @@ class NumberAndStringTest {
         Dopler decisionModel = plugin.getDeserializer().deserialize(HEADER + decisions, new CsvFormat());
         FeatureModel model = plugin.getTransformer().transform(decisionModel, "Car", strategy, false);
         assertDoesNotThrow(() -> new UVLModelFactory().parse(model.toString()));
-        return model.toString().replaceAll("\\s+", " ").replaceAll("!\\((\\w+)\\)", "!$1").trim();
+        return model.toString()
+                .replaceAll("\\s+", " ")
+                .replaceAll("!\\((\\w+)\\)", "!$1")
+                .trim();
     }
 }

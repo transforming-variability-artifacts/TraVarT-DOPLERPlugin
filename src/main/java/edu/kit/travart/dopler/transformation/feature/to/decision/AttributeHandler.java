@@ -34,6 +34,6 @@ public interface AttributeHandler {
      * @param featureModel  Feature model containing features with their attributes
      * @param level         Strategy that is used to handle the attributes
      */
-    void handleAttributes(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
-                          IModelTransformer.STRATEGY level);
+    void handleAttributes(
+            IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel, IModelTransformer.STRATEGY level);
 }

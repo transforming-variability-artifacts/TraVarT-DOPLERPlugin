@@ -14,6 +14,10 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.util;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import de.vill.main.UVLModelFactory;
 import edu.kit.dopler.model.Dopler;
 import edu.kit.dopler.model.basic.Enumeration;
@@ -22,16 +26,11 @@ import edu.kit.dopler.model.decisions.BooleanDecision;
 import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class IndexedDecisionModelTest {
 
@@ -42,7 +41,8 @@ class IndexedDecisionModelTest {
     void createModel() {
         dopler = new Dopler();
         dopler.setDecisions(new LinkedHashSet<>());
-        model = new IndexedDecisionModel(dopler,
+        model = new IndexedDecisionModel(
+                dopler,
                 new FeatureIds(new UVLModelFactory().parse("features\n    A\n"), new DecisionNameHandlerImpl()));
     }
 
@@ -114,7 +114,14 @@ class IndexedDecisionModelTest {
         for (String value : values) {
             literals.add(new EnumerationLiteral(value));
         }
-        return new EnumerationDecision(id, id + "?", "", new BooleanLiteralExpression(true), new LinkedHashSet<>(),
-                new Enumeration(literals), 1, 1);
+        return new EnumerationDecision(
+                id,
+                id + "?",
+                "",
+                new BooleanLiteralExpression(true),
+                new LinkedHashSet<>(),
+                new Enumeration(literals),
+                1,
+                1);
     }
 }

@@ -94,7 +94,8 @@ public final class Condition {
         if (null == constraint) {
             return new Condition(!value);
         }
-        return new Condition(constraint instanceof NotConstraint not ? not.getContent() : new NotConstraint(constraint));
+        return new Condition(
+                constraint instanceof NotConstraint not ? not.getContent() : new NotConstraint(constraint));
     }
 
     /**

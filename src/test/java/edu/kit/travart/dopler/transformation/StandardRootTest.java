@@ -25,8 +25,8 @@ class StandardRootTest {
     @ParameterizedTest
     @EnumSource(STRATEGY.class)
     void singleOptionalFeatureStaysOptional(STRATEGY strategy) throws Exception {
-        Assertions.assertEquals(STANDARD_ROOT + " optional Radio",
-                toUvl("Radio;Radio?;Boolean;true | false;;;true", strategy));
+        Assertions.assertEquals(
+                STANDARD_ROOT + " optional Radio", toUvl("Radio;Radio?;Boolean;true | false;;;true", strategy));
     }
 
     @ParameterizedTest
@@ -42,17 +42,19 @@ class StandardRootTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"ONE_WAY, features STANDARD_MODEL_NAME alternative Electric Gas",
-            "ROUNDTRIP, features Engine alternative Electric Gas"})
+    @CsvSource({
+        "ONE_WAY, features STANDARD_MODEL_NAME alternative Electric Gas",
+        "ROUNDTRIP, features Engine alternative Electric Gas"
+    })
     void singleEnumeration(STRATEGY strategy, String expected) throws Exception {
-        Assertions.assertEquals(expected,
-                toUvl("Engine;Which Engine?;Enumeration;Gas | Electric;1:1;;true", strategy));
+        Assertions.assertEquals(expected, toUvl("Engine;Which Engine?;Enumeration;Gas | Electric;1:1;;true", strategy));
     }
 
     /** One way creates no decision for the root and for mandatory features. */
     @Test
     void oneWayThereAndBack() throws Exception {
-        Assertions.assertEquals(STANDARD_ROOT + " optional Radio", thereAndBack("mandatory\n\t\t\tEngine\n\t\toptional\n\t\t\tRadio"));
+        Assertions.assertEquals(
+                STANDARD_ROOT + " optional Radio", thereAndBack("mandatory\n\t\t\tEngine\n\t\toptional\n\t\t\tRadio"));
         Assertions.assertEquals(STANDARD_ROOT, thereAndBack("mandatory\n\t\t\tEngine"));
     }
 

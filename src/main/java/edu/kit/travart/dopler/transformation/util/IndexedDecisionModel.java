@@ -22,7 +22,6 @@ import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.decisions.ValueDecision;
 import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.dopler.model.expressions.StringLiteralExpression;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -67,13 +66,15 @@ public final class IndexedDecisionModel {
      */
     public void addDecision(IDecision<?> decision) {
         if (!model.getDecisions().add(decision)) {
-            //The model already has an equal decision and keeps the old one
+            // The model already has an equal decision and keeps the old one
             return;
         }
 
         decisionsById.putIfAbsent(decision.getDisplayId(), decision);
         if (decision instanceof EnumerationDecision enumerationDecision) {
-            enumerationDecision.getEnumeration().getEnumerationLiterals()
+            enumerationDecision
+                    .getEnumeration()
+                    .getEnumerationLiterals()
                     .forEach(literal -> decisionsByValue.putIfAbsent(literal.getValue(), decision));
         }
     }

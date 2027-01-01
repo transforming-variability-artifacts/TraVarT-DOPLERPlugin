@@ -21,7 +21,6 @@ import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import edu.kit.dopler.common.DoplerUtils;
 import edu.kit.dopler.exceptions.DoplerParseException;
 import edu.kit.dopler.model.Dopler;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,6 +35,7 @@ public class DoplerDeserializer implements IDeserializer<Dopler> {
 
     /** First line of every decision model. */
     public static final String HEADER = "ID;Question;Type;Range;Cardinality;Constraint/Rule;Visible/relevant if";
+
     private static final String MODEL_NAME = "MODEL_NAME";
 
     @Override

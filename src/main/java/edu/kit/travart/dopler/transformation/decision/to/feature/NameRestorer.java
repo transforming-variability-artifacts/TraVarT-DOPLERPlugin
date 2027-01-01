@@ -16,7 +16,6 @@ package edu.kit.travart.dopler.transformation.decision.to.feature;
 
 import de.vill.model.FeatureModel;
 import edu.kit.dopler.model.decisions.IDecision;
-
 import java.util.List;
 
 /** This interface is responsible for restoring names of features that are not possible as the id of a decision. */

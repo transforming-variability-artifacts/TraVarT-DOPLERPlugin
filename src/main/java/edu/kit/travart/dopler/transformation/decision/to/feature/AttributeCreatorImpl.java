@@ -26,7 +26,6 @@ import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedExcept
 import edu.kit.travart.dopler.transformation.util.DecisionNameHandler;
 import edu.kit.travart.dopler.transformation.util.FeatureFinder;
 import edu.kit.travart.dopler.transformation.util.FeatureIndex;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -53,53 +52,56 @@ public class AttributeCreatorImpl implements AttributeCreator {
     }
 
     @Override
-    public void handleAttributeDecisions(List<IDecision<?>> attributeDecisions, Feature rootFeature,
-                                         List<IAction> allActions) {
+    public void handleAttributeDecisions(
+            List<IDecision<?>> attributeDecisions, Feature rootFeature, List<IAction> allActions) {
 
         FeatureIndex features = featureFinder.createIndex(rootFeature);
-        //A value can have a name that is not possible in the id of the attribute decision
+        // A value can have a name that is not possible in the id of the attribute decision
         Map<String, Feature> featuresById = new HashMap<>();
         if (!attributeDecisions.isEmpty()) {
             TraVarTUtils.getFeatureMapFromRoot(rootFeature)
                     .forEach((name, feature) -> featuresById.putIfAbsent(nameHandler.createId(name), feature));
         }
 
-        //Create one attribute for each attribute decision.
+        // Create one attribute for each attribute decision.
         for (IDecision<?> attributeDecision : attributeDecisions) {
-            //The name of the feature can also contain '#', so the last '#' before the attribute counts
+            // The name of the feature can also contain '#', so the last '#' before the attribute counts
             Matcher matcher = TreeBuilderImpl.ATTRIBUTE_PATTERN.matcher(attributeDecision.getDisplayId());
             if (!matcher.matches()) {
                 throw new CanNotBeTranslatedException(attributeDecision);
             }
             String featureName = matcher.group(1);
             String attributeName = matcher.group(2);
-            IValue<?> attributeValue = findAttributeValue(allActions, featureName, attributeName).orElseThrow();
+            IValue<?> attributeValue =
+                    findAttributeValue(allActions, featureName, attributeName).orElseThrow();
 
             Feature feature = features.findFeatureByName(featureName)
-                    .or(() -> Optional.ofNullable(featuresById.get(featureName))).orElseThrow();
-            String name = nameHandler.findOriginalName(attributeName, attributeDecision.getQuestion())
+                    .or(() -> Optional.ofNullable(featuresById.get(featureName)))
+                    .orElseThrow();
+            String name = nameHandler
+                    .findOriginalName(attributeName, attributeDecision.getQuestion())
                     .orElse(attributeName);
             feature.getAttributes().put(name, new Attribute<>(name, attributeValue.getValue(), feature));
         }
     }
 
     private Optional<IValue<?>> findAttributeValue(List<IAction> allActions, String featureName, String attributeName) {
-        //Search in all actions for the attribute value
+        // Search in all actions for the attribute value
         for (IAction action : new ArrayList<>(allActions)) {
 
-            //Action must be 'enforce'
+            // Action must be 'enforce'
             if (!(action instanceof Enforce enforce)) {
                 continue;
             }
 
-            //displayId of the decision of the 'enforce' must match the pattern
+            // displayId of the decision of the 'enforce' must match the pattern
             String displayId = enforce.getDecision().getDisplayId();
             Matcher matcher = TreeBuilderImpl.ATTRIBUTE_PATTERN.matcher(displayId);
             if (!matcher.matches()) {
                 continue;
             }
 
-            //check if the action is really for the given feature and attribute
+            // check if the action is really for the given feature and attribute
             if (Objects.equals(matcher.group(1), featureName) && Objects.equals(matcher.group(2), attributeName)) {
                 allActions.remove(action);
                 return Optional.ofNullable(enforce.getValue());

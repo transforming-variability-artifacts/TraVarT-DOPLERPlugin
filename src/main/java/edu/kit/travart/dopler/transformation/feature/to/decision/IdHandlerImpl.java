@@ -16,12 +16,10 @@
 package edu.kit.travart.dopler.transformation.feature.to.decision;
 
 import de.vill.model.Feature;
-
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 
 /** Implementation of {@link IdHandler}. */
 public class IdHandlerImpl implements IdHandler {
-
 
     @Override
     public String resolveId(IndexedDecisionModel decisionModel, Feature feature) {
@@ -37,15 +35,15 @@ public class IdHandlerImpl implements IdHandler {
     private String findAddition(IndexedDecisionModel decisionModel, Feature feature) {
         String id = decisionModel.getFeatureIds().getId(feature.getFeatureName());
         StringBuilder addition = new StringBuilder();
-        while (nameExistsAlready(decisionModel, id + addition) ||
-                nameExistsAlready(decisionModel, feature.getFeatureName() + addition)) {
+        while (nameExistsAlready(decisionModel, id + addition)
+                || nameExistsAlready(decisionModel, feature.getFeatureName() + addition)) {
             addition.append("*");
         }
         return addition.toString();
     }
 
     private boolean nameExistsAlready(IndexedDecisionModel decisionModel, String featureName) {
-        return decisionModel.findDecisionById(featureName).isPresent() ||
-                decisionModel.findDecisionByValue(featureName).isPresent();
+        return decisionModel.findDecisionById(featureName).isPresent()
+                || decisionModel.findDecisionByValue(featureName).isPresent();
     }
 }

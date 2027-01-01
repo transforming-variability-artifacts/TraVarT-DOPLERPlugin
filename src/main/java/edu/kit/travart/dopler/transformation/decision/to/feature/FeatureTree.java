@@ -22,5 +22,4 @@ import de.vill.model.Feature;
  * @param root     Root of the tree
  * @param features {@link DecisionFeatures} that belong to the decisions and values
  */
-public record FeatureTree(Feature root, DecisionFeatures features) {
-}
+public record FeatureTree(Feature root, DecisionFeatures features) {}

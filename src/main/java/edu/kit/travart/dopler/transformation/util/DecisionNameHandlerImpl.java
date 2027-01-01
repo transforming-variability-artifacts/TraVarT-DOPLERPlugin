@@ -27,12 +27,15 @@ public class DecisionNameHandlerImpl implements DecisionNameHandler {
     /** {@code 1-5} is a range, and not a name. */
     private static final Pattern IMPOSSIBLE_MINUS = Pattern.compile("(^| )(\\p{N}*)-");
     /** Words that have another meaning, numbers, and single special characters. */
-    private static final Pattern RESERVED = Pattern.compile("(if|true|false|TRUE|FALSE)( .*)?|[aA]llow|[dD]isAllow|" +
-            "[iI]sTaken|[gG]etValue|\\p{N}+|[_*#+]");
+    private static final Pattern RESERVED = Pattern.compile(
+            "(if|true|false|TRUE|FALSE)( .*)?|[aA]llow|[dD]isAllow|" + "[iI]sTaken|[gG]etValue|\\p{N}+|[_*#+]");
 
     /** The general question is the last one, because it fits to all others. */
-    private static final List<Pattern> QUESTIONS = List.of(Pattern.compile("Which (.+)\\?"),
-            Pattern.compile("How much (.+)\\?"), Pattern.compile("What (.+)\\?"), Pattern.compile("(.+)\\?"));
+    private static final List<Pattern> QUESTIONS = List.of(
+            Pattern.compile("Which (.+)\\?"),
+            Pattern.compile("How much (.+)\\?"),
+            Pattern.compile("What (.+)\\?"),
+            Pattern.compile("(.+)\\?"));
     /** What the transformation adds to an id. */
     private static final Pattern ADDITION = Pattern.compile("\\**(Check|#)?");
 

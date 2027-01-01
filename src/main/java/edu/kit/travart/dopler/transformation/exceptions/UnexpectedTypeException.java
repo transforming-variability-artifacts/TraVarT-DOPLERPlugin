@@ -36,7 +36,7 @@ public class UnexpectedTypeException extends RuntimeException {
 
     @Override
     public String getMessage() {
-        return "Unexpected type. Class: '%s', Value: '%s'".formatted(object.getClass().getSimpleName(),
-                object.toString());
+        return "Unexpected type. Class: '%s', Value: '%s'"
+                .formatted(object.getClass().getSimpleName(), object.toString());
     }
 }

@@ -28,10 +28,9 @@ import edu.kit.dopler.model.decisions.BooleanDecision;
 import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.expressions.BooleanLiteralExpression;
-import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 import edu.kit.travart.dopler.transformation.util.FeatureIds;
+import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -61,9 +60,14 @@ final class RulePlacement {
     RulePlacement(IndexedFeatureModel featureModel, FeatureIds featureIds, Collection<List<Constraint>> excluded) {
         this.featureModel = featureModel;
         this.featureIds = featureIds;
-        excluded.stream().filter(conjunction -> 1 == conjunction.size()).map(List::getFirst)
-                .filter(NotConstraint.class::isInstance).map(constraint -> ((NotConstraint) constraint).getContent())
-                .map(this::findFeature).flatMap(Optional::stream).forEach(this::select);
+        excluded.stream()
+                .filter(conjunction -> 1 == conjunction.size())
+                .map(List::getFirst)
+                .filter(NotConstraint.class::isInstance)
+                .map(constraint -> ((NotConstraint) constraint).getContent())
+                .map(this::findFeature)
+                .flatMap(Optional::stream)
+                .forEach(this::select);
     }
 
     /**
@@ -84,17 +88,18 @@ final class RulePlacement {
         switch (constraint) {
             case ParenthesisConstraint parenthesis -> selectTrueLiterals(parenthesis.getContent(), value);
             case NotConstraint not -> selectTrueLiterals(not.getContent(), !value);
-            case AndConstraint and when value -> and.getConstraintSubParts().forEach(part ->
-                    selectTrueLiterals(part, true));
-            case OrConstraint or when !value -> or.getConstraintSubParts().forEach(part ->
-                    selectTrueLiterals(part, false));
-            case ImplicationConstraint implication when !value -> {
+            case AndConstraint and
+            when value -> and.getConstraintSubParts().forEach(part -> selectTrueLiterals(part, true));
+            case OrConstraint or
+            when !value -> or.getConstraintSubParts().forEach(part -> selectTrueLiterals(part, false));
+            case ImplicationConstraint implication
+            when !value -> {
                 selectTrueLiterals(implication.getLeft(), true);
                 selectTrueLiterals(implication.getRight(), false);
             }
             case LiteralConstraint literal when value -> findFeature(literal).ifPresent(this::select);
             default -> {
-                //It is not clear which part has which value
+                // It is not clear which part has which value
             }
         }
     }
@@ -111,7 +116,10 @@ final class RulePlacement {
     List<String> findMissingParents(Collection<Constraint> conclusion) {
         List<String> parents = new ArrayList<>();
         Set<String> known = new HashSet<>(required);
-        List<Feature> features = conclusion.stream().map(this::findFeature).flatMap(Optional::stream).toList();
+        List<Feature> features = conclusion.stream()
+                .map(this::findFeature)
+                .flatMap(Optional::stream)
+                .toList();
         features.forEach(feature -> known.add(feature.getFeatureName()));
         for (Feature feature : features) {
             Feature parent = feature.getParentFeature();
@@ -148,15 +156,21 @@ final class RulePlacement {
      * @return true if a rule at this decision has an effect
      */
     boolean isTaken(IDecision<?> decision) {
-        String name = decision instanceof EnumerationDecision enumeration ?
-                enumeration.getEnumeration().getEnumerationLiterals().iterator().next().getValue() :
-                featureIds.getName(decision.getDisplayId());
+        String name = decision instanceof EnumerationDecision enumeration
+                ? enumeration
+                        .getEnumeration()
+                        .getEnumerationLiterals()
+                        .iterator()
+                        .next()
+                        .getValue()
+                : featureIds.getName(decision.getDisplayId());
         Optional<Feature> feature = featureModel.features().findFeatureByName(name);
         if (feature.isEmpty()) {
-            return decision.getVisibilityCondition() instanceof BooleanLiteralExpression literal && literal.getLiteral();
+            return decision.getVisibilityCondition() instanceof BooleanLiteralExpression literal
+                    && literal.getLiteral();
         }
 
-        //A boolean or enumeration decision asks for the feature, so the feature itself does not have to be selected
+        // A boolean or enumeration decision asks for the feature, so the feature itself does not have to be selected
         boolean hasQuestion = decision instanceof BooleanDecision || decision instanceof EnumerationDecision;
         Feature current = hasQuestion ? feature.get().getParentFeature() : feature.get();
         while (null != current && !selected.contains(current.getFeatureName())) {
@@ -185,8 +199,9 @@ final class RulePlacement {
     }
 
     private Optional<Feature> findFeature(Constraint constraint) {
-        return constraint instanceof LiteralConstraint literal ?
-                featureModel.features().findFeatureByName(TraVarTUtils.getLiteralName(literal)) : Optional.empty();
+        return constraint instanceof LiteralConstraint literal
+                ? featureModel.features().findFeatureByName(TraVarTUtils.getLiteralName(literal))
+                : Optional.empty();
     }
 
     private void select(Feature feature) {

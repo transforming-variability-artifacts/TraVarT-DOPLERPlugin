@@ -21,7 +21,6 @@ import de.vill.model.constraint.ImplicationConstraint;
 import de.vill.model.constraint.NotConstraint;
 import de.vill.model.constraint.OrConstraint;
 import de.vill.model.constraint.ParenthesisConstraint;
-
 import java.math.BigInteger;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -66,7 +65,8 @@ public class ConstraintSplitterImpl implements ConstraintSplitter {
     }
 
     private BigInteger getTotalSize(List<Constraint> constraints) {
-        return constraints.stream().map(constraint -> getDnfSize(constraint).size())
+        return constraints.stream()
+                .map(constraint -> getDnfSize(constraint).size())
                 .reduce(BigInteger.ZERO, BigInteger::add);
     }
 
@@ -75,12 +75,18 @@ public class ConstraintSplitterImpl implements ConstraintSplitter {
         return switch (constraint) {
             case ParenthesisConstraint parenthesis -> getDnfSize(parenthesis.getContent());
             case NotConstraint not -> getDnfSize(not.getContent()).negate();
-            case AndConstraint and -> and.getConstraintSubParts().stream().map(this::getDnfSize)
-                    .reduce(DnfSize::and).orElseThrow();
-            case OrConstraint or -> or.getConstraintSubParts().stream().map(this::getDnfSize)
-                    .reduce(DnfSize::or).orElseThrow();
-            case ImplicationConstraint implication -> getDnfSize(implication.getLeft()).negate()
-                    .or(getDnfSize(implication.getRight()));
+            case AndConstraint and ->
+                and.getConstraintSubParts().stream()
+                        .map(this::getDnfSize)
+                        .reduce(DnfSize::and)
+                        .orElseThrow();
+            case OrConstraint or ->
+                or.getConstraintSubParts().stream()
+                        .map(this::getDnfSize)
+                        .reduce(DnfSize::or)
+                        .orElseThrow();
+            case ImplicationConstraint implication ->
+                getDnfSize(implication.getLeft()).negate().or(getDnfSize(implication.getRight()));
             case EquivalenceConstraint equivalence -> {
                 DnfSize left = getDnfSize(equivalence.getLeft());
                 DnfSize right = getDnfSize(equivalence.getRight());
@@ -95,8 +101,10 @@ public class ConstraintSplitterImpl implements ConstraintSplitter {
         if (1 < conjuncts.size()) {
             return conjuncts;
         }
-        //It is a disjunction. Its parts are the negated conjuncts of its negation
-        return distribute(findConjuncts(constraint, false).stream().map(part -> findConjuncts(part, false)).toList());
+        // It is a disjunction. Its parts are the negated conjuncts of its negation
+        return distribute(findConjuncts(constraint, false).stream()
+                .map(part -> findConjuncts(part, false))
+                .toList());
     }
 
     /**
@@ -111,16 +119,27 @@ public class ConstraintSplitterImpl implements ConstraintSplitter {
         return switch (constraint) {
             case ParenthesisConstraint parenthesis -> findConjuncts(parenthesis.getContent(), value);
             case NotConstraint not -> findConjuncts(not.getContent(), !value);
-            case AndConstraint and when value -> and.getConstraintSubParts().stream()
-                    .flatMap(part -> findConjuncts(part, true).stream()).toList();
-            case OrConstraint or when !value -> or.getConstraintSubParts().stream()
-                    .flatMap(part -> findConjuncts(part, false).stream()).toList();
-            case ImplicationConstraint implication when !value -> Stream.concat(
-                    findConjuncts(implication.getLeft(), true).stream(),
-                    findConjuncts(implication.getRight(), false).stream()).toList();
-            case EquivalenceConstraint equivalence when value -> List.of(
-                    new ImplicationConstraint(equivalence.getLeft(), equivalence.getRight()),
-                    new ImplicationConstraint(equivalence.getRight(), equivalence.getLeft()));
+            case AndConstraint and
+            when value ->
+                and.getConstraintSubParts().stream()
+                        .flatMap(part -> findConjuncts(part, true).stream())
+                        .toList();
+            case OrConstraint or
+            when !value ->
+                or.getConstraintSubParts().stream()
+                        .flatMap(part -> findConjuncts(part, false).stream())
+                        .toList();
+            case ImplicationConstraint implication
+            when !value ->
+                Stream.concat(
+                                findConjuncts(implication.getLeft(), true).stream(),
+                                findConjuncts(implication.getRight(), false).stream())
+                        .toList();
+            case EquivalenceConstraint equivalence
+            when value ->
+                List.of(
+                        new ImplicationConstraint(equivalence.getLeft(), equivalence.getRight()),
+                        new ImplicationConstraint(equivalence.getRight(), equivalence.getLeft()));
             default -> List.of(value ? constraint : new NotConstraint(constraint));
         };
     }
@@ -130,14 +149,16 @@ public class ConstraintSplitterImpl implements ConstraintSplitter {
      * one with the smallest result.
      */
     private List<Constraint> distribute(List<List<Constraint>> conjunctions) {
-        List<BigInteger> sizes = conjunctions.stream().map(this::getDnfSizeOfConjunction).toList();
+        List<BigInteger> sizes =
+                conjunctions.stream().map(this::getDnfSizeOfConjunction).toList();
         BigInteger sum = sizes.stream().reduce(BigInteger.ZERO, BigInteger::add);
         int best = 0;
         BigInteger bestSize = null;
         for (int i = 0; i < conjunctions.size(); i++) {
             List<Constraint> conjunction = conjunctions.get(i);
-            //Each part gets a copy of all the other conjunctions
-            BigInteger size = sum.subtract(sizes.get(i)).multiply(BigInteger.valueOf(conjunction.size()))
+            // Each part gets a copy of all the other conjunctions
+            BigInteger size = sum.subtract(sizes.get(i))
+                    .multiply(BigInteger.valueOf(conjunction.size()))
                     .add(getTotalSize(conjunction));
             if (null == bestSize || size.compareTo(bestSize) < 0) {
                 best = i;
@@ -148,10 +169,13 @@ public class ConstraintSplitterImpl implements ConstraintSplitter {
         List<List<Constraint>> others = new ArrayList<>(conjunctions);
         others.remove(best);
         Optional<Constraint> rest = others.stream()
-                .map(conjunction -> conjunction.stream().reduce(AndConstraint::new).orElseThrow())
+                .map(conjunction ->
+                        conjunction.stream().reduce(AndConstraint::new).orElseThrow())
                 .reduce(OrConstraint::new);
         return conjunctions.get(best).stream()
-                .map(part -> rest.<Constraint>map(other -> new OrConstraint(other, part)).orElse(part)).toList();
+                .map(part -> rest.<Constraint>map(other -> new OrConstraint(other, part))
+                        .orElse(part))
+                .toList();
     }
 
     private BigInteger getDnfSizeOfConjunction(List<Constraint> conjunction) {

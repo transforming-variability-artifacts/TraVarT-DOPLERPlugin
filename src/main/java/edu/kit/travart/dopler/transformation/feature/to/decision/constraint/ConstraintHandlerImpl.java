@@ -46,20 +46,17 @@ import edu.kit.dopler.model.expressions.StringLiteralExpression;
 import edu.kit.dopler.model.values.BooleanValue;
 import edu.kit.dopler.model.values.DoubleValue;
 import edu.kit.dopler.model.values.StringValue;
-import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.DnfAlwaysTrueAndFalseRemover;
-import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.DnfToTreeConverter;
-import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.TreeToDnfConverter;
 import edu.kit.travart.dopler.transformation.exceptions.CanNotBeTranslatedException;
 import edu.kit.travart.dopler.transformation.exceptions.DecisionNotPresentException;
 import edu.kit.travart.dopler.transformation.exceptions.DnfAlwaysFalseException;
 import edu.kit.travart.dopler.transformation.exceptions.DnfAlwaysTrueException;
 import edu.kit.travart.dopler.transformation.exceptions.ModelInvalidException;
 import edu.kit.travart.dopler.transformation.exceptions.UnexpectedTypeException;
+import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.DnfAlwaysTrueAndFalseRemover;
+import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.DnfToTreeConverter;
+import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.TreeToDnfConverter;
 import edu.kit.travart.dopler.transformation.util.IndexedDecisionModel;
 import edu.kit.travart.dopler.transformation.util.IndexedFeatureModel;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -68,6 +65,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Stack;
 import java.util.stream.Collectors;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Implementation of {@link ConstraintHandler}.
@@ -93,10 +92,13 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
      * @param conditionCreator             {@link ConditionCreator}
      * @param dnfAlwaysTrueAndFalseRemover {@link DnfAlwaysTrueAndFalseRemover}
      */
-    public ConstraintHandlerImpl(ConstraintSplitter constraintSplitter, TreeToDnfConverter treeToDnfConverter,
-                                 DnfToTreeConverter dnfToTreeConverter,
-                                 ActionCreator actionCreator, ConditionCreator conditionCreator,
-                                 DnfAlwaysTrueAndFalseRemover dnfAlwaysTrueAndFalseRemover) {
+    public ConstraintHandlerImpl(
+            ConstraintSplitter constraintSplitter,
+            TreeToDnfConverter treeToDnfConverter,
+            DnfToTreeConverter dnfToTreeConverter,
+            ActionCreator actionCreator,
+            ConditionCreator conditionCreator,
+            DnfAlwaysTrueAndFalseRemover dnfAlwaysTrueAndFalseRemover) {
         this.constraintSplitter = constraintSplitter;
         this.treeToDnfConverter = treeToDnfConverter;
         this.dnfToTreeConverter = dnfToTreeConverter;
@@ -141,11 +143,13 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         }
     }
 
-    private void handleConstraint(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel,
-                                  Constraint constraint) {
+    private void handleConstraint(
+            IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel, Constraint constraint) {
         List<List<Constraint>> dnf = convertConstraintIntoDnf(featureModel, constraint);
-        //The last conjunction becomes the actions, and the others are false if the rule has an effect
-        RulePlacement placement = new RulePlacement(featureModel, decisionModel.getFeatureIds(),
+        // The last conjunction becomes the actions, and the others are false if the rule has an effect
+        RulePlacement placement = new RulePlacement(
+                featureModel,
+                decisionModel.getFeatureIds(),
                 dnf.isEmpty() ? dnf : List.copyOf(dnf.subList(0, dnf.size() - 1)));
         Optional<Rule> rule = createRuleFromDnf(featureModel, decisionModel, dnf, placement);
         rule.ifPresent(otherRule -> distributeRule(otherRule, decisionModel, placement));
@@ -157,17 +161,20 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
             List<List<Constraint>> dnf = treeToDnfConverter.convertToDnf(constraint);
             return dnfAlwaysTrueAndFalseRemover.removeAlwaysTruOrFalseConstraints(featureModel, dnf);
         } catch (DnfAlwaysFalseException e) {
-            //Constraint is always false. Model is invalid.
+            // Constraint is always false. Model is invalid.
             throw new ModelInvalidException("Model is invalid. One of the constraints is always false.", e);
         } catch (DnfAlwaysTrueException e) {
-            //Constraint is always true. No rule should be generated. Return empty DNF.
+            // Constraint is always true. No rule should be generated. Return empty DNF.
             return new ArrayList<>();
         }
     }
 
     /** Converts the given constraint in DNF into a {@link Rule} from the decision model. */
-    private Optional<Rule> createRuleFromDnf(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel,
-                                             List<List<Constraint>> dnf, RulePlacement placement) {
+    private Optional<Rule> createRuleFromDnf(
+            IndexedFeatureModel featureModel,
+            IndexedDecisionModel decisionModel,
+            List<List<Constraint>> dnf,
+            RulePlacement placement) {
 
         // DNF contains no OR
         if (1 == dnf.size()) {
@@ -175,12 +182,12 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
             return Optional.of(new Rule(new BooleanLiteralExpression(true), actions));
         }
 
-        //DNF contains at least one OR
+        // DNF contains at least one OR
         if (1 < dnf.size()) {
-            //Outer right conjunction contains the actions
+            // Outer right conjunction contains the actions
             Set<IAction> actions = createActions(decisionModel, dnf.removeLast(), placement);
 
-            //All the other conjunctions create the condition
+            // All the other conjunctions create the condition
             IExpression condition = conditionCreator.createCondition(decisionModel, featureModel, createLeft(dnf));
 
             return Optional.of(new Rule(condition, actions));
@@ -190,12 +197,12 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     }
 
     private boolean containsExpression(Constraint constraint) {
-        return constraint instanceof ExpressionConstraint ||
-                constraint.getConstraintSubParts().stream().anyMatch(this::containsExpression);
+        return constraint instanceof ExpressionConstraint
+                || constraint.getConstraintSubParts().stream().anyMatch(this::containsExpression);
     }
 
-    private Set<IAction> createActions(IndexedDecisionModel decisionModel, List<Constraint> conjunction,
-                                       RulePlacement placement) {
+    private Set<IAction> createActions(
+            IndexedDecisionModel decisionModel, List<Constraint> conjunction, RulePlacement placement) {
         Set<IAction> actions = new LinkedHashSet<>();
         for (Constraint constraint : conjunction) {
             actions.add(actionCreator.createAction(decisionModel, constraint));
@@ -210,18 +217,18 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
      * There is no way to model a constraint like "A < 10" as an action. Therefore, the whole constraint becomes the
      * condition, and the action is a contradiction. This needs no DNF, which could be exponentially larger.
      */
-    private void handleExpressionConstraint(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel,
-                                            Constraint constraint) {
+    private void handleExpressionConstraint(
+            IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel, Constraint constraint) {
         IExpression condition;
         try {
             condition = conditionCreator.createCondition(decisionModel, featureModel, constraint);
         } catch (CanNotBeTranslatedException e) {
-            //DOPLER has no calculations, e.g., A + B > 5
+            // DOPLER has no calculations, e.g., A + B > 5
             LOGGER.warn("The constraint {} can not be written in DOPLER, it is lost", constraint);
             return;
         }
 
-        //Only constants, e.g., the attribute of a feature that is always selected
+        // Only constants, e.g., the attribute of a feature that is always selected
         if (condition instanceof BooleanLiteralExpression literal) {
             if (!literal.getLiteral()) {
                 throw new ModelInvalidException("Model is invalid. One of the constraints is always false.");
@@ -230,8 +237,7 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         }
 
         Rule rule = new Rule(new NOT(condition), new LinkedHashSet<>(createContradiction(decisionModel)));
-        distributeRule(rule, decisionModel,
-                new RulePlacement(featureModel, decisionModel.getFeatureIds(), constraint));
+        distributeRule(rule, decisionModel, new RulePlacement(featureModel, decisionModel.getFeatureIds(), constraint));
     }
 
     /** Converts the given left side of the DNF to a tree and removes double negations if needed. */
@@ -247,15 +253,16 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     private void distributeRule(Rule rule, IndexedDecisionModel decisionModel, RulePlacement placement) {
         List<IDecision<?>> decisions = new ArrayList<>();
         // Add rule to the decisions of the condition
-        // To keep rules like if(true) {decision=true}, they are need to restore to fm 
+        // To keep rules like if(true) {decision=true}, they are need to restore to fm
         if (rule.getCondition() instanceof BooleanLiteralExpression) {
             rule.getActions().stream()
-                .sorted(Comparator.comparing(Object::toString))
-                .filter(action -> action instanceof ValueRestrictionAction)
-                .map(action -> (ValueRestrictionAction) action).forEach(action -> decisions.add(action.getDecision()));
+                    .sorted(Comparator.comparing(Object::toString))
+                    .filter(action -> action instanceof ValueRestrictionAction)
+                    .map(action -> (ValueRestrictionAction) action)
+                    .forEach(action -> decisions.add(action.getDecision()));
         } else {
             Set<String> decisionIds = getDecisionIds(rule.getCondition());
-            for(String decisionId : decisionIds) {
+            for (String decisionId : decisionIds) {
                 Optional<IDecision<?>> decisionOptional = decisionModel.findDecisionById(decisionId);
                 decisionOptional.ifPresent(decisions::add);
             }
@@ -267,68 +274,78 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         decisions.forEach(decision -> decision.addRule(rule));
     }
 
-private Set<String> getDecisionIds(IExpression condition) {
-    Set<String> decisionIds = new LinkedHashSet<>();
-    // Recursive lookUp for decisionIds
-    if (condition instanceof StringLiteralExpression stringLiteralExpression) {
-        decisionIds.add(stringLiteralExpression.getLiteral());
-    } else if (condition instanceof Equals equalsExpression) {
-        decisionIds.addAll(getDecisionIds(equalsExpression.getLeftExpression()));
-        decisionIds.addAll(getDecisionIds(equalsExpression.getRightExpression()));
-    } else if (condition instanceof NOT notExpression) {
-        decisionIds.addAll(getDecisionIds(notExpression.getOperand()));
-    } else if (condition instanceof AND andExpression) {
-        decisionIds.addAll(getDecisionIds(andExpression.getLeftExpression()));
-        decisionIds.addAll(getDecisionIds(andExpression.getRightExpression()));
-    } else if (condition instanceof OR orExpression) {
-        decisionIds.addAll(getDecisionIds(orExpression.getLeftExpression()));
-        decisionIds.addAll(getDecisionIds(orExpression.getRightExpression()));
-    } else if (condition instanceof GreaterThan greaterThanExpression) {
-        decisionIds.addAll(getDecisionIds(greaterThanExpression.getLeftExpression()));
-        decisionIds.addAll(getDecisionIds(greaterThanExpression.getRightExpression()));
-    } else if (condition instanceof LessThan lessThanExpression) {
-        decisionIds.addAll(getDecisionIds(lessThanExpression.getLeftExpression()));
-        decisionIds.addAll(getDecisionIds(lessThanExpression.getRightExpression()));
+    private Set<String> getDecisionIds(IExpression condition) {
+        Set<String> decisionIds = new LinkedHashSet<>();
+        // Recursive lookUp for decisionIds
+        if (condition instanceof StringLiteralExpression stringLiteralExpression) {
+            decisionIds.add(stringLiteralExpression.getLiteral());
+        } else if (condition instanceof Equals equalsExpression) {
+            decisionIds.addAll(getDecisionIds(equalsExpression.getLeftExpression()));
+            decisionIds.addAll(getDecisionIds(equalsExpression.getRightExpression()));
+        } else if (condition instanceof NOT notExpression) {
+            decisionIds.addAll(getDecisionIds(notExpression.getOperand()));
+        } else if (condition instanceof AND andExpression) {
+            decisionIds.addAll(getDecisionIds(andExpression.getLeftExpression()));
+            decisionIds.addAll(getDecisionIds(andExpression.getRightExpression()));
+        } else if (condition instanceof OR orExpression) {
+            decisionIds.addAll(getDecisionIds(orExpression.getLeftExpression()));
+            decisionIds.addAll(getDecisionIds(orExpression.getRightExpression()));
+        } else if (condition instanceof GreaterThan greaterThanExpression) {
+            decisionIds.addAll(getDecisionIds(greaterThanExpression.getLeftExpression()));
+            decisionIds.addAll(getDecisionIds(greaterThanExpression.getRightExpression()));
+        } else if (condition instanceof LessThan lessThanExpression) {
+            decisionIds.addAll(getDecisionIds(lessThanExpression.getLeftExpression()));
+            decisionIds.addAll(getDecisionIds(lessThanExpression.getRightExpression()));
+        }
+        // Other Expression types are ignored (e.g. Boolean, Double) and these do not contain decision IDs.
+
+        // Strip part after first dot to get the correct ID
+        decisionIds = decisionIds.stream()
+                .map(id -> {
+                    int firstIndex = id.indexOf('.');
+                    return (firstIndex != -1) ? id.substring(0, firstIndex) : id;
+                })
+                .collect(Collectors.toSet());
+
+        return decisionIds;
     }
-    // Other Expression types are ignored (e.g. Boolean, Double) and these do not contain decision IDs.
-
-    // Strip part after first dot to get the correct ID
-    decisionIds =  decisionIds.stream()
-        .map(id -> {
-            int firstIndex = id.indexOf('.');
-            return (firstIndex != -1) ? id.substring(0, firstIndex) : id;
-        })
-        .collect(Collectors.toSet());
-
-    return decisionIds;
-}
 
     /** Creates a set of {@link IAction}s that contradict each other. */
     private List<IAction> createContradiction(IndexedDecisionModel decisionModel) {
-        //Use always the same decision to create contradiction, if possible without a string, because the library can
-        //not read models that set and compare strings
+        // Use always the same decision to create contradiction, if possible without a string, because the library can
+        // not read models that set and compare strings
         Optional<IDecision<?>> decisionOptional = decisionModel.getModel().getDecisions().stream()
                 .min(Comparator.<IDecision<?>>comparingInt(decision -> switch (decision) {
-                    case BooleanDecision ignored -> 0;
-                    case NumberDecision ignored -> 0;
-                    case EnumerationDecision ignored -> 1;
-                    default -> 2;
-                }).thenComparing(IDecision::getDisplayId));
+                            case BooleanDecision ignored -> 0;
+                            case NumberDecision ignored -> 0;
+                            case EnumerationDecision ignored -> 1;
+                            default -> 2;
+                        })
+                        .thenComparing(IDecision::getDisplayId));
         if (decisionOptional.isEmpty()) {
             throw new DecisionNotPresentException("First");
         }
 
         return switch (decisionOptional.get()) {
             case BooleanDecision booleanDecision ->
-                    List.of(new BooleanEnforce(booleanDecision, new BooleanValue(Boolean.TRUE)),
-                            new BooleanEnforce(booleanDecision, new BooleanValue(Boolean.FALSE)));
-            case StringDecision stringDecision -> List.of(new StringEnforce(stringDecision, new StringValue("A")),
-                    new StringEnforce(stringDecision, new StringValue("B")));
-            case NumberDecision numberDecision -> List.of(new NumberEnforce(numberDecision, new DoubleValue(1.0)),
-                    new NumberEnforce(numberDecision, new DoubleValue(-1.0)));
+                List.of(
+                        new BooleanEnforce(booleanDecision, new BooleanValue(Boolean.TRUE)),
+                        new BooleanEnforce(booleanDecision, new BooleanValue(Boolean.FALSE)));
+            case StringDecision stringDecision ->
+                List.of(
+                        new StringEnforce(stringDecision, new StringValue("A")),
+                        new StringEnforce(stringDecision, new StringValue("B")));
+            case NumberDecision numberDecision ->
+                List.of(
+                        new NumberEnforce(numberDecision, new DoubleValue(1.0)),
+                        new NumberEnforce(numberDecision, new DoubleValue(-1.0)));
             case EnumerationDecision enumeration -> {
-                StringValue value = new StringValue(
-                        enumeration.getEnumeration().getEnumerationLiterals().iterator().next().getValue());
+                StringValue value = new StringValue(enumeration
+                        .getEnumeration()
+                        .getEnumerationLiterals()
+                        .iterator()
+                        .next()
+                        .getValue());
                 yield List.of(new EnumEnforce(enumeration, value), new DisAllows(enumeration, value));
             }
             default -> throw new UnexpectedTypeException(decisionOptional.get());

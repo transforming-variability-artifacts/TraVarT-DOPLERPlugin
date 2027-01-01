@@ -20,7 +20,6 @@ import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.Condition;
 import edu.kit.travart.dopler.transformation.decision.to.feature.rules.ImpliedFeatures;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -53,15 +52,21 @@ public final class DecisionFeatures {
     public DecisionFeatures(List<IDecision<?>> decisions) {
         this.decisions = List.copyOf(decisions);
         for (IDecision<?> owner : decisions) {
-            owner.getRules().stream().sorted(Comparator.comparing(Object::toString))
+            owner.getRules().stream()
+                    .sorted(Comparator.comparing(Object::toString))
                     .forEach(rule -> addEnforcingRule(new OwnedRule(owner, rule)));
         }
     }
 
     private void addEnforcingRule(OwnedRule ownedRule) {
-        ownedRule.rule().getActions().stream().filter(Enforce.class::isInstance).map(Enforce.class::cast)
-                .map(enforce -> enforce.getDecision().getDisplayId()).distinct()
-                .forEach(id -> enforcingRules.computeIfAbsent(id, key -> new ArrayList<>()).add(ownedRule));
+        ownedRule.rule().getActions().stream()
+                .filter(Enforce.class::isInstance)
+                .map(Enforce.class::cast)
+                .map(enforce -> enforce.getDecision().getDisplayId())
+                .distinct()
+                .forEach(id -> enforcingRules
+                        .computeIfAbsent(id, key -> new ArrayList<>())
+                        .add(ownedRule));
     }
 
     /**
@@ -110,8 +115,9 @@ public final class DecisionFeatures {
      */
     public void replaceFeature(Feature oldFeature, Feature newFeature) {
         featuresOfDecisions.replaceAll((id, feature) -> feature == oldFeature ? newFeature : feature);
-        featuresOfValues.values().forEach(
-                values -> values.replaceAll((value, feature) -> feature == oldFeature ? newFeature : feature));
+        featuresOfValues
+                .values()
+                .forEach(values -> values.replaceAll((value, feature) -> feature == oldFeature ? newFeature : feature));
     }
 
     /**
@@ -164,7 +170,9 @@ public final class DecisionFeatures {
      * @param feature  created {@link Feature}
      */
     public void addValue(EnumerationDecision decision, String value, Feature feature) {
-        featuresOfValues.computeIfAbsent(decision.getDisplayId(), id -> new HashMap<>()).put(value, feature);
+        featuresOfValues
+                .computeIfAbsent(decision.getDisplayId(), id -> new HashMap<>())
+                .put(value, feature);
     }
 
     /**
@@ -187,6 +195,7 @@ public final class DecisionFeatures {
      * @return Optional that contains the {@link Feature} if one was created
      */
     public Optional<Feature> findFeature(IDecision<?> decision, String value) {
-        return Optional.ofNullable(featuresOfValues.getOrDefault(decision.getDisplayId(), Map.of()).get(value));
+        return Optional.ofNullable(
+                featuresOfValues.getOrDefault(decision.getDisplayId(), Map.of()).get(value));
     }
 }

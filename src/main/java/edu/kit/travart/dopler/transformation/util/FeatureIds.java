@@ -17,7 +17,6 @@ package edu.kit.travart.dopler.transformation.util;
 import de.vill.model.Feature;
 import de.vill.model.FeatureModel;
 import de.vill.model.Group;
-
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;

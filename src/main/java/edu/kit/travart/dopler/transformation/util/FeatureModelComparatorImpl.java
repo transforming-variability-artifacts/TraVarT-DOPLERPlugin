@@ -73,11 +73,10 @@ public class FeatureModelComparatorImpl implements FeatureModelComparator {
 
     /** It does not matter if optional or mandatory features are in one group or in several. */
     private String describe(Feature parent, Group group) {
-        boolean isGroupImportant =
-                switch (group.GROUPTYPE) {
-                    case MANDATORY, OPTIONAL -> false;
-                    case OR, ALTERNATIVE, GROUP_CARDINALITY -> true;
-                };
+        boolean isGroupImportant = switch (group.GROUPTYPE) {
+            case MANDATORY, OPTIONAL -> false;
+            case OR, ALTERNATIVE, GROUP_CARDINALITY -> true;
+        };
         String features = isGroupImportant
                 ? group.getFeatures().stream()
                         .map(Feature::getFeatureName)

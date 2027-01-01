@@ -53,11 +53,10 @@ public class VisibilityHandlerImpl implements VisibilityHandler {
             IndexedDecisionModel decisionModel,
             Feature feature,
             IModelTransformer.STRATEGY level) {
-        Optional<Feature> parent =
-                switch (level) {
-                    case ONE_WAY -> featureFinder.findFirstNonMandatoryParent(featureModel, feature);
-                    case ROUNDTRIP -> Optional.ofNullable(feature);
-                };
+        Optional<Feature> parent = switch (level) {
+            case ONE_WAY -> featureFinder.findFirstNonMandatoryParent(featureModel, feature);
+            case ROUNDTRIP -> Optional.ofNullable(feature);
+        };
 
         // Parent has no parent group or is not present. Decision is always visible.
         if (parent.isEmpty() || null == parent.get().getParentGroup()) {

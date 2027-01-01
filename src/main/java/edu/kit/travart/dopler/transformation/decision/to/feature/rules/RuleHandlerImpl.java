@@ -23,7 +23,7 @@ import de.vill.model.constraint.EquivalenceConstraint;
 import de.vill.model.constraint.ImplicationConstraint;
 import edu.kit.dopler.model.decisions.BooleanDecision;
 import edu.kit.dopler.model.decisions.IDecision;
-import edu.kit.dopler.model.decisions.ValueDecision;
+import edu.kit.dopler.model.decisions.NumberDecision;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
 import edu.kit.travart.dopler.transformation.decision.to.feature.OwnedRule;
 
@@ -60,8 +60,8 @@ public class RuleHandlerImpl implements RuleHandler {
             handleVisibility(featureModel, features, decision);
         }
         for (IDecision<?> decision : features.getDecisions()) {
-            if (decision instanceof ValueDecision<?> valueDecision) {
-                addImplication(featureModel, new Condition(true), comparisonHandler.handleRange(features, valueDecision));
+            if (decision instanceof NumberDecision number) {
+                addImplication(featureModel, new Condition(true), comparisonHandler.handleRange(features, number));
             }
         }
 

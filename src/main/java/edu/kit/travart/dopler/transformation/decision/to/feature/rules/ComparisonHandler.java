@@ -14,6 +14,7 @@
  *******************************************************************************/
 package edu.kit.travart.dopler.transformation.decision.to.feature.rules;
 
+import edu.kit.dopler.model.decisions.NumberDecision;
 import edu.kit.dopler.model.decisions.ValueDecision;
 import edu.kit.dopler.model.expressions.IExpression;
 import edu.kit.travart.dopler.transformation.decision.to.feature.DecisionFeatures;
@@ -45,12 +46,12 @@ public interface ComparisonHandler {
     Condition handleValue(DecisionFeatures features, ValueDecision<?> decision, Object value);
 
     /**
-     * Creates the {@link Condition} that the value of a decision is in its range if the decision is taken.
+     * Creates the {@link Condition} that the value of a decision is in one of its ranges if the decision is taken.
      *
      * @param features {@link DecisionFeatures} of the decisions
-     * @param decision {@link ValueDecision}
+     * @param decision {@link NumberDecision}
      *
      * @return {@link Condition}, always true if there is no range
      */
-    Condition handleRange(DecisionFeatures features, ValueDecision<?> decision);
+    Condition handleRange(DecisionFeatures features, NumberDecision decision);
 }

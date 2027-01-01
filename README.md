@@ -787,6 +787,7 @@ The rules for the transformations are the following:
 > The same is done for the other operators and for strings. An empty string is written as `len(t) == 0`.
 > - An action $n = c$ becomes $n == c$, and $n \\& n == c$ when $n$ is not always selected.
 > - A range $a - b$ of $n$ becomes the constraint $n >= a \\& n <= b$, and $n => (n >= a \\& n <= b)$ when $n$ is not always selected.
+> - Several ranges are combined with `|`, and a single value becomes `==`. E.g., `0 - 2 | 5` becomes $(n >= 0 \\& n <= 2) | n == 5$.
 > - A rule that sets two different values for the same boolean, number or string decision says that its condition must be false.
 > - An action `allow` has no effect.
 >

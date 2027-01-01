@@ -110,6 +110,22 @@ class NumberAndStringTest {
                 """));
     }
 
+    /** O is only taken when A is true. */
+    @ParameterizedTest
+    @CsvSource(delimiterString = " -> ", value = {
+        "0 - 2 | 5 - 8 -> (N >= 0 & N <= 2) | (N >= 5 & N <= 8) O => ((O >= 0 & O <= 2) | (O >= 5 & O <= 8))",
+        "0 - 2 | 5 -> (N >= 0 & N <= 2) | N == 5 O => ((O >= 0 & O <= 2) | O == 5)",
+        "1 | 3 | 5 -> N == 1 | N == 3 | N == 5 O => (O == 1 | O == 3 | O == 5)",
+        "5 -> N == 5 O => (O == 5)"
+    })
+    void severalRanges(String range, String constraints) throws Exception {
+        assertEquals(constraints, getConstraints("""
+                A;A?;Boolean;true | false;;;true
+                N;N?;Double;%s;;;true
+                O;O?;Double;%s;;;A
+                """.formatted(range, range)));
+    }
+
     @Test
     void theExampleOfTheReadme() throws Exception {
         assertEquals("features STANDARD_MODEL_NAME mandatory Real Limit optional Discount String Name constraints " +

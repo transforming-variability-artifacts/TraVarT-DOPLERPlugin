@@ -17,15 +17,12 @@ package edu.kit.travart.dopler.transformation.decision.to.feature;
 import de.vill.model.Attribute;
 import de.vill.model.Feature;
 import edu.kit.dopler.model.basic.EnumerationLiteral;
+import edu.kit.dopler.model.basic.NumberRange;
 import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
 import edu.kit.dopler.model.decisions.NumberDecision;
-import edu.kit.dopler.model.expressions.DoubleLiteralExpression;
-import edu.kit.dopler.model.expressions.Equals;
-import edu.kit.dopler.model.expressions.OR;
 import edu.kit.travart.dopler.transformation.util.DecisionProperty;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -69,23 +66,10 @@ public class MetadataCreatorImpl implements MetadataCreator {
         return switch (decision) {
             case EnumerationDecision enumeration -> enumeration.getEnumeration().getEnumerationLiterals().stream()
                     .map(EnumerationLiteral::getValue).collect(Collectors.joining(" | "));
-            case NumberDecision number -> createRange(number);
+            case NumberDecision number -> number.getRanges().stream()
+                    .map(NumberRange::toString).collect(Collectors.joining(" | "));
             default -> "";
         };
-    }
-
-    /** The library stores {@code 0 - 5 | 7 - 9} as one condition for each limit. */
-    private String createRange(NumberDecision decision) {
-        List<Double> limits = decision.getValidityConditions().stream()
-                .filter(OR.class::isInstance).map(condition -> ((OR) condition).getRightExpression())
-                .filter(Equals.class::isInstance).map(equals -> ((Equals) equals).getLeftExpression())
-                .filter(DoubleLiteralExpression.class::isInstance)
-                .map(limit -> ((DoubleLiteralExpression) limit).getLiteral()).toList();
-        List<String> ranges = new ArrayList<>();
-        for (int i = 0; i + 1 < limits.size(); i += 2) {
-            ranges.add(limits.get(i) + " - " + limits.get(i + 1));
-        }
-        return String.join(" | ", ranges);
     }
 
     private String createCardinality(IDecision<?> decision) {

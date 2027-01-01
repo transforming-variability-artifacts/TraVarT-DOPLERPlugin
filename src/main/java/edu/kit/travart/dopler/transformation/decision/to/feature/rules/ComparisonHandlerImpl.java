@@ -24,12 +24,15 @@ import de.vill.model.constraint.GreaterEquationConstraint;
 import de.vill.model.constraint.ImplicationConstraint;
 import de.vill.model.constraint.LowerEqualsEquationConstraint;
 import de.vill.model.constraint.LowerEquationConstraint;
+import de.vill.model.constraint.OrConstraint;
 import de.vill.model.constraint.ParenthesisConstraint;
 import de.vill.model.expression.Expression;
 import de.vill.model.expression.LengthAggregateFunctionExpression;
 import de.vill.model.expression.LiteralExpression;
 import de.vill.model.expression.NumberExpression;
 import de.vill.model.expression.StringExpression;
+import edu.kit.dopler.model.basic.NumberRange;
+import edu.kit.dopler.model.decisions.NumberDecision;
 import edu.kit.dopler.model.decisions.ValueDecision;
 import edu.kit.dopler.model.expressions.BinaryExpression;
 import edu.kit.dopler.model.expressions.DecisionValueCallExpression;
@@ -84,21 +87,30 @@ public class ComparisonHandlerImpl implements ComparisonHandler {
     }
 
     @Override
-    public Condition handleRange(DecisionFeatures features, ValueDecision<?> decision) {
-        List<Constraint> limits = decision.getValidityConditions().stream()
-                .map(condition -> findComparison(condition).filter(comparison -> null == comparison.left().decision())
-                        .orElseThrow(() -> new CanNotBeTranslatedException(condition)))
-                .map(comparison -> compareSelected(mirror(comparison.operator()), findFeature(features, decision),
-                        comparison.left().value()).constraint()).toList();
-        if (limits.isEmpty()) {
+    public Condition handleRange(DecisionFeatures features, NumberDecision decision) {
+        if (decision.getRanges().isEmpty()) {
             return new Condition(true);
         }
 
-        Constraint range = 1 == limits.size() ? limits.getFirst() :
-                new AndConstraint(limits.toArray(Constraint[]::new));
+        Feature feature = findFeature(features, decision);
+        List<Constraint> ranges = decision.getRanges().stream().map(range -> createRange(feature, range)).toList();
+        Constraint range = 1 == ranges.size() ? ranges.getFirst() :
+                new OrConstraint(ranges.stream().map(this::addParentheses).toArray(Constraint[]::new));
         Condition isSelected = createLiteral(features, decision);
         return new Condition(features.isImplied(new Condition(true), isSelected) ? range :
                 new ImplicationConstraint(isSelected.constraint(), new ParenthesisConstraint(range)));
+    }
+
+    private Constraint createRange(Feature feature, NumberRange range) {
+        if (range.isSingleValue()) {
+            return compareSelected(Operator.EQUAL, feature, range.lower()).constraint();
+        }
+        return new AndConstraint(compareSelected(Operator.GREATER_OR_EQUAL, feature, range.lower()).constraint(),
+                compareSelected(Operator.LESS_OR_EQUAL, feature, range.upper()).constraint());
+    }
+
+    private Constraint addParentheses(Constraint constraint) {
+        return constraint instanceof AndConstraint ? new ParenthesisConstraint(constraint) : constraint;
     }
 
     private Optional<Comparison> findComparison(IExpression expression) {

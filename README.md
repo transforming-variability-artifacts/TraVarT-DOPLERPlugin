@@ -51,6 +51,7 @@ From UVL to Dopler
 - The DOPLER library cannot read a model that sets and compares strings. This happens when strings are compared, and a feature has a string attribute (roundtrip), or all decisions are strings
 
 - Values (features in an or or alternative group) with a word that starts with a minus or with digits and a minus, e.g., `1-a`, and the values `if`, `allow`, `disAllow`, `isTaken` and `getValue`. The DOPLER library cannot read them in a range
+- Very large constraints with many nested `<=>`, `&` and `|` need a lot of memory (see rule 1.3.5). We did not find one in a real model
 - Values with a single quote, e.g., `driver's seat`, in a condition or rule, because they cannot be written in quotes
 
 From Dopler to UVL
@@ -290,6 +291,8 @@ The rules for the transformations are the following:
 >|H|H?|Boolean|false \| true|||true  
 >|root|Which root?|Enumeration|A \| B \| C \| D|1:1|"if (!(((!root.A \|\| (!root.C && !root.D)) \|\| ((root.D && G) && H)) \|\| ((root.C && G) && H))) {disAllow(root.B);}"|true
 
+> The DNF can be exponentially larger than $C$. Therefore, $C$ is split into several constraints before, if their DNFs are smaller together. E.g., $A => (B | C) \\& (D | E) \\& (F | G) \\& (H | I)$ has a DNF with 17 conjunctions. It becomes $A => B | C$, $A => D | E$, $A => F | G$ and $A => H | I$ with 3 conjunctions each.
+
 > ### Rule 1.3.6 Parents and Place of a Rule
 > A rule can set a decision that is not visible. Therefore, a rule that selects a feature also selects all non-mandatory features above it, except those that are directly in its condition.\
 > A rule only has an effect if its decision is taken. Therefore, it is stored at the decisions of the rules 1.3.2 to 1.3.5 that are always taken when its condition is true. If there is none, then it is stored at the first decision that is.\
@@ -326,6 +329,7 @@ The rules for the transformations are the following:
 > ````
 > if (!(!A || (N > 5.0))) {A = true;A = false;}
 > ````
+> The condition has the same structure as the constraint. No DNF is needed.\
 > A string is written in quotes, e.g., `(T = 'a b')`, and `len(T) == 0` becomes `(T = '')`. If $N$ is in a group, then the name of its decision is used, e.g., `N*`.\
 > The contradiction uses a boolean or double decision. If there is none, it uses an enumeration decision, e.g., `{D = x;disAllow(D.x);}`.\
 > A number that is not selected is 0, and a string is empty. The same is true for the attributes of a feature. The value of an attribute is known, so there is one part for each case. E.g., when $A$ has the attribute `price` with the value 5, then $A.price > N$ is converted into:

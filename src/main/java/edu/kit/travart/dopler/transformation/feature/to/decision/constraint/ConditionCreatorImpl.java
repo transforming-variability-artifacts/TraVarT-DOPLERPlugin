@@ -21,15 +21,18 @@ import de.vill.model.building.VariableReference;
 import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
 import de.vill.model.constraint.EqualEquationConstraint;
+import de.vill.model.constraint.EquivalenceConstraint;
 import de.vill.model.constraint.ExpressionConstraint;
 import de.vill.model.constraint.GreaterEqualsEquationConstraint;
 import de.vill.model.constraint.GreaterEquationConstraint;
+import de.vill.model.constraint.ImplicationConstraint;
 import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.LowerEqualsEquationConstraint;
 import de.vill.model.constraint.LowerEquationConstraint;
 import de.vill.model.constraint.NotConstraint;
 import de.vill.model.constraint.NotEqualsEquationConstraint;
 import de.vill.model.constraint.OrConstraint;
+import de.vill.model.constraint.ParenthesisConstraint;
 import de.vill.model.expression.Expression;
 import de.vill.model.expression.LengthAggregateFunctionExpression;
 import de.vill.model.expression.LiteralExpression;
@@ -78,6 +81,12 @@ public class ConditionCreatorImpl implements ConditionCreator {
             case LiteralConstraint literalConstraint -> handleLiteral(decisionModel, featureModel, literalConstraint);
             case OrConstraint orConstraint -> handleOr(decisionModel, featureModel, orConstraint);
             case AndConstraint andConstraint -> handleAnd(decisionModel, featureModel, andConstraint);
+            case ParenthesisConstraint parenthesis ->
+                    createCondition(decisionModel, featureModel, parenthesis.getContent());
+            case ImplicationConstraint implication -> or(
+                    not(createCondition(decisionModel, featureModel, implication.getLeft())),
+                    createCondition(decisionModel, featureModel, implication.getRight()));
+            case EquivalenceConstraint equivalence -> handleEquivalence(decisionModel, featureModel, equivalence);
             case ExpressionConstraint expressionConstraint ->
                     handleExpressionConstraint(decisionModel, featureModel, expressionConstraint);
             case null, default -> throw new UnexpectedTypeException(constraint);
@@ -86,21 +95,28 @@ public class ConditionCreatorImpl implements ConditionCreator {
 
     private IExpression handleNot(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
                                   NotConstraint left) {
-        return new NOT(createCondition(decisionModel, featureModel, left.getContent()));
+        return not(createCondition(decisionModel, featureModel, left.getContent()));
+    }
+
+    private IExpression handleEquivalence(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
+                                          EquivalenceConstraint equivalence) {
+        IExpression left = createCondition(decisionModel, featureModel, equivalence.getLeft());
+        IExpression right = createCondition(decisionModel, featureModel, equivalence.getRight());
+        return and(or(not(left), right), or(not(right), left));
     }
 
     private IExpression handleAnd(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
                                   AndConstraint left) {
         return left.getConstraintSubParts().stream()
                 .map(part -> createCondition(decisionModel, featureModel, part))
-                .reduce(AND::new).orElseThrow(() -> new UnexpectedTypeException(left));
+                .reduce(this::and).orElseThrow(() -> new UnexpectedTypeException(left));
     }
 
     private IExpression handleOr(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
                                  OrConstraint left) {
         return left.getConstraintSubParts().stream()
                 .map(part -> createCondition(decisionModel, featureModel, part))
-                .reduce(OR::new).orElseThrow(() -> new UnexpectedTypeException(left));
+                .reduce(this::or).orElseThrow(() -> new UnexpectedTypeException(left));
     }
 
     private IExpression handleLiteral(IndexedDecisionModel decisionModel, IndexedFeatureModel featureModel,
@@ -204,6 +220,14 @@ public class ConditionCreatorImpl implements ConditionCreator {
 
     private StringLiteralExpression createString(String value) {
         return new StringLiteralExpression("'" + value + "'");
+    }
+
+    private IExpression not(IExpression operand) {
+        return switch (operand) {
+            case BooleanLiteralExpression literal -> new BooleanLiteralExpression(!literal.getLiteral());
+            case NOT not -> not.getOperand();
+            default -> new NOT(operand);
+        };
     }
 
     private IExpression and(IExpression left, IExpression right) {

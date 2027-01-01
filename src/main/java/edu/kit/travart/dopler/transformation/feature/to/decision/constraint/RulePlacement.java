@@ -17,9 +17,13 @@ package edu.kit.travart.dopler.transformation.feature.to.decision.constraint;
 import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import de.vill.model.Feature;
 import de.vill.model.Group;
+import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
+import de.vill.model.constraint.ImplicationConstraint;
 import de.vill.model.constraint.LiteralConstraint;
 import de.vill.model.constraint.NotConstraint;
+import de.vill.model.constraint.OrConstraint;
+import de.vill.model.constraint.ParenthesisConstraint;
 import edu.kit.dopler.model.decisions.BooleanDecision;
 import edu.kit.dopler.model.decisions.EnumerationDecision;
 import edu.kit.dopler.model.decisions.IDecision;
@@ -60,6 +64,39 @@ final class RulePlacement {
         excluded.stream().filter(conjunction -> 1 == conjunction.size()).map(List::getFirst)
                 .filter(NotConstraint.class::isInstance).map(constraint -> ((NotConstraint) constraint).getContent())
                 .map(this::findFeature).flatMap(Optional::stream).forEach(this::select);
+    }
+
+    /**
+     * Constructor of {@link RulePlacement}.
+     *
+     * @param featureModel {@link IndexedFeatureModel}
+     * @param featureIds   {@link FeatureIds} of the features
+     * @param excluded     {@link Constraint} that is false if the condition of the rule is true
+     */
+    RulePlacement(IndexedFeatureModel featureModel, FeatureIds featureIds, Constraint excluded) {
+        this.featureModel = featureModel;
+        this.featureIds = featureIds;
+        selectTrueLiterals(excluded, false);
+    }
+
+    /** Selects the features that must be selected when the constraint has the given value. */
+    private void selectTrueLiterals(Constraint constraint, boolean value) {
+        switch (constraint) {
+            case ParenthesisConstraint parenthesis -> selectTrueLiterals(parenthesis.getContent(), value);
+            case NotConstraint not -> selectTrueLiterals(not.getContent(), !value);
+            case AndConstraint and when value -> and.getConstraintSubParts().forEach(part ->
+                    selectTrueLiterals(part, true));
+            case OrConstraint or when !value -> or.getConstraintSubParts().forEach(part ->
+                    selectTrueLiterals(part, false));
+            case ImplicationConstraint implication when !value -> {
+                selectTrueLiterals(implication.getLeft(), true);
+                selectTrueLiterals(implication.getRight(), false);
+            }
+            case LiteralConstraint literal when value -> findFeature(literal).ifPresent(this::select);
+            default -> {
+                //It is not clear which part has which value
+            }
+        }
     }
 
     /**

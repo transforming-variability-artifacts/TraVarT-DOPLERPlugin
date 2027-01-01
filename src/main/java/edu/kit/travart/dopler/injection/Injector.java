@@ -59,6 +59,8 @@ import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.Cond
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConditionCreatorImpl;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConstraintHandler;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConstraintHandlerImpl;
+import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConstraintSplitter;
+import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.ConstraintSplitterImpl;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.DnfAlwaysTrueAndFalseRemover;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.DnfAlwaysTrueAndFalseRemoverImpl;
 import edu.kit.travart.dopler.transformation.feature.to.decision.constraint.dnf.DnfSimplifier;
@@ -153,8 +155,10 @@ public final class Injector extends AbstractInjector {
                 getInstance(DnfSimplifier.class),
                 List.of(new DistributiveLeftDnfRule(), new DistributiveRightDnfRule(), new MorgenAndDnfRule(),
                         new MorgenOrDnfRule(), new NotNotDnfRule())));
+        install(ConstraintSplitter.class, new ConstraintSplitterImpl());
         install(ConstraintHandler.class,
-                new ConstraintHandlerImpl(getInstance(TreeToDnfConverter.class), getInstance(DnfToTreeConverter.class),
+                new ConstraintHandlerImpl(getInstance(ConstraintSplitter.class), getInstance(TreeToDnfConverter.class),
+                        getInstance(DnfToTreeConverter.class),
                         getInstance(ActionCreator.class), getInstance(ConditionCreator.class),
                         getInstance(DnfAlwaysTrueAndFalseRemover.class)));
         install(FmToDmTransformer.class, new FmToDmTransformerImpl(getInstance(FeatureAndGroupHandler.class),

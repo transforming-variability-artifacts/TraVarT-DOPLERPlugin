@@ -61,7 +61,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -77,6 +76,7 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
 
     private static final Logger LOGGER = LogManager.getLogger(ConstraintHandlerImpl.class);
 
+    private final ConstraintSplitter constraintSplitter;
     private final TreeToDnfConverter treeToDnfConverter;
     private final DnfToTreeConverter dnfToTreeConverter;
     private final ActionCreator actionCreator;
@@ -86,15 +86,18 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     /**
      * Constructor of {@link ConstraintHandlerImpl}.
      *
+     * @param constraintSplitter           {@link ConstraintSplitter}
      * @param treeToDnfConverter           {@link TreeToDnfConverter}
      * @param dnfToTreeConverter           {@link DnfToTreeConverter}
      * @param actionCreator                {@link ActionCreator}
      * @param conditionCreator             {@link ConditionCreator}
      * @param dnfAlwaysTrueAndFalseRemover {@link DnfAlwaysTrueAndFalseRemover}
      */
-    public ConstraintHandlerImpl(TreeToDnfConverter treeToDnfConverter, DnfToTreeConverter dnfToTreeConverter,
+    public ConstraintHandlerImpl(ConstraintSplitter constraintSplitter, TreeToDnfConverter treeToDnfConverter,
+                                 DnfToTreeConverter dnfToTreeConverter,
                                  ActionCreator actionCreator, ConditionCreator conditionCreator,
                                  DnfAlwaysTrueAndFalseRemover dnfAlwaysTrueAndFalseRemover) {
+        this.constraintSplitter = constraintSplitter;
         this.treeToDnfConverter = treeToDnfConverter;
         this.dnfToTreeConverter = dnfToTreeConverter;
         this.actionCreator = actionCreator;
@@ -127,13 +130,25 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     @Override
     public void handleConstraints(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel) {
         for (Constraint constraint : getSanitizedConstraints(featureModel.model())) {
-            List<List<Constraint>> dnf = convertConstraintIntoDnf(featureModel, constraint);
-            //The last conjunction becomes the actions, and the others are false if the rule has an effect
-            RulePlacement placement = new RulePlacement(featureModel, decisionModel.getFeatureIds(),
-                    dnf.isEmpty() ? dnf : List.copyOf(dnf.subList(0, dnf.size() - 1)));
-            Optional<Rule> rule = createRuleFromDnf(featureModel, decisionModel, dnf, placement);
-            rule.ifPresent(otherRule -> distributeRule(otherRule, decisionModel, placement));
+            if (containsExpression(constraint)) {
+                handleExpressionConstraint(featureModel, decisionModel, constraint);
+                continue;
+            }
+
+            for (Constraint part : constraintSplitter.split(constraint)) {
+                handleConstraint(featureModel, decisionModel, part);
+            }
         }
+    }
+
+    private void handleConstraint(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel,
+                                  Constraint constraint) {
+        List<List<Constraint>> dnf = convertConstraintIntoDnf(featureModel, constraint);
+        //The last conjunction becomes the actions, and the others are false if the rule has an effect
+        RulePlacement placement = new RulePlacement(featureModel, decisionModel.getFeatureIds(),
+                dnf.isEmpty() ? dnf : List.copyOf(dnf.subList(0, dnf.size() - 1)));
+        Optional<Rule> rule = createRuleFromDnf(featureModel, decisionModel, dnf, placement);
+        rule.ifPresent(otherRule -> distributeRule(otherRule, decisionModel, placement));
     }
 
     /** Converts the given constraint into DNF. */
@@ -153,12 +168,6 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     /** Converts the given constraint in DNF into a {@link Rule} from the decision model. */
     private Optional<Rule> createRuleFromDnf(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel,
                                              List<List<Constraint>> dnf, RulePlacement placement) {
-
-        //Dnf contains an ExpressionConstraint
-        if (dnf.stream().flatMap(Collection::stream)
-                .anyMatch(this::isExpression)) {
-            return handleDnfWithAttributeConstraints(featureModel, decisionModel, dnf);
-        }
 
         // DNF contains no OR
         if (1 == dnf.size()) {
@@ -180,9 +189,9 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
         return Optional.empty();
     }
 
-    private boolean isExpression(Constraint constraint) {
+    private boolean containsExpression(Constraint constraint) {
         return constraint instanceof ExpressionConstraint ||
-                constraint instanceof NotConstraint not && isExpression(not.getContent());
+                constraint.getConstraintSubParts().stream().anyMatch(this::containsExpression);
     }
 
     private Set<IAction> createActions(IndexedDecisionModel decisionModel, List<Constraint> conjunction,
@@ -198,30 +207,31 @@ public class ConstraintHandlerImpl implements ConstraintHandler {
     }
 
     /**
-     * Special case if dnf contains attribute constraints Needed because there is no way to model a constraint like "A <
-     * 10" as an action The action will be a contradiction and everything is modelled as a condition.
+     * There is no way to model a constraint like "A < 10" as an action. Therefore, the whole constraint becomes the
+     * condition, and the action is a contradiction. This needs no DNF, which could be exponentially larger.
      */
-    private Optional<Rule> handleDnfWithAttributeConstraints(IndexedFeatureModel featureModel,
-                                                             IndexedDecisionModel decisionModel,
-                                                             List<List<Constraint>> dnf) {
+    private void handleExpressionConstraint(IndexedFeatureModel featureModel, IndexedDecisionModel decisionModel,
+                                            Constraint constraint) {
+        IExpression condition;
         try {
-            IExpression condition = conditionCreator.createCondition(decisionModel, featureModel,
-                    new NotConstraint(dnfToTreeConverter.createDnfFromList(dnf)));
-            //Only constants, e.g., the attribute of a feature that is always selected
-            if (condition instanceof NOT not && not.getOperand() instanceof BooleanLiteralExpression literal) {
-                if (!literal.getLiteral()) {
-                    throw new ModelInvalidException("Model is invalid. One of the constraints is always false.");
-                }
-                return Optional.empty();
-            }
-            List<IAction> contradiction = createContradiction(decisionModel);
-            return Optional.of(new Rule(condition, new LinkedHashSet<>(contradiction)));
+            condition = conditionCreator.createCondition(decisionModel, featureModel, constraint);
         } catch (CanNotBeTranslatedException e) {
             //DOPLER has no calculations, e.g., A + B > 5
-            LOGGER.warn("The constraint {} can not be written in DOPLER, it is lost",
-                    dnfToTreeConverter.createDnfFromList(dnf));
-            return Optional.empty();
+            LOGGER.warn("The constraint {} can not be written in DOPLER, it is lost", constraint);
+            return;
         }
+
+        //Only constants, e.g., the attribute of a feature that is always selected
+        if (condition instanceof BooleanLiteralExpression literal) {
+            if (!literal.getLiteral()) {
+                throw new ModelInvalidException("Model is invalid. One of the constraints is always false.");
+            }
+            return;
+        }
+
+        Rule rule = new Rule(new NOT(condition), new LinkedHashSet<>(createContradiction(decisionModel)));
+        distributeRule(rule, decisionModel,
+                new RulePlacement(featureModel, decisionModel.getFeatureIds(), constraint));
     }
 
     /** Converts the given left side of the DNF to a tree and removes double negations if needed. */

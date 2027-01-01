@@ -116,7 +116,10 @@ class NumberAndStringTest {
         "0 - 2 | 5 - 8 -> (N >= 0 & N <= 2) | (N >= 5 & N <= 8) O => ((O >= 0 & O <= 2) | (O >= 5 & O <= 8))",
         "0 - 2 | 5 -> (N >= 0 & N <= 2) | N == 5 O => ((O >= 0 & O <= 2) | O == 5)",
         "1 | 3 | 5 -> N == 1 | N == 3 | N == 5 O => (O == 1 | O == 3 | O == 5)",
-        "5 -> N == 5 O => (O == 5)"
+        "5 -> N == 5 O => (O == 5)",
+        "-5 - -2 -> N >= -5 & N <= -2 O => (O >= -5 & O <= -2)",
+        "-5 - 2 | 4 -> (N >= -5 & N <= 2) | N == 4 O => ((O >= -5 & O <= 2) | O == 4)",
+        "-3 | -1 -> N == -3 | N == -1 O => (O == -3 | O == -1)"
     })
     void severalRanges(String range, String constraints) throws Exception {
         assertEquals(constraints, getConstraints("""

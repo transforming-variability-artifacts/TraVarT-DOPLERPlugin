@@ -85,7 +85,8 @@ class MetadataTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"0.0 - 2.0 | 5.0 - 8.0", "5.0 - 8.0 | 0.0 - 2.0", "0.0 - 2.0 | 5.0", "1.0 | 3.0", "5.0"})
+    @ValueSource(strings = {"0.0 - 2.0 | 5.0 - 8.0", "5.0 - 8.0 | 0.0 - 2.0", "0.0 - 2.0 | 5.0", "1.0 | 3.0", "5.0",
+        "-5.0 - -2.0", "-5.0 - 2.0", "-5.0 - -2.0 | 1.0 - 3.0", "-5.0"})
     void rangesAreRestored(String range) throws Exception {
         String csv = HEADER + "A;A?;Boolean;false | true;;;true\nN;N?;Double;" + range + ";;;getValue(A)\n";
         assertEquals(csv, toDopler(toUvl(csv, STRATEGY.ROUNDTRIP).toString(), STRATEGY.ROUNDTRIP));

@@ -8,12 +8,14 @@ import edu.kit.dopler.model.decisions.EnumerationDecision;
 import java.util.stream.Collectors;
 import org.apache.logging.log4j.Logger;
 
+/** Counts the elements and the rules of a decision model. */
 public class DoplerStatistics implements IStatistics<Dopler> {
 
     private static DoplerStatistics instance;
 
     private DoplerStatistics() {}
 
+    /** Returns the only object of this class. */
     public static DoplerStatistics getInstance() {
         if (instance == null) {
             instance = new DoplerStatistics();
